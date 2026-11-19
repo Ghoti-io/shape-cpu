@@ -334,6 +334,40 @@ TEST(RenderFilter, ASlotIsClippedToTheSubregionAndAMissingSlotIsRefused) {
   EXPECT_EQ(gshcpu_filter_apply(&sf.f, &map, &space, canvas, l2.data(), scratch.data(), scratch.size(), nullptr, none, 1, &dirty), GSHCPU_ERR_INVALID);
 }
 
+TEST(RenderFilter, AnXGivenAloneMovesTheDefaultSubregionWithoutResizingIt) {
+  // Filter Effects 1: the default subregion is the region's size, and each of x, y, width, height given replaces only itself.  With x = -1 and no
+  // width the subregion is [-1, 3): the right edge moves with the left, where holding it at the region's edge (4) drew a pixel more
+  // (negative-subregion in the corpus: Chromium, Firefox and resvg clip such a blur at the moved edge).
+  const int w = 4, h = 2;
+  const size_t n = (size_t)w * h;
+  std::vector<double> slot(n * 4u, 1.0);
+  const GSHGEOM_Map map = map_of(std::array<double, 6>{1, 0, 0, 1, 0, 0}.data());
+  const GSHSCENE_Color_Space space = srgb();
+  GSHCPU_Rect canvas = {0, 0, w, h}, dirty{};
+  const double sub[4] = {-1, 0, 0, 0};
+  SlotFilter sf(0, GSHSCENE_FILTER_SPACE_SRGB, 1u, sub);
+  std::vector<double> l(n * 4u, 0.0);
+  std::vector<double> scratch(gshcpu_filter_scratch_doubles(&sf.f, (size_t)w, (size_t)h));
+  const double * slots[1] = {slot.data()};
+  ASSERT_EQ(gshcpu_filter_apply(&sf.f, &map, &space, canvas, l.data(), scratch.data(), scratch.size(), nullptr, slots, 1, &dirty), GSHCPU_OK);
+  for (int y = 0; y < h; y++) {
+    for (int x = 0; x < w; x++) {
+      EXPECT_EQ(l[4 * ((size_t)y * w + x) + 3], x < 3 ? 1.0 : 0.0) << x << "," << y;
+    }
+  }
+  // the same for y: y = -1 with no height is [-1, 1) of a region two high, so the first row only
+  const double suby[4] = {0, -1, 0, 0};
+  SlotFilter sy(0, GSHSCENE_FILTER_SPACE_SRGB, 2u, suby);
+  std::vector<double> ly(n * 4u, 0.0);
+  std::vector<double> scratch_y(gshcpu_filter_scratch_doubles(&sy.f, (size_t)w, (size_t)h));
+  ASSERT_EQ(gshcpu_filter_apply(&sy.f, &map, &space, canvas, ly.data(), scratch_y.data(), scratch_y.size(), nullptr, slots, 1, &dirty), GSHCPU_OK);
+  for (int y = 0; y < h; y++) {
+    for (int x = 0; x < w; x++) {
+      EXPECT_EQ(ly[4 * ((size_t)y * w + x) + 3], y < 1 ? 1.0 : 0.0) << x << "," << y;
+    }
+  }
+}
+
 TEST(RenderFilter, TheScratchIsAFunctionOfTheGraphAndTheCanvasOnly) {
   // a chain holds one result and its successor; a wide graph holds more
   const FCase & chain = kCases[0];

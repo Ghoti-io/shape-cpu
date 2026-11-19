@@ -1182,12 +1182,18 @@ static void pixel_span(const Env * e, Rect2 u, size_t out[4]) {
 
 /** The primitive's own x, y, width and height (user space) over the default @p base (FL4). */
 static Rect2 apply_subregion(const GSHSCENE_Filter_Primitive * pr, Rect2 base) {
+  /* A width or height not given is the default's own, so an x or y given alone moves the whole subregion (Filter Effects 1: the default is
+     0%, 0%, 100%, 100% of the region, or the union of the inputs'; each of the four is then replaced by itself, not the far edge held). */
+  const double w = base.x1 - base.x0;
+  const double h = base.y1 - base.y0;
   Rect2 sub = base;
   if (pr->subregion_mask & 1u) {
     sub.x0 = pr->subregion[0];
+    sub.x1 = sub.x0 + w;
   }
   if (pr->subregion_mask & 2u) {
     sub.y0 = pr->subregion[1];
+    sub.y1 = sub.y0 + h;
   }
   if (pr->subregion_mask & 4u) {
     sub.x1 = sub.x0 + pr->subregion[2];

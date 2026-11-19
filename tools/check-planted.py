@@ -2592,6 +2592,8 @@ PLANTS_FH = [
     ('ffh-flood-space', 'src', FLT, 'gshcpu_render_convert_prepare(&c, &from, space);\n  double straight[3]', 'gshcpu_render_convert_prepare(&c, space, &from);\n  double straight[3]', FH),
     ('ffh-merge-inputs', 'src', FLT, '      for (size_t k = 1; k < n_in; k++) {\n        Rect2 sk;', '      for (size_t k = 1; k < n_in && k < 2; k++) {\n        Rect2 sk;', FH),
     ('ffh-subregion-width', 'src', FLT, 'sub.x1 = sub.x0 + pr->subregion[2];', 'sub.x1 = pr->subregion[2];', FH),
+    ('ffh-subregion-x-holds-the-far-edge', 'src', FLT, 'sub.x0 = pr->subregion[0];\n    sub.x1 = sub.x0 + w;', 'sub.x0 = pr->subregion[0];\n    sub.x1 = base.x1 + 0.0 * w;', ['testRender_filter']),
+    ('ffh-subregion-y-holds-the-far-edge', 'src', FLT, 'sub.y0 = pr->subregion[1];\n    sub.y1 = sub.y0 + h;', 'sub.y0 = pr->subregion[1];\n    sub.y1 = base.y1 + 0.0 * h;', ['testRender_filter']),
     ('ffh-subregion-pixels-outward', 'src', FLT, 'double v = round ? gmath_floor(o[k] + 0.5) : (k < 2 ? gmath_floor(o[k]) : gmath_ceil(o[k]));', 'double v = round ? gmath_floor(o[k] + 0.5) : gmath_ceil(o[k]);', FH),
     # blend, composite
     ('ffh-blend-inputs-swapped', 'src', FLT, 'memcpy(d, &in1[PIX * p], sizeof d);\n          if (!gshcpu_render_apply(d, &in0[PIX * p], 1.0, pr->mode)) {', 'memcpy(d, &in0[PIX * p], sizeof d);\n          if (!gshcpu_render_apply(d, &in1[PIX * p], 1.0, pr->mode)) {', FH),
