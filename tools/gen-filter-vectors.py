@@ -26,7 +26,7 @@ The model.  A layer is a canvas of W by H device pixels of premultiplied RGBA in
 region and a primitive subregion are rectangles in user space; the group's map takes the user space to the device by a scale, a
 mirror or a quarter turn and a translation (D-FL8).  A rectangle is taken outward to whole device pixels and a pixel's weight in it is 1 or 0 (FL8: the
 references, Chromium, Firefox and resvg, cut a region on the pixel grid).  A length in user units becomes device pixels by the map's scale on the axis it lands on, an offset by the map's linear
-part and then rounding to whole pixels (FL10).  Each primitive works in its own color space and its result is clipped to its
+part, a fraction of a pixel shifting by the linear weights of the two pixels it falls between (FL10).  Each primitive works in its own color space and its result is clipped to its
 subregion; the filter's result is converted back to the layer's space and clipped to the region (FL20).
 
 The transcendentals (the sRGB transfer, the Gaussian weights) are Decimal at 60 digits and the vectors carry their rounding to
@@ -165,11 +165,27 @@ def premultiply(c):
 
 
 def shift(img, dx, dy, W, H):
+    """The image moved by (dx, dy) device pixels, rational: a fraction takes the linear weights of the two pixels it falls between (FL10)."""
+    dx, dy = F(dx), F(dy)
+    fx, fy = math.floor(dx), math.floor(dy)
+    tx, ty = dx - fx, dy - fy
     out = []
     for j in range(H):
         for i in range(W):
-            si, sj = i - dx, j - dy
-            out.append(list(img[sj * W + si]) if 0 <= si < W and 0 <= sj < H else [F(0)] * 4)
+            acc = [F(0)] * 4
+            for b in (0, 1):
+                wy = ty if b else 1 - ty
+                sj = j - fy - b
+                if wy == 0 or not 0 <= sj < H:
+                    continue
+                for a in (0, 1):
+                    wt = (tx if a else 1 - tx) * wy
+                    si = i - fx - a
+                    if wt == 0 or not 0 <= si < W:
+                        continue
+                    px = img[sj * W + si]
+                    acc = [acc[k] + wt * px[k] for k in range(4)]
+            out.append(acc)
     return out
 
 
@@ -776,7 +792,7 @@ def run_filter(case):
         kind = pr["kind"]
         if kind == "offset":
             ddx, ddy = m.device_vector(F(pr["dx"]), F(pr["dy"]))
-            out = shift(ins[0][0], floor_half(ddx), floor_half(ddy), W, H)
+            out = shift(ins[0][0], ddx, ddy, W, H)
         elif kind == "flood":
             col = pr["color"]
             cs = pr.get("color_space", "srgb")
@@ -837,7 +853,7 @@ def run_filter(case):
             alpha = [[F(0), F(0), F(0), p[3]] for p in ins[0][0]]
             bl = blur(alpha, sx, sy, W, H)
             ddx, ddy = m.device_vector(F(pr["dx"]), F(pr["dy"]))
-            sh = shift(bl, floor_half(ddx), floor_half(ddy), W, H)
+            sh = shift(bl, ddx, ddy, W, H)
             col = pr["color"]
             cs = pr.get("color_space", "srgb")
             c = convert([F(col[0]) * F(col[3]), F(col[1]) * F(col[3]), F(col[2]) * F(col[3]), F(col[3])], cs, space)
@@ -898,7 +914,7 @@ def res(i):
 def cases():
     out = []
     out.append(case("offset-whole", [{"kind": "offset", "inputs": [PREV], "dx": 2, "dy": 1}]))
-    out.append(case("offset-rounds-half-up", [{"kind": "offset", "inputs": [PREV], "dx": 1.5, "dy": -0.5}], space="srgb"))
+    out.append(case("offset-fractional", [{"kind": "offset", "inputs": [PREV], "dx": 1.5, "dy": -0.25}], space="srgb"))
     out.append(case("offset-under-scale", [{"kind": "offset", "inputs": [PREV], "dx": 1, "dy": 1}],
                     m=Map(2, 0, 0, 3, 0, 0)))
     out.append(case("offset-under-quarter-turn", [{"kind": "offset", "inputs": [PREV], "dx": 1, "dy": 0}],
@@ -946,6 +962,8 @@ def cases():
                     m=Map(0, 2, -1, 0, 0, 7), space="srgb", w=10, h=8))
     out.append(case("drop-shadow", [{"kind": "shadow", "inputs": [PREV], "dx": 2, "dy": 1, "sx": F(1), "sy": F(1),
                                      "color": [0, 0, 0, 1], "opacity": F(3, 4)}], space="srgb"))
+    out.append(case("drop-shadow-fractional-offset", [{"kind": "shadow", "inputs": [PREV], "dx": F(5, 4), "dy": F(-1, 2), "sx": F(1, 2), "sy": F(1, 2),
+                                                      "color": [0, 0, 0, 1], "opacity": 1}], space="srgb"))
     out.append(case("drop-shadow-linear", [{"kind": "shadow", "inputs": [PREV], "dx": 1, "dy": 1, "sx": F(1, 2), "sy": F(1, 2),
                                             "color": [1, F(1, 2), 0, F(1, 2)], "opacity": 1}]))
     out.append(case("chain-blur-offset-flood-merge", [

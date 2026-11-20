@@ -278,21 +278,39 @@ static void convert_buffer(const GSHCPU_Convert * c, const double * in, double *
 
 /* --- the primitives ---------------------------------------------------------------------------------------------------- */
 
-/** Round half up to whole pixels (FL10). */
-static long whole(double v) {
-  return (long)gmath_floor(v + 0.5);
-}
-
-static void prim_offset(const double * in, double * out, size_t w, size_t h, long sx, long sy) {
+/** The input shifted by (@p sx, @p sy) device pixels, a fraction of a pixel by the linear weights of the two pixels it falls between (premultiplied, so
+ * the weights are of coverage); a whole shift copies, and what is shifted in from outside the input is transparent black (FL10). */
+static void prim_offset(const double * in, double * out, size_t w, size_t h, double sx, double sy) {
+  const double fx = gmath_floor(sx), fy = gmath_floor(sy);
+  const double tx = sx - fx, ty = sy - fy;
+  const long ix = (long)fx, iy = (long)fy;
   for (size_t j = 0; j < h; j++) {
     for (size_t i = 0; i < w; i++) {
-      const long si = (long)i - sx;
-      const long sj = (long)j - sy;
       double * o = &out[PIX * (j * w + i)];
-      if (si >= 0 && sj >= 0 && (size_t)si < w && (size_t)sj < h) {
-        memcpy(o, &in[PIX * ((size_t)sj * w + (size_t)si)], PIX * sizeof(double));
-      } else {
-        o[0] = o[1] = o[2] = o[3] = 0.0;
+      o[0] = o[1] = o[2] = o[3] = 0.0;
+      for (int b = 0; b < 2; b++) {
+        const double wy = b ? ty : 1.0 - ty;
+        if (wy == 0.0) {
+          continue;
+        }
+        const long sj = (long)j - iy - b;
+        if (sj < 0 || (size_t)sj >= h) {
+          continue;
+        }
+        for (int a = 0; a < 2; a++) {
+          const double wt = (a ? tx : 1.0 - tx) * wy;
+          if (wt == 0.0) {
+            continue;
+          }
+          const long si = (long)i - ix - a;
+          if (si < 0 || (size_t)si >= w) {
+            continue;
+          }
+          const double * v = &in[PIX * ((size_t)sj * w + (size_t)si)];
+          for (int c = 0; c < 4; c++) {
+            o[c] += wt * v[c];
+          }
+        }
       }
     }
   }
@@ -1372,7 +1390,7 @@ static GSHCPU_Result run_primitive(Env * e, size_t i) {
       case GSHSCENE_FILTER_OFFSET: {
         double ddx = e->m.a * pr->dx + e->m.b * pr->dy;
         double ddy = e->m.c * pr->dx + e->m.d * pr->dy;
-        prim_offset(in0, out, e->w, e->h, whole(ddx), whole(ddy));
+        prim_offset(in0, out, e->w, e->h, ddx, ddy);
         break;
       }
       case GSHSCENE_FILTER_BLEND: {
@@ -1460,18 +1478,12 @@ static GSHCPU_Result run_primitive(Env * e, size_t i) {
         /* the offset of the blurred alpha, then the color, then the source over it: composed in one pass into the output */
         const double ddx = e->m.a * pr->dx + e->m.b * pr->dy;
         const double ddy = e->m.c * pr->dx + e->m.d * pr->dy;
-        const long sx = whole(ddx);
-        const long sy = whole(ddy);
         double c[4];
         flood_color(e, pr, &e->space[i], c);
+        prim_offset(shadow, out, e->w, e->h, ddx, ddy); /* the shadow's alpha, shifted, is in the output's alpha */
         for (size_t j = 0; j < e->h; j++) {
           for (size_t q = 0; q < e->w; q++) {
-            const long si = (long)q - sx;
-            const long sj = (long)j - sy;
-            double a = 0.0;
-            if (si >= 0 && sj >= 0 && (size_t)si < e->w && (size_t)sj < e->h) {
-              a = shadow[PIX * ((size_t)sj * e->w + (size_t)si) + 3];
-            }
+            const double a = out[PIX * (j * e->w + q) + 3];
             const double * s = &in0[PIX * (j * e->w + q)];
             double * o = &out[PIX * (j * e->w + q)];
             for (int k = 0; k < 4; k++) {

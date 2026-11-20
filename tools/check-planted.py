@@ -2586,7 +2586,7 @@ PLANTS += [
 ]
 PLANTS_FH = [
     # offset, flood, merge
-    ('ffh-offset-direction', 'src', FLT, 'const long si = (long)i - sx;', 'const long si = (long)i + sx;', FH),
+    ('ffh-offset-direction', 'src', FLT, 'const long si = (long)i - ix - a;', 'const long si = (long)i + ix - a;', FH),
     ('ffh-offset-map-shear', 'src', FLT, 'double ddx = e->m.a * pr->dx + e->m.b * pr->dy;\n        double ddy = e->m.c * pr->dx + e->m.d * pr->dy;\n        prim_offset(', 'double ddx = e->m.a * pr->dx;\n        double ddy = e->m.c * pr->dx + e->m.d * pr->dy;\n        prim_offset(', FH),
     ('ffh-flood-opacity', 'src', FLT, 'out[0] = straight[0] * a * pr->opacity;', 'out[0] = straight[0] * a;', FH),
     ('ffh-flood-space', 'src', FLT, 'gshcpu_render_convert_prepare(&c, &from, space);\n  double straight[3]', 'gshcpu_render_convert_prepare(&c, space, &from);\n  double straight[3]', FH),
@@ -2628,7 +2628,9 @@ PLANTS_FH = [
     ('ffh-blur-edge-none-spans-the-canvas', 'src', FLT, 'const size_t x0 = mode == (uint32_t)GSHSCENE_FILTER_EDGE_NONE ? 0 : span[0];', 'const size_t x0 = span[0];', FH),
     ('ffh-blur-device-lengths', 'src', FLT, 'device_lengths(&e->m, pr->sx, pr->sy, &dx, &dy);\n        memcpy(out, in0, e->pixels * PIX * sizeof(double));\n        size_t span[4];', 'device_lengths(&e->m, pr->sx, pr->sx, &dx, &dy);\n        memcpy(out, in0, e->pixels * PIX * sizeof(double));\n        size_t span[4];', FH),
     # drop shadow
-    ('ffh-shadow-direction', 'src', FLT, 'const long si = (long)q - sx;', 'const long si = (long)q + sx;', FH),
+    ('ffh-offset-fraction-weight', 'src', FLT, 'const double wt = (a ? tx : 1.0 - tx) * wy;', 'const double wt = (a ? 1.0 - tx : tx) * wy;', FH),
+    ('ffh-offset-fraction-rounded', 'src', FLT, 'const double tx = sx - fx, ty = sy - fy;', 'const double tx = 0.0, ty = 0.0;', FH),
+    ('ffh-shadow-direction', 'src', FLT, 'prim_offset(shadow, out, e->w, e->h, ddx, ddy);', 'prim_offset(shadow, out, e->w, e->h, -ddx, ddy);', FH),
     ('ffh-shadow-under-the-source', 'src', FLT, 'o[k] = s[k] + c[k] * a * (1.0 - s[3]);', 'o[k] = s[k] + c[k] * a;', FH),
     # morphology
     ('ffh-morphology-erode-edge', 'src', FLT, 'out[j] = (!dilate && (j < r || j + r >= n)) ? 0.0 : in[(size_t)queue[head]];', 'out[j] = in[(size_t)queue[head]];', FH),

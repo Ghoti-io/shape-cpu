@@ -208,7 +208,7 @@ TEST(RenderFilter, EveryVectorIsTheOraclesWithinOneTrillionth) {
     }
     cases++;
   }
-  EXPECT_GE(cases, 59u);
+  EXPECT_GE(cases, 61u);
 }
 
 TEST(RenderFilter, AScratchTooSmallIsRefusedAndNothingIsWritten) {
