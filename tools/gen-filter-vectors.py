@@ -24,8 +24,8 @@ Usage: gen-filter-vectors.py [--check]    writes (or checks) tests/filter_vector
 
 The model.  A layer is a canvas of W by H device pixels of premultiplied RGBA in the group's blend space, here sRGB.  A filter
 region and a primitive subregion are rectangles in user space; the group's map takes the user space to the device by a scale, a
-mirror or a quarter turn and a translation (D-FL8).  A pixel's weight in a rectangle is the area of the pixel the rectangle covers
-(FL8).  A length in user units becomes device pixels by the map's scale on the axis it lands on, an offset by the map's linear
+mirror or a quarter turn and a translation (D-FL8).  A rectangle is taken outward to whole device pixels and a pixel's weight in it is 1 or 0 (FL8: the
+references, Chromium, Firefox and resvg, cut a region on the pixel grid).  A length in user units becomes device pixels by the map's scale on the axis it lands on, an offset by the map's linear
 part and then rounding to whole pixels (FL10).  Each primitive works in its own color space and its result is clipped to its
 subregion; the filter's result is converted back to the layer's space and clipped to the region (FL20).
 
@@ -130,9 +130,17 @@ def pixel_weights(lo, hi, n):
     return out
 
 
+def snap_out(lo, hi):
+    """The interval taken outward to whole pixels."""
+    return F(math.floor(lo)), F(math.ceil(hi))
+
+
 def clip(img, rect_dev, W, H):
-    wx = pixel_weights(rect_dev[0], rect_dev[2], W)
-    wy = pixel_weights(rect_dev[1], rect_dev[3], H)
+    """Cut the layer to the rectangle taken outward to whole device pixels (FL8)."""
+    x0, x1 = snap_out(rect_dev[0], rect_dev[2])
+    y0, y1 = snap_out(rect_dev[1], rect_dev[3])
+    wx = pixel_weights(x0, x1, W)
+    wy = pixel_weights(y0, y1, H)
     out = []
     for j in range(H):
         for i in range(W):
@@ -898,8 +906,8 @@ def cases():
     out.append(case("flood-in-srgb", [{"kind": "flood", "inputs": [], "color": [1, F(1, 2), 0, F(3, 4)], "opacity": F(1, 2)}],
                     space="srgb"))
     out.append(case("flood-in-linear", [{"kind": "flood", "inputs": [], "color": [1, F(1, 2), 0, 1], "opacity": 1}]))
-    out.append(case("flood-region-area-weights", [{"kind": "flood", "inputs": [], "color": [0, 0, 1, 1], "opacity": 1}],
-                    region=(F(3, 2), F(1, 2), F(9, 2), F(7, 2)), space="srgb"))
+    out.append(case("flood-region-snapped-outward", [{"kind": "flood", "inputs": [], "color": [0, 0, 1, 1], "opacity": 1}],
+                    region=(F(3, 2), F(1, 2), F(13, 4), F(11, 4)), space="srgb"))  # x 1.5 to 4.75, y 0.5 to 3.25: both edges fractional
     out.append(case("flood-subregion", [{"kind": "flood", "inputs": [], "color": [0, 1, 0, 1], "opacity": 1,
                                          "sub": [2, 1, 3, 2]}], space="srgb"))
     out.append(case("merge-flood-under-source", [

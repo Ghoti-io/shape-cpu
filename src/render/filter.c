@@ -230,11 +230,18 @@ static void weights(GSHCPU_Rect canvas, Rect2 d, double * wx, double * wy) {
   }
 }
 
-/** Multiply @p buf by the weights of the rectangle (user space) @p u under @p m. */
+/** Multiply @p buf by the weights of the rectangle (user space) @p u under @p m, taken outward to whole device pixels: a filter's region and a
+ *  primitive's subregion are cut on the pixel grid, not by coverage (Chromium, Firefox and resvg draw a flood in a fractional region with whole
+ *  pixels at its edges, rounded out). */
 static void clip_to(const Aff * m, GSHCPU_Rect canvas, Rect2 u, double * buf, double * wx, double * wy) {
   const size_t w = (size_t)(canvas.x1 - canvas.x0);
   const size_t h = (size_t)(canvas.y1 - canvas.y0);
-  weights(canvas, rect_to_device(m, u), wx, wy);
+  Rect2 d = rect_to_device(m, u);
+  d.x0 = gmath_floor(d.x0);
+  d.y0 = gmath_floor(d.y0);
+  d.x1 = gmath_ceil(d.x1);
+  d.y1 = gmath_ceil(d.y1);
+  weights(canvas, d, wx, wy);
   for (size_t j = 0; j < h; j++) {
     for (size_t i = 0; i < w; i++) {
       const double k = wx[i] * wy[j];

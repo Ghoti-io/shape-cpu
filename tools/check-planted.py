@@ -2595,6 +2595,8 @@ PLANTS_FH = [
     ('ffh-subregion-x-holds-the-far-edge', 'src', FLT, 'sub.x0 = pr->subregion[0];\n    sub.x1 = sub.x0 + w;', 'sub.x0 = pr->subregion[0];\n    sub.x1 = base.x1 + 0.0 * w;', ['testRender_filter']),
     ('ffh-subregion-y-holds-the-far-edge', 'src', FLT, 'sub.y0 = pr->subregion[1];\n    sub.y1 = sub.y0 + h;', 'sub.y0 = pr->subregion[1];\n    sub.y1 = base.y1 + 0.0 * h;', ['testRender_filter']),
     ('ffh-subregion-pixels-outward', 'src', FLT, 'double v = round ? gmath_floor(o[k] + 0.5) : (k < 2 ? gmath_floor(o[k]) : gmath_ceil(o[k]));', 'double v = round ? gmath_floor(o[k] + 0.5) : gmath_ceil(o[k]);', FH),
+    ('ffh-region-edge-by-coverage-near', 'src', FLT, '  d.x0 = gmath_floor(d.x0);\n  d.y0 = gmath_floor(d.y0);', '  d.x0 = d.x0;\n  d.y0 = d.y0;', ['testRender_filter']),
+    ('ffh-region-edge-by-coverage-far', 'src', FLT, '  d.x1 = gmath_ceil(d.x1);\n  d.y1 = gmath_ceil(d.y1);', '  d.x1 = d.x1;\n  d.y1 = d.y1;', ['testRender_filter']),
     # blend, composite
     ('ffh-blend-inputs-swapped', 'src', FLT, 'memcpy(d, &in1[PIX * p], sizeof d);\n          if (!gshcpu_render_apply(d, &in0[PIX * p], 1.0, pr->mode)) {', 'memcpy(d, &in0[PIX * p], sizeof d);\n          if (!gshcpu_render_apply(d, &in1[PIX * p], 1.0, pr->mode)) {', FH),
     ('ffh-composite-over', 'src', FLT, 'o[c] = a[c] + b[c] * (1.0 - a[3]);\n          break;\n        case GSHSCENE_FILTER_COMPOSITE_IN:', 'o[c] = b[c] + a[c] * (1.0 - b[3]);\n          break;\n        case GSHSCENE_FILTER_COMPOSITE_IN:', FH),
