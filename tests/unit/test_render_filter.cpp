@@ -133,6 +133,7 @@ void build(const FCase & c, Built * b) {
     }
     if (v.kind == GSHSCENE_FILTER_DISPLACEMENT_MAP) {
       p.scale = v.scale;
+      p.scale_y = v.scale;
       p.x_channel = (uint32_t)v.xch;
       p.y_channel = (uint32_t)v.ych;
     }

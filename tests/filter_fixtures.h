@@ -599,6 +599,7 @@ static inline void ff_m_tile_image_displace(RF_Ctx * c, unsigned i, double ox, d
     p = ff_add(s, GSHSCENE_FILTER_DISPLACEMENT_MAP);
     ff_in2(p, FF_RES, 0, FF_SRC, 0);
     p->p.scale = scale[k];
+    p->p.scale_y = scale[k];
     p->p.x_channel = xch[k];
     p->p.y_channel = ych[k];
     s->space = ff_spaces[k & 1u];
@@ -749,6 +750,7 @@ static inline void ff_m_graphs(RF_Ctx * c, unsigned i, double ox, double oy, FF_
       p = ff_add(s, GSHSCENE_FILTER_DISPLACEMENT_MAP);
       ff_in2(p, FF_SRC, 0, FF_RES, 0);
       p->p.scale = 5.0;
+      p->p.scale_y = 5.0;
       p->p.x_channel = GSHSCENE_FILTER_CHANNEL_R;
       p->p.y_channel = GSHSCENE_FILTER_CHANNEL_G;
       ff_blur(s, 0.8, 0.8, 0);
@@ -904,6 +906,7 @@ static inline void ff_m_mix(RF_Ctx * c, unsigned i, double ox, double oy, FF_Spe
       p = ff_add(s, GSHSCENE_FILTER_DISPLACEMENT_MAP);
       ff_in2(p, FF_SRC, 0, FF_RES, 0);
       p->p.scale = 4.0;
+      p->p.scale_y = 4.0;
       p->p.x_channel = GSHSCENE_FILTER_CHANNEL_R;
       p->p.y_channel = GSHSCENE_FILTER_CHANNEL_G;
       break;
@@ -1265,6 +1268,7 @@ static inline void ff_m_backdrop(RF_Ctx * c, unsigned i, double ox, double oy, F
       p = ff_add(s, GSHSCENE_FILTER_DISPLACEMENT_MAP);
       ff_in2(p, FF_SRC, 0, FF_RES, 0);
       p->p.scale = 5.0;
+      p->p.scale_y = 5.0;
       p->p.x_channel = GSHSCENE_FILTER_CHANNEL_R;
       p->p.y_channel = GSHSCENE_FILTER_CHANNEL_G;
       break;

@@ -1450,7 +1450,7 @@ static GSHCPU_Result run_primitive(Env * e, size_t i) {
       case GSHSCENE_FILTER_DISPLACEMENT_MAP: {
         /* the scale is in user units along each axis, as a length (D-FL8); the map's color is the second input's, in this space */
         double dx, dy;
-        device_lengths(&e->m, pr->scale, pr->scale, &dx, &dy);
+        device_lengths(&e->m, pr->scale, pr->scale_y, &dx, &dy);
         prim_displace(pr, in0, in1, out, e->w, e->h, dx, dy);
         break;
       }
