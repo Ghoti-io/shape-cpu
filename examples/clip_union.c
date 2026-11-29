@@ -76,7 +76,12 @@ static int draw(GSHSCENE_Store * store, GSHSCENE_Sink * sink, const char * what,
   gshscene_list_clip_pop(list);
   gshscene_list_close(list);
   GIMG_Raster * raster = NULL;
-  gimg_raster_create(8, 4, &GIMG_PIXEL_RGBA8, GIMG_RASTER_OWNED, NULL, 0, &raster);
+  if (gimg_raster_create(8, 4, &GIMG_PIXEL_RGBA8, GIMG_RASTER_OWNED, NULL, 0, &raster) != GIMG_OK) {
+    gshscene_list_destroy(list);
+    gshscene_resource_release(sheet);
+    gshscene_resource_release(u);
+    return 1;
+  }
   memset(gimg_raster_pixels(raster), 0, gimg_raster_stride_bytes(raster) * 4);
   GSHSCENE_Target target = {0};
   target.kind = GSHSCENE_TARGET_RASTER;
