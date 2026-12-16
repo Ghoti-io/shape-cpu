@@ -98,5 +98,9 @@ render filter-backdrop-rotated rgba8 a38c7aad9144de9c
 render filter-backdrop-rotated rgba8-premultiplied 82134dcb6b56f632
 render filter-backdrop-rotated rgbaf32 f7ce57886f1aaebc
 render filter-backdrop-rotated rgbaf32-premultiplied f5fb482690205f72
-hash a6e75581aa65605a
-count 96
+render filter-mirror-edges rgba8 f9a60043938d8cb6
+render filter-mirror-edges rgba8-premultiplied d1b5f4edacbdf619
+render filter-mirror-edges rgbaf32 11abdd1e651a2b04
+render filter-mirror-edges rgbaf32-premultiplied 54f4b4f5ccc836ee
+hash 9b006d619575fcdb
+count 100

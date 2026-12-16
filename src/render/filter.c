@@ -484,6 +484,11 @@ static double edge_get(const double * in, size_t n, long j, uint32_t mode) {
       long m = j % (long)n;
       return in[m < 0 ? m + (long)n : m];
     }
+    case GSHSCENE_FILTER_EDGE_MIRROR: {
+      long m = j % (2 * (long)n);
+      m = m < 0 ? m + 2 * (long)n : m;
+      return in[m < (long)n ? m : 2 * (long)n - 1 - m];
+    }
     default:
       return 0.0;
   }
@@ -666,6 +671,14 @@ static void edge_pixel(const double * in, size_t w, const long r[4], long x, lon
       long my = (y - r[1]) % (r[3] - r[1]);
       x = r[0] + (mx < 0 ? mx + (r[2] - r[0]) : mx);
       y = r[1] + (my < 0 ? my + (r[3] - r[1]) : my);
+    } else if (mode == (uint32_t)GSHSCENE_FILTER_EDGE_MIRROR) {
+      const long nx = r[2] - r[0], ny = r[3] - r[1];
+      long mx = (x - r[0]) % (2 * nx);
+      long my = (y - r[1]) % (2 * ny);
+      mx = mx < 0 ? mx + 2 * nx : mx;
+      my = my < 0 ? my + 2 * ny : my;
+      x = r[0] + (mx < nx ? mx : 2 * nx - 1 - mx);
+      y = r[1] + (my < ny ? my : 2 * ny - 1 - my);
     } else {
       out[0] = out[1] = out[2] = out[3] = 0.0;
       return;
@@ -1418,7 +1431,16 @@ static GSHCPU_Result run_primitive(Env * e, size_t i) {
         device_lengths(&e->m, pr->sx, pr->sy, &dx, &dy);
         memcpy(out, in0, e->pixels * PIX * sizeof(double));
         size_t span[4];
-        pixel_span(e, sub_in[0], span);
+        Rect2 edge = sub_in[0];
+        if (pr->edge_mode == (uint32_t)GSHSCENE_FILTER_EDGE_MIRROR) {
+          /* the mirrored edge is the box of the input's subregion and the primitive's own (a backdrop blur's border box) */
+          const Rect2 own = apply_subregion(pr, sub_in[0]);
+          edge.x0 = own.x0 > edge.x0 ? own.x0 : edge.x0;
+          edge.y0 = own.y0 > edge.y0 ? own.y0 : edge.y0;
+          edge.x1 = own.x1 < edge.x1 ? own.x1 : edge.x1;
+          edge.y1 = own.y1 < edge.y1 ? own.y1 : edge.y1;
+        }
+        pixel_span(e, edge, span);
         prim_blur(out, e->w, e->h, dx, dy, pr->edge_mode, span, e->line_a, e->line_b);
         break;
       }

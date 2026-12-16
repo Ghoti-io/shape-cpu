@@ -306,6 +306,9 @@ def edge_value(line, j, mode):
         return line[0] if j < 0 else line[n - 1]
     if mode == "wrap":
         return line[j % n]
+    if mode == "mirror":
+        m = j % (2 * n)
+        return line[m] if m < n else line[2 * n - 1 - m]
     return F(0)
 
 
@@ -408,6 +411,11 @@ def edge_pixel(img, W, r, x, y, mode):
         elif mode == "wrap":
             x = r[0] + (x - r[0]) % (r[2] - r[0])
             y = r[1] + (y - r[1]) % (r[3] - r[1])
+        elif mode == "mirror":
+            nx, ny = r[2] - r[0], r[3] - r[1]
+            mx, my = (x - r[0]) % (2 * nx), (y - r[1]) % (2 * ny)
+            x = r[0] + (mx if mx < nx else 2 * nx - 1 - mx)
+            y = r[1] + (my if my < ny else 2 * ny - 1 - my)
         else:
             return [F(0)] * 4
     return list(img[y * W + x])
@@ -824,7 +832,11 @@ def run_filter(case):
             out = [transfer_pixel(ts, p) for p in ins[0][0]]
         elif kind == "blur":
             sx, sy = m.device_lengths(F(pr["sx"]), F(pr["sy"]))
-            span = pixel_rect(m, ins[0][1], 0, W, H)
+            box = ins[0][1]
+            if pr.get("edge") == "mirror":
+                own = apply_sub(pr, box)
+                box = (max(box[0], own[0]), max(box[1], own[1]), min(box[2], own[2]), min(box[3], own[3]))
+            span = pixel_rect(m, box, 0, W, H)
             out = blur(ins[0][0], sx, sy, W, H, pr.get("edge", "none"), span)
         elif kind == "morph":
             dx, dy = m.device_lengths(F(pr["rx"]), F(pr["ry"]))
@@ -984,7 +996,12 @@ def cases():
     out.append(case("morphology-under-scale", [{"kind": "morph", "inputs": [PREV], "rx": F(1, 2), "ry": F(1, 2), "op": "dilate"}],
                     m=Map(2, 0, 0, 2, 0, 0), w=10, h=8, space="srgb"))
     out.append(case("morphology-tiny-radius-is-pass-through", [{"kind": "morph", "inputs": [PREV], "rx": F(1, 4), "ry": F(1, 4), "op": "erode"}]))
-    for edge in ("none", "duplicate", "wrap"):
+    out.append(case("blur-mirror-edge", [{"kind": "blur", "inputs": [PREV], "sx": F(1), "sy": F(1), "edge": "mirror"}], space="srgb"))
+    out.append(case("blur-mirror-edge-box", [{"kind": "blur", "inputs": [PREV], "sx": F(3), "sy": F(2), "edge": "mirror"}], w=12, h=8,
+                    space="srgb"))
+    out.append(case("blur-mirror-own-subregion", [{"kind": "blur", "inputs": [PREV], "sx": F(2), "sy": F(1), "edge": "mirror",
+                                                   "sub": [2, 1, 6, 4]}], w=10, h=7, space="srgb"))
+    for edge in ("none", "duplicate", "wrap", "mirror"):
         out.append(case("convolve-" + edge, [{"kind": "convolve", "inputs": [PREV], "order": (3, 3), "target": (1, 1),
                                               "kernel": [0, 1, 0, 1, -4, 1, 0, 1, 0], "divisor": 1, "bias": F(1, 4),
                                               "edge": edge, "preserve": False}], space="srgb"))
@@ -1025,7 +1042,7 @@ def cases():
 
 KINDS = {"turb": 15, "diffuse": 16, "specular": 17, "offset": 1, "flood": 2, "merge": 3, "blend": 4, "composite": 5, "matrix": 6, "transfer": 7, "blur": 8, "shadow": 9,
          "morph": 10, "convolve": 11, "tile": 12, "displace": 14}
-EDGES = {"none": 0, "duplicate": 1, "wrap": 2}
+EDGES = {"none": 0, "duplicate": 1, "wrap": 2, "mirror": 3}
 OPS = {"over": 0, "in": 1, "out": 2, "atop": 3, "xor": 4, "arithmetic": 5}
 MTYPES = {"matrix": 0, "saturate": 1, "hue": 2, "lum": 3}
 TTYPES = {"identity": 0, "table": 1, "discrete": 2, "linear": 3, "gamma": 4}

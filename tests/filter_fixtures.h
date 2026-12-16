@@ -1329,6 +1329,27 @@ static inline GSHSCENE_List * ff_backdrop_rotated(RF_Ctx * c) {
   return ff_backdrop_scene(c);
 }
 
+/** A blur and a convolution that mirror their input at its edge. */
+static inline void ff_m_mirror(RF_Ctx * c, unsigned i, double ox, double oy, FF_Spec * s) {
+  (void)c;
+  s->space = ff_spaces[i & 1u];
+  ff_tight(s, ox, oy);
+  if (i < 2u) {
+    FF_Prim * q = ff_blur(s, 2.2, 1.4, GSHSCENE_FILTER_EDGE_MIRROR);
+    if (i == 1u) {
+      /* mirrored at the primitive's own subregion, not at its input's */
+      ff_sub(q, 0xFu, ox + 4.5, oy + 3.0, 4.0, 3.5);
+    }
+  }
+  else {
+    ff_convolve(s, &ff_kernels[1], GSHSCENE_FILTER_EDGE_MIRROR, i & 1u);
+  }
+}
+
+static inline GSHSCENE_List * ff_mirror_edges(RF_Ctx * c) {
+  return ff_grid(c, ff_m_mirror, 4u);
+}
+
 /* --- the set ------------------------------------------------------------------------------------------------------------ */
 
 typedef struct FF_Fixture {
@@ -1361,6 +1382,7 @@ static const FF_Fixture FF_FIXTURES[] = {
     {"filter-slot-rotated", ff_slot_rotated},
     {"filter-backdrop", ff_backdrop},
     {"filter-backdrop-rotated", ff_backdrop_rotated},
+    {"filter-mirror-edges", ff_mirror_edges},
 };
 
 #define FF_FIXTURE_COUNT (sizeof FF_FIXTURES / sizeof FF_FIXTURES[0])
