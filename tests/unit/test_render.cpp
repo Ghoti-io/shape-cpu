@@ -44,12 +44,13 @@ TEST(RenderCaps, EachFormatItWritesHasTheSameCaps) {
     ASSERT_NE(r.raster, nullptr);
     EXPECT_EQ(gshcpu_format_of(r.raster), format);
     GSHSCENE_Sink_Caps caps = caps_for(sink.sink, r.raster);
-    // The seven kinds the sink draws, named: not "every kind below the enum's end", which would claim a kind shape-scene
+    // The eight kinds the sink draws (the planar projective item is the eighth), named: not "every kind below the enum's end", which would claim a kind shape-scene
     // adds later and hand the sink an item it has no drawing for.
     EXPECT_EQ(caps.item_kinds, (1u << GSHSCENE_ITEM_FILL) | (1u << GSHSCENE_ITEM_CLIP_PUSH) |
         (1u << GSHSCENE_ITEM_CLIP_POP) | (1u << GSHSCENE_ITEM_GROUP_PUSH) | (1u << GSHSCENE_ITEM_GROUP_POP) |
-        (1u << GSHSCENE_ITEM_INSTANCE) | (1u << GSHSCENE_ITEM_STROKE)) << "the seven kinds it draws, and no bit past them";
-    EXPECT_EQ(caps.item_kinds & ~0xfeu, 0u) << "no kind from 8 on";
+        (1u << GSHSCENE_ITEM_INSTANCE) | (1u << GSHSCENE_ITEM_STROKE) | (1u << GSHSCENE_ITEM_PROJECTIVE))
+        << "the eight kinds it draws, and no bit past them";
+    EXPECT_EQ(caps.item_kinds & ~0x2feu, 0u) << "no kind from 10 on, and not the placeholder";
     EXPECT_EQ(caps.stroke_native, 0u) << "a stroke is never drawn as a stroke: every feature is met by expansion (SC1)";
     EXPECT_EQ(caps.composites, (1u << GSHSCENE_COMPOSITE_COUNT) - 1u)
         << "the twelve Porter-Duff operators, plus and the fifteen blend modes (color-paint story P3)";
@@ -70,7 +71,7 @@ TEST(RenderCaps, EachFormatItWritesHasTheSameCaps) {
         GSHSCENE_CAP_STROKE_EXPAND | GSHSCENE_CAP_STROKE_RUNS | GSHSCENE_CAP_IMAGE_FILTER_SPACES | GSHSCENE_CAP_GROUP_SOFT_MASK | GSHSCENE_CAP_GROUP_FILTER |
         GSHSCENE_CAP_GROUP_NON_ISOLATED | GSHSCENE_CAP_GROUP_KNOCKOUT | GSHSCENE_CAP_PATTERN | GSHSCENE_CAP_CLIP_UNION |
         GSHSCENE_CAP_CLIP_UNION_GENERAL | GSHSCENE_CAP_CLIP_UNION_INNER | GSHSCENE_CAP_HATCH | GSHSCENE_CAP_ANTIALIAS_NONE |
-        GSHSCENE_CAP_ANTIALIAS_NONE_TOP_LEFT | GSHSCENE_CAP_PATTERN_OVERFLOW);
+        GSHSCENE_CAP_ANTIALIAS_NONE_TOP_LEFT | GSHSCENE_CAP_PATTERN_OVERFLOW | GSHSCENE_CAP_PROJECTIVE);
     EXPECT_NE(caps.flags & GSHSCENE_CAP_STROKE_RUNS, 0u) << "a stroked run is the stroke of its centerline (strokes story S5, ST8)";
     EXPECT_EQ(caps.gradient_kinds, (1u << GSHSCENE_GRADIENT_LINEAR) | (1u << GSHSCENE_GRADIENT_RADIAL) |
         (1u << GSHSCENE_GRADIENT_SWEEP)) << "every gradient kind (color-paint story P2)";
@@ -164,8 +165,8 @@ TEST(RenderCaps, ThePatternIsClaimedAndAFillPaintedWithOneIsDrawn) {
   gshscene_store_destroy(store);
 }
 
-TEST(RenderCaps, AKindPastTheEightItKnowsIsRefused) {
-  // Every kind after the placeholder: the one predicate of the planning pass refuses each, ITEM_KIND, so the sink never
+TEST(RenderCaps, AKindPastTheNineItKnowsIsRefused) {
+  // Every kind after the projective item (9): the one predicate of the planning pass refuses each, ITEM_KIND, so the sink never
   // meets one it has no drawing for.  The placeholder (8) is not a kind it draws and is not refused for it: the plan
   // reports it whatever the caps claim (PH3), as its own reason.
   SinkRef sink;
@@ -173,7 +174,7 @@ TEST(RenderCaps, AKindPastTheEightItKnowsIsRefused) {
   ASSERT_NE(r.raster, nullptr);
   GSHSCENE_Sink_Caps caps = caps_for(sink.sink, r.raster);
   const GSHSCENE_Color_Space srgb = {GCOL_PRIMARIES_SRGB, GCOL_TRANSFER_SRGB, 0.0};
-  for (uint32_t k = 9; k < 40; k++) {
+  for (uint32_t k = 10; k < 40; k++) {
     GSHSCENE_Item item{};
     item.kind = (GSHSCENE_Item_Kind)k;
     GSHSCENE_Disposition d = gshscene_caps_disposition(&caps, &item, nullptr, 0, nullptr, &srgb, nullptr);

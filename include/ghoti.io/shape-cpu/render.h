@@ -661,6 +661,38 @@
  *   every cell agrees with `AREA`.
  * - **IC14 Hash and dump.**  `gshcpu_render_hash` and `gshcpu_render_dump` are unchanged.
  *
+ * ### The planar projective item (PX1 to PX7; shape-scene's PJ1 to PJ12)
+ *
+ * The caps gain `GSHSCENE_CAP_PROJECTIVE` and `GSHSCENE_ITEM_PROJECTIVE` in `item_kinds`; the filters are IC's, all four.
+ *
+ * - **PX1 The texels.**  The picture is drawn into one more layer, a frame as a mask's is (MC2), in the layer's space, starting at
+ *   `(0, 0, 0, 0)`, under the translation that takes the window's corner to the extent's corner and with the enclosing instances' maps
+ *   set aside (identity) for the pass, so the texels are the same wherever the item is placed and under whatever the target's map is.  The
+ *   clips in force around the item are not in force inside.  Nothing of the picture is drawn outside the window, and a render that
+ *   holds such an item computes the whole extent whatever the damage (the filters' rule, FC2): the grid is the extent's first `w` by
+ *   `h` pixels.  A picture inside the picture of a projective item, or of a mask, takes one more frame and one more set of maps aside.
+ * - **PX2 The pixel.**  The polygon's image under `P = T I_1 .. I_k H` (shape-scene's `gshscene_projective_compose`) is rounded to 26.6
+ *   as a fill's device points are and covered by the nonzero rule at the fill's 8-bit coverage; each pixel with a nonzero weight (the
+ *   coverage by the clips) has the source `gshcpu_render_projective_pixel` gives (PJ5, PJ6) and is composited source-over, as an
+ *   image fill's pixel is (IC8).  The sample point is `P^-1(center)` by the adjugate (no division but the last), the filter is chosen
+ *   at the pixel by the Jacobian of `P` there (`gshgeom_map_stretches_every_direction`), `NEAREST`, `LINEAR` and `CUBIC` are IC6's
+ *   on the texels with the edge repeated, `AREA` is the exact mean over `P^-1` of the pixel's square cut by the image of the
+ *   polygon, taken cell by cell with the edge repeated, the sums compensated and in a fixed order.  The sampler has no tier and no
+ *   fast path: it is the one engine.  tools/gen-projective-vectors.py is an exact-rational oracle for it (tests/projective_vectors.h).
+ * - **PX3 What draws nothing.**  A pixel whose center's preimage is on the far side of the horizon or past the sampling domain, whose
+ *   square misses the image, or under a `P` that is not invertible; an item whose image misses the extent.  None is a refusal.
+ * - **PX4 Limits.**  A window wider or taller than the extent, a polygon's image that does not fit the sink's device range or has
+ *   more cells than `max_deposits`, an item inside a pattern's tile (whose copies are cut to a cell, which the grid is not), and an
+ *   `AREA` pixel whose preimage's box passes `max_area_pixel_work` cells, or an item's total past `max_image_work`, are
+ *   `RESOURCE_LIMIT`: the item is refused whole, its block skipped, strict stopping with the finished prefix.  The `AREA` bound is the
+ *   cells of the preimage's box, counted over the whole render's rectangle before the texel pass runs (so no damage changes what
+ *   is refused).  A window past the extent is not drawn in tiles: this sink holds the texels in one grid, and the limit says so.
+ * - **PX5 Memory.**  One layer for the grid and the frames and maps its picture needs; the geometry is a path of the item allocator
+ *   (the caller's arena, measured, with CALLER_MEMORY).  Nothing else is allocated.
+ * - **PX6 Work.**  The pixels of the item's rectangle, the cells of the polygon's cover, and the cells an `AREA` pixel visits are added
+ *   to the work of the unit; the cancel bound already holds `max_image_work` and two passes over the pixels.
+ * - **PX7 Tolerance.**  The pixel equals the oracle within `1e-12 max(1, |v|)`.
+ *
  * ### Masks (MC1 to MC10; shape-scene's MK1 to MK14)
  *
  * A group whose soft-mask slot names a mask is composited at its pop with the mask's value at each pixel weighing the

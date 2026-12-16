@@ -42,6 +42,7 @@
 #include <ghoti.io/shape-scene/filter.h>
 #include <ghoti.io/shape-scene/image.h>
 #include <ghoti.io/shape-scene/image_paint.h>
+#include <ghoti.io/shape-scene/projective.h>
 #include <ghoti.io/shape-scene/list.h>
 #include <ghoti.io/shape-scene/mask.h>
 #include <ghoti.io/shape-scene/paint.h>
@@ -1693,7 +1694,7 @@ int gshcpu_batch_add(GSHCPU_Batch * batch, const GSHGEOM_Flat_Path * path, int64
 /* --- the memo of the layout's count of mask pictures (memo.c) -------------------------------------------------------------- */
 
 /** The most bytes of value a memo holds for a key. */
-#define GSHCPU_MEMO_VALUE_MAX 96u
+#define GSHCPU_MEMO_VALUE_MAX 112u
 
 /** The slots of a memo before it takes room of its own (a power of two). */
 #define GSHCPU_MEMO_INLINE 32u
@@ -1763,6 +1764,39 @@ uint64_t gshcpu_bits_pop(GSHCPU_Bits * bits);
 
 /** Give back the chunks taken from the allocator. */
 void gshcpu_bits_close(GSHCPU_Bits * bits);
+
+/* --- the planar projective item's pixel (projective.c; shape-scene's projective.h, PJ5 and PJ6) ------------------------------ */
+
+/** A grid of premultiplied texels (PJ4) read in place: texel `(i, j)` is the four doubles at `base + j * row + 4 i`.  `(x0, y0)` is the window's corner. */
+typedef struct GSHCPU_Texture {
+  const double * base;
+  size_t row;       /* doubles from one row to the next */
+  int64_t w, h;     /* the window's size in texels, at least 1 */
+  double x0, y0;    /* the window's corner in the picture's space */
+} GSHCPU_Texture;
+
+/** A composed homography `P` (device point `P(p)`, with the divide) and its adjugate, so that `G P = det I`. */
+typedef struct GSHCPU_Projective {
+  double p[9], g[9], det;
+} GSHCPU_Projective;
+
+/** Make @p pj from the nine entries @p p (row major).  @return 0 where the adjugate or the determinant is not finite or the determinant is 0. */
+int gshcpu_render_projective_open(GSHCPU_Projective * pj, const double p[9]);
+
+/** The image of the polygon @p poly (@p n points, x then y) under `P` with the divide, into @p out; @return @p n, or 0 where a `W` is not positive or a coordinate not finite. */
+size_t gshcpu_render_projective_image(const GSHCPU_Projective * pj, const double * poly, size_t n, double * out);
+
+/**
+ * PJ5 and PJ6: the source of the device pixel (@p x, @p y).  @p poly is the image of the polygon (`gshcpu_render_projective_image`, @p n points).
+ * @p out receives four premultiplied components, or is NULL to count only: @p cells gets the cells an `AREA` pixel visits (0 for the point filters).
+ * @return 1 for a source, 0 where the pixel draws nothing (the horizon, the domain, a square that misses the image), -1 where an `AREA` pixel visits
+ * more than @p limit cells.
+ */
+int gshcpu_render_projective_pixel(const GSHCPU_Projective * pj, const GSHCPU_Texture * t, uint32_t magnify, uint32_t minify, int64_t x,
+    int64_t y, const double * poly, size_t n, uint64_t limit, uint64_t * cells, double out[4]);
+
+/** IP7's point filters on the texels at the texel coordinates (@p u, @p v), the edge repeated; @p filter is not `AREA`. */
+void gshcpu_render_texture_point(const GSHCPU_Texture * t, uint32_t filter, double u, double v, double out[4]);
 
 #ifdef __cplusplus
 }

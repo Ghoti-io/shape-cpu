@@ -184,6 +184,7 @@ typedef struct Layout {
   size_t at_walk, at_maps, at_stop, at_frames, at_clips, at_root, at_layers, at_touched, at_coverage, at_clip_memory,
       at_acc, at_exact, at_table, at_pool, at_tables, at_items; /* offsets from the aligned base */
   size_t at_cov_aligned, at_cov_clip, at_cov_result; /* the aligned stroke's arrays */
+  size_t tex_slots;          /* PJ4: maps beyond the chain's, where a texel pass keeps the enclosing instances' maps it neutralizes */
   size_t fixed;              /* the bytes before the items' arena, the alignment slack included */
 } Layout;
 
@@ -224,6 +225,8 @@ typedef struct Mask_State {
   unsigned char * walk;      /* the walks of the pictures of the masks being drawn, one on another */
   size_t walk_bytes;
   size_t walk_used;
+  const GSHGEOM_Map * tex;   /* PJ4: the target map of the texel pass in progress (the translation onto the grid), or NULL */
+  size_t tex_saved;          /* the maps the passes in progress have set aside, from the end of the chain's */
 } Mask_State;
 
 /** The sizes of that area, and where its parts lie in it (from its start). */
@@ -448,6 +451,7 @@ typedef struct Need {
   size_t groups, clips, gradients, stops, walk;
   size_t ag, fg;             /* KC8: the most non-isolated groups, and groups with a knockout proper ancestor, open at once in it */
   size_t pdepth, pmaps;      /* PC5: the deepest nest of patterns in it, and the most chain slots the tiles of the nest take */
+  size_t xdepth;             /* PJ4: the deepest nest of projective items in it (each draws its picture on a texel grid) */
   int aligned, strokes, other, wide, ok, general;
 } Need;
 
@@ -472,6 +476,7 @@ typedef struct Nest {
   int patterned;             /* a fill or stroke in the list is painted with a pattern */
   size_t pdepth_max;         /* the deepest nest of patterns met */
   size_t pmaps_max;          /* the most chain slots the tiles of one nest take */
+  size_t xdepth_max;         /* the deepest nest of projective items met */
 } Nest;
 
 /** @p a plus @p b, saturating at SIZE_MAX. */
@@ -551,7 +556,7 @@ static int mask_need(const GSHSCENE_Resource * picture, Need * out, Nest * nest)
     return out->ok;
   }
   /* The picture is its own isolated, non-knockout group (MK2): the knockout groups around the masked group are not its ancestors. */
-  Nest sub = {nest->memo, nest->cache, 0, 0, 0, 0, nest->bits, 0, 0, 0, 0};
+  Nest sub = {nest->memo, nest->cache, 0, 0, 0, 0, nest->bits, 0, 0, 0, 0, 0};
   gshcpu_stroke_cache_count(nest->cache, offsetof(GSHCPU_Render_Counters, mask_pictures));
   out->ok = nesting(gshscene_resource_picture(picture), &out->groups, &out->clips, &out->gradients, &out->stops, &out->aligned,
       &out->strokes, &out->other, &out->wide, &out->general, &out->ag, &out->fg, &sub);
@@ -559,6 +564,7 @@ static int mask_need(const GSHSCENE_Resource * picture, Need * out, Nest * nest)
   out->walk = sub.walk;
   out->pdepth = sub.pdepth_max;
   out->pmaps = sub.pmaps_max;
+  out->xdepth = sub.xdepth_max;
   gshcpu_memo_add(nest->memo, id, out);
   return out->ok;
 }
@@ -577,13 +583,14 @@ static int pattern_need(const GSHSCENE_Resource * pattern, Need * out, Nest * ne
   if (gshcpu_memo_find(nest->memo, id, out)) {
     return out->ok;
   }
-  Nest sub = {nest->memo, nest->cache, 0, 0, 0, 0, nest->bits, 0, 0, 0, 0};
+  Nest sub = {nest->memo, nest->cache, 0, 0, 0, 0, nest->bits, 0, 0, 0, 0, 0};
   out->ok = nesting(gshscene_resource_picture(pt.tile), &out->groups, &out->clips, &out->gradients, &out->stops, &out->aligned,
       &out->strokes, &out->other, &out->wide, &out->general, &out->ag, &out->fg, &sub);
   nest->oom = nest->oom || sub.oom;
   out->walk = sub.walk;
   out->pdepth = sub.pdepth_max;
   out->pmaps = sub.pmaps_max;
+  out->xdepth = sub.xdepth_max;
   gshcpu_memo_add(nest->memo, id, out);
   return out->ok;
 }
@@ -733,6 +740,7 @@ static int nesting(const GSHSCENE_List * list, size_t * groups, size_t * clips, 
           most_fg = sat_add(open_fg, pn.fg) > most_fg ? sat_add(open_fg, pn.fg) : most_fg;
           nest->pdepth_max = pn.pdepth > nest->pdepth_max ? pn.pdepth : nest->pdepth_max;
           nest->pmaps_max = pn.pmaps > nest->pmaps_max ? pn.pmaps : nest->pmaps_max;
+          nest->xdepth_max = pn.xdepth > nest->xdepth_max ? pn.xdepth : nest->xdepth_max;
           nest->patterned = nest->patterned || pn.pdepth > 0;
           *general = *general || pn.general;
           ok = ok && gcu_safe_add_size(*gradients, pn.gradients, gradients) && gcu_safe_add_size(*stops, pn.stops, stops);
@@ -784,6 +792,35 @@ static int nesting(const GSHSCENE_List * list, size_t * groups, size_t * clips, 
         most_c = c + ic > most_c ? c + ic : most_c;
         most_ag = open_ag + iag > most_ag ? open_ag + iag : most_ag;
         most_fg = open_fg + ifg > most_fg ? open_fg + ifg : most_fg;
+        break;
+      }
+      case GSHSCENE_ITEM_PROJECTIVE: {
+        /* PJ11: the item draws its picture into one more layer, as a masked group's pop draws its mask's, and everything the picture needs
+         * is open with it.  The layers are doubles: the texels are premultiplied doubles in the layer's space, and the pixels are sources. */
+        Need pn;
+        ok = mask_need(item->resource, &pn, nest) && ok;
+        nest->masked = 1;
+        *wide = 1;
+        *other = 1;
+        nest->xdepth_max = sat_add(1u, pn.xdepth) > nest->xdepth_max ? sat_add(1u, pn.xdepth) : nest->xdepth_max;
+        most_g = sat_add(sat_add(g, 1u), pn.groups) > most_g ? sat_add(sat_add(g, 1u), pn.groups) : most_g;
+        most_c = sat_add(c, pn.clips) > most_c ? sat_add(c, pn.clips) : most_c;
+        most_ag = sat_add(open_ag, pn.ag) > most_ag ? sat_add(open_ag, pn.ag) : most_ag;
+        most_fg = sat_add(open_fg, pn.fg) > most_fg ? sat_add(open_fg, pn.fg) : most_fg;
+        nest->pdepth_max = pn.pdepth > nest->pdepth_max ? pn.pdepth : nest->pdepth_max;
+        nest->patterned = nest->patterned || pn.pdepth > 0;
+        *general = *general || pn.general;
+        ok = ok && gcu_safe_add_size(*gradients, pn.gradients, gradients) && gcu_safe_add_size(*stops, pn.stops, stops);
+        *aligned = *aligned || pn.aligned;
+        *strokes = *strokes || pn.strokes;
+        *other = *other || pn.other;
+        *wide = *wide || pn.wide;
+        const size_t bytes = gshscene_expansion_bytes(gshscene_resource_picture(item->resource));
+        const size_t here = sat_add(bytes, pn.walk);
+        nest->walk = here > nest->walk ? here : nest->walk;
+        /* the picture's items take chain slots (and maps) after the item's, as a pattern's tile's do */
+        const size_t slots = sat_add(sat_add(bytes / (sizeof(const GSHSCENE_List *) + sizeof(size_t)), 2u), pn.pmaps);
+        nest->pmaps_max = slots > nest->pmaps_max ? slots : nest->pmaps_max;
         break;
       }
       default:
@@ -862,6 +899,8 @@ static int list_holds_filter(const GSHSCENE_List * list, size_t depth) {
               list_holds_filter(gshscene_resource_picture(m.picture), depth + 1u))) {
         return 1;
       }
+    } else if (item->kind == GSHSCENE_ITEM_PROJECTIVE) {
+      return 1; /* PJ4: a texel grid is drawn whole, whatever the damage: the region is the extent */
     } else if (item->kind == GSHSCENE_ITEM_INSTANCE) {
       if (list_holds_filter(gshscene_resource_picture(item->resource), depth + 1u)) {
         return 1;
@@ -906,7 +945,7 @@ static GSHCPU_Result layout(const Cpu_Sink * cs, const GSHSCENE_List * list, con
   L->levels = L->walk / (sizeof(const GSHSCENE_List *) + sizeof(size_t));
   /* The count of the mask pictures (MC5) shares its memo with the walks of the pictures: each picture is walked once, however
    * many pictures there are. */
-  Nest nest = {NULL, cs->cache, 0, 0, 0, 0, NULL, 0, 0, 0, 0};
+  Nest nest = {NULL, cs->cache, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0};
   if (!counted_nesting(cs, list, L, G, &nest, request)) {
     /* The stack of open groups found no room: an allocator that failed, or a workspace too short to hold it (nothing is allocated). */
     return nest.oom && !(request->flags & GSHSCENE_RENDER_CALLER_MEMORY) ? GSHCPU_ERR_OOM : GSHCPU_ERR_LIMIT;
@@ -914,6 +953,7 @@ static GSHCPU_Result layout(const Cpu_Sink * cs, const GSHSCENE_List * list, con
   /* PC5: the tiles of the patterns are walked by passes, with the machinery of a mask's picture (its walk, its window); each pass's
    * units take chain slots after the use's. */
   L->levels = sat_add(L->levels, nest.pmaps_max);
+  L->tex_slots = mul3(nest.xdepth_max, L->levels, 1); /* PJ4: each nested texel pass sets the maps it neutralizes aside */
   M->pat_levels = nest.pdepth_max;
   if (nest.patterned) {
     nest.masked = 1;
@@ -989,7 +1029,7 @@ static GSHCPU_Result layout(const Cpu_Sink * cs, const GSHSCENE_List * list, con
   size_t at = 0;
   size_t ignored;
   int ok = place(&at, sizeof(Run), &ignored) && place(&at, M->bytes, &M->at) && place(&at, L->walk, &L->at_walk) &&
-      place(&at, mul3(L->levels + 2u, sizeof(GSHGEOM_Map), 1), &L->at_maps) &&
+      place(&at, mul3(sat_add(sat_add(L->levels, 2u), L->tex_slots), sizeof(GSHGEOM_Map), 1), &L->at_maps) &&
       place(&at, mul3(L->levels, sizeof(size_t), 1), &L->at_stop) &&
       place(&at, sat_add(mul3(L->groups + 1u, sizeof(Frame), 1), G->records), &L->at_frames) &&
       place(&at, mul3(L->clips, sizeof(Clip), 1), &L->at_clips) &&
@@ -1404,6 +1444,72 @@ static size_t filter_scratch(const GSHSCENE_Filter * fl, const GSHGEOM_Map * com
 
 /* --- the geometry of the items, measured (S9) --------------------------------------------------- */
 
+/* --- the planar projective item's geometry (PJ5; projective.c) ------------------------------------------------ */
+
+/** The homography of a projective item under the chain, the image of its polygon, and that image as a path of the coverage (PJ5). */
+typedef struct Proj_Geometry {
+  GSHCPU_Projective pj;
+  double image[2u * GSHSCENE_PROJECTIVE_MAX_VERTICES]; /* the image of the polygon, in device pixels */
+  size_t n;
+  GSHGEOM_Flat_Path * path;                             /* ... rounded to 26.6 */
+  GSHCPU_Rect box;                                      /* the pixels the path touches */
+  int nothing;                                          /* `P` is not invertible: the item draws nothing (PJ6) */
+} Proj_Geometry;
+
+static void proj_release(Proj_Geometry * g) {
+  gshgeom_flat_path_destroy(g->path);
+  g->path = NULL;
+}
+
+/**
+ * The geometry of @p item under the @p enclosing instance maps of @p maps and @p target (PJ2): `P = T I_1 .. I_k H`, the image of the
+ * polygon with the divide, rounded to 26.6 as a fill's device points are.  ::GSHCPU_ERR_LIMIT for a composition that cannot be formed or a
+ * coordinate past the sink's range (PJ8), ::GSHCPU_ERR_OOM from @p alloc.  Measure and draw both call this, so that they agree.
+ */
+static GSHCPU_Result projective_geometry(const GSHSCENE_Item * item, const GSHGEOM_Map * maps, size_t enclosing, const GSHGEOM_Map * target,
+    const GSHGEOM_Allocator * alloc, Proj_Geometry * g) {
+  memset(g, 0, sizeof *g);
+  double p[9];
+  if (gshscene_projective_compose(item, maps, enclosing, target, p) != GSHSCENE_OK) {
+    return GSHCPU_ERR_LIMIT;
+  }
+  if (!gshcpu_render_projective_open(&g->pj, p)) {
+    g->nothing = 1;
+    return GSHCPU_OK;
+  }
+  g->n = gshcpu_render_projective_image(&g->pj, item->projective.polygon, item->projective.vertex_count, g->image);
+  if (g->n == 0) {
+    return GSHCPU_ERR_LIMIT;
+  }
+  GSHGEOM_Device_Point points[GSHSCENE_PROJECTIVE_MAX_VERTICES];
+  int64_t x0 = 0;
+  int64_t y0 = 0;
+  int64_t x1 = 0;
+  int64_t y1 = 0;
+  for (size_t i = 0; i < g->n; i++) {
+    if (gshgeom_round_26_6(g->image[2u * i], &points[i].x) != GSHGEOM_OK || gshgeom_round_26_6(g->image[2u * i + 1u], &points[i].y) != GSHGEOM_OK ||
+        points[i].x < -GSHCPU_RENDER_COORD_LIMIT || points[i].x > GSHCPU_RENDER_COORD_LIMIT || points[i].y < -GSHCPU_RENDER_COORD_LIMIT ||
+        points[i].y > GSHCPU_RENDER_COORD_LIMIT) {
+      return GSHCPU_ERR_LIMIT;
+    }
+    x0 = i == 0 || points[i].x < x0 ? points[i].x : x0;
+    y0 = i == 0 || points[i].y < y0 ? points[i].y : y0;
+    x1 = i == 0 || points[i].x > x1 ? points[i].x : x1;
+    y1 = i == 0 || points[i].y > y1 ? points[i].y : y1;
+  }
+  const GSHGEOM_Flat_Subpath sub = {0, g->n, 1};
+  const GSHGEOM_Result fr = gshgeom_flat_path_from_points(points, g->n, &sub, 1, alloc, NULL, &g->path);
+  if (fr != GSHGEOM_OK) {
+    return fr == GSHGEOM_ERR_OOM ? GSHCPU_ERR_OOM : GSHCPU_ERR_LIMIT;
+  }
+  /* whole pixels, rounded out (the fill's box) */
+  g->box.x0 = (x0 >> 6);
+  g->box.y0 = (y0 >> 6);
+  g->box.x1 = -((-x1) >> 6);
+  g->box.y1 = -((-y1) >> 6);
+  return GSHCPU_OK;
+}
+
 /**
  * What one fill, clip push or stroke takes of the arena (the item's geometry), at chain length @p count with the enclosing
  * instances' maps in @p maps.  Anything else takes none.  ::GSHCPU_ERR_OOM where the arena is out.  A union clip in a pattern's tile
@@ -1411,6 +1517,19 @@ static size_t filter_scratch(const GSHSCENE_Filter * fl, const GSHGEOM_Map * com
  */
 static GSHCPU_Result measure_one(const Cpu_Sink * cs, const GSHSCENE_Target * target, const GSHSCENE_Item * item,
     GSHGEOM_Map * maps, size_t count, GSHCPU_Arena * arena, size_t * peak, int in_tile) {
+  if (item->kind == GSHSCENE_ITEM_PROJECTIVE) {
+    /* PJ5: the image of the polygon is a path of the arena, as a fill's geometry is */
+    Proj_Geometry pg;
+    gshcpu_render_arena_reset(arena);
+    arena->peak = 0;
+    const GSHCPU_Result pr = projective_geometry(item, maps, count - 1, &target->map, &arena->self, &pg);
+    proj_release(&pg);
+    if (pr == GSHCPU_ERR_OOM) {
+      return pr;
+    }
+    *peak = arena->peak > *peak ? arena->peak : *peak;
+    return GSHCPU_OK;
+  }
   GSHSCENE_Item hatched;
   const int is_hatch = hatch_fill_item(item, &hatched);
   if (item->kind == GSHSCENE_ITEM_STROKE || is_hatch) {
@@ -1556,6 +1675,8 @@ static size_t copy_bound(size_t geometry) {
 
 static GSHCPU_Result measure_tile(const Cpu_Sink * cs, const GSHSCENE_Target * target, unsigned char * area, const Mask_Layout * M,
     const GSHSCENE_Item * use, GSHGEOM_Map * maps, size_t n, GSHCPU_Arena * arena, size_t * peak, size_t used, size_t base);
+static GSHCPU_Result measure_texture(const Cpu_Sink * cs, const GSHSCENE_Target * target, unsigned char * area, const Mask_Layout * M,
+    const GSHSCENE_Item * item, GSHGEOM_Map * maps, size_t n, GSHCPU_Arena * arena, size_t * peak, size_t used, int in_tile);
 
 /** The units of the picture of @p group's mask (MC5), at the chain length @p n of the group, as measure_items measures the list's. */
 static GSHCPU_Result measure_mask(const Cpu_Sink * cs, const GSHSCENE_Target * target, unsigned char * area, const Mask_Layout * M,
@@ -1593,6 +1714,9 @@ static GSHCPU_Result measure_mask(const Cpu_Sink * cs, const GSHSCENE_Target * t
       size_t outer = 0;
       r = measure_one(cs, target, item, maps, count, arena, &outer, in_tile);
       *peak = outer > *peak ? outer : *peak;
+      if (r == GSHCPU_OK && item->kind == GSHSCENE_ITEM_PROJECTIVE) {
+        r = measure_texture(cs, target, area, M, item, maps, count, arena, peak, used + bytes, in_tile);
+      }
       if (r == GSHCPU_OK && (item->kind == GSHSCENE_ITEM_FILL || item->kind == GSHSCENE_ITEM_STROKE) &&
           item->paint.kind == GSHSCENE_PAINT_PATTERN) {
         r = measure_tile(cs, target, area, M, item, maps, count, arena, peak, used + bytes, outer);
@@ -1676,6 +1800,56 @@ static GSHCPU_Result measure_tile(const Cpu_Sink * cs, const GSHSCENE_Target * t
 }
 
 /**
+ * The units of the picture of the projective @p item (PJ4), at the chain length @p n of the item: drawn under the translation onto the
+ * texel grid alone, the enclosing instances' maps not applying, so each is measured with a chain of its own placements in @p maps past
+ * the item's and the translation as the target's map.
+ */
+static GSHCPU_Result measure_texture(const Cpu_Sink * cs, const GSHSCENE_Target * target, unsigned char * area, const Mask_Layout * M,
+    const GSHSCENE_Item * item, GSHGEOM_Map * maps, size_t n, GSHCPU_Arena * arena, size_t * peak, size_t used, int in_tile) {
+  const GSHSCENE_List * picture = gshscene_resource_picture(item->resource);
+  const size_t bytes = gshscene_expansion_bytes(picture);
+  GSHSCENE_Expansion walk;
+  if (used > M->walk || bytes > M->walk - used ||
+      gshscene_expansion_init(&walk, picture, area + M->at_walk + used, bytes) != GSHSCENE_OK) {
+    return GSHCPU_ERR_INTERNAL;
+  }
+  GSHSCENE_Target inner = *target;
+  if (gshgeom_map_translate(2, (double)(target->extent.x0 - item->projective.window[0]),
+          (double)(target->extent.y0 - item->projective.window[1]), 0.0, &inner.map) != GSHGEOM_OK) {
+    return GSHCPU_OK;
+  }
+  GSHGEOM_Map * tmaps = maps + n;
+  const GSHSCENE_Item * pi;
+  const size_t * chain;
+  size_t m_count;
+  while (gshscene_expansion_next(&walk, &pi, &chain, &m_count)) {
+    (void)chain;
+    GSHCPU_Result r;
+    if (pi->kind == GSHSCENE_ITEM_INSTANCE) {
+      tmaps[m_count - 1] = pi->map;
+      continue;
+    }
+    if (pi->kind == GSHSCENE_ITEM_GROUP_PUSH && group_picture(pi, NULL)) {
+      r = measure_mask(cs, &inner, area, M, pi, tmaps, m_count, arena, peak, used + bytes, in_tile);
+    } else {
+      size_t local = 0;
+      r = measure_one(cs, &inner, pi, tmaps, m_count, arena, &local, in_tile);
+      *peak = local > *peak ? local : *peak;
+      if (r == GSHCPU_OK && pi->kind == GSHSCENE_ITEM_PROJECTIVE) {
+        r = measure_texture(cs, &inner, area, M, pi, tmaps, m_count, arena, peak, used + bytes, in_tile);
+      }
+      if (r == GSHCPU_OK && (pi->kind == GSHSCENE_ITEM_FILL || pi->kind == GSHSCENE_ITEM_STROKE) && pi->paint.kind == GSHSCENE_PAINT_PATTERN) {
+        r = measure_tile(cs, &inner, area, M, pi, tmaps, m_count, arena, peak, used + bytes, local);
+      }
+    }
+    if (r != GSHCPU_OK) {
+      return r;
+    }
+  }
+  return GSHCPU_OK;
+}
+
+/**
  * Convert every fill and clip push of the expansion of @p list once, through @p arena (reset for each), and give
  * the most one took, the items of the pictures of masks too (MC5).  @p memory holds the area of the masks, the walk and the maps
  * (at the layout's offsets from it).
@@ -1726,6 +1900,9 @@ static GSHCPU_Result measure_items(const Cpu_Sink * cs, const GSHSCENE_List * li
       size_t outer = 0;
       r = measure_one(cs, target, item, maps, count, arena, &outer, 0);
       *peak = outer > *peak ? outer : *peak;
+      if (r == GSHCPU_OK && item->kind == GSHSCENE_ITEM_PROJECTIVE) {
+        r = measure_texture(cs, target, memory + M->at, M, item, maps, count, arena, peak, 0, 0);
+      }
       if (r == GSHCPU_OK && (item->kind == GSHSCENE_ITEM_FILL || item->kind == GSHSCENE_ITEM_STROKE) &&
           item->paint.kind == GSHSCENE_PAINT_PATTERN) {
         r = measure_tile(cs, target, memory + M->at, M, item, maps, count, arena, peak, 0, outer);
@@ -1873,7 +2050,7 @@ static GSHSCENE_Result op_caps(void * impl, const GSHSCENE_Target * target, GSHS
   out->item_kinds = (UINT32_C(1) << GSHSCENE_ITEM_FILL) | (UINT32_C(1) << GSHSCENE_ITEM_CLIP_PUSH) |
       (UINT32_C(1) << GSHSCENE_ITEM_CLIP_POP) | (UINT32_C(1) << GSHSCENE_ITEM_GROUP_PUSH) |
       (UINT32_C(1) << GSHSCENE_ITEM_GROUP_POP) | (UINT32_C(1) << GSHSCENE_ITEM_INSTANCE) |
-      (UINT32_C(1) << GSHSCENE_ITEM_STROKE);
+      (UINT32_C(1) << GSHSCENE_ITEM_STROKE) | (UINT32_C(1) << GSHSCENE_ITEM_PROJECTIVE);
   /* Exactly the operators gshcpu_render_apply composites, named rather than counted up to the enum's end: a
    * shape-scene whose enum has grown past them must not find them claimed here (they would be refused by nothing and
    * composited as no operator at all).  The Porter-Duff operators and PLUS, then the blend modes (B1, story P3). */
@@ -1903,6 +2080,8 @@ static GSHSCENE_Result op_caps(void * impl, const GSHSCENE_Target * target, GSHS
   out->image_extends = (UINT32_C(1) << GSHSCENE_IMAGE_EXTEND_COUNT) - 1u;
   out->image_formats = GSHSCENE_IMAGE_FORMAT_ALL;
   out->flags |= GSHSCENE_CAP_IMAGE_FILTER_SPACES;
+  /* PJ9: a picture drawn through a homography onto a convex polygon, every filter of IP7 (above), the texels in the layer's space. */
+  out->flags |= GSHSCENE_CAP_PROJECTIVE;
   /* MC1: a masked group, every mode, transfer, coefficient set and space the waist defines, and both things a mask acts on.  A
    * masked group that is also non-isolated or knockout is refused first, by the flags this sink does not claim. */
   out->flags |= GSHSCENE_CAP_GROUP_SOFT_MASK;
@@ -4418,6 +4597,182 @@ static GSHSCENE_Result mask_pass(Run * run, const GSHCPU_Mask_Eval * me, const s
       chain, count, window, whole_window);
 }
 
+/* --- the planar projective item (PJ1 to PJ12; shape-scene's projective.h, projective.c) ------------------------------ */
+
+/**
+ * The cells every `AREA` pixel of the whole render's part of the item visits, counted before anything is drawn (PJ8, IC9): a pixel past
+ * `max_area_pixel_work`, or the sum past `max_image_work`, is the sink's limit.  Over the whole render's rectangle, whatever the damage, so
+ * that a damaged render refuses what the whole one does (S4).  @return 1 within the limits; 0 past them.
+ */
+static int projective_bound(const Run * run, const GSHCPU_Projective * pj, const GSHCPU_Texture * t, const GSHSCENE_Item * item,
+    const double * image, size_t n, GSHCPU_Rect whole, uint64_t * total) {
+  *total = 0;
+  for (int64_t y = whole.y0; y < whole.y1; y++) {
+    for (int64_t x = whole.x0; x < whole.x1; x++) {
+      uint64_t cells = 0;
+      if (gshcpu_render_projective_pixel(pj, t, item->projective.magnify, item->projective.minify, x, y, image, n,
+              run->cs->max_area_pixel_work, &cells, NULL) < 0 ||
+          cells > run->cs->max_image_work - (*total > run->cs->max_image_work ? run->cs->max_image_work : *total)) {
+        return 0;
+      }
+      *total += cells;
+    }
+  }
+  return 1;
+}
+
+/**
+ * The picture of a projective item drawn onto the texel grid (PJ4): into one more layer in the layer's space, starting at `(0, 0, 0, 0)`,
+ * under the translation onto the grid at the extent's corner and with the enclosing instances' maps set aside (identity), so that the texels
+ * are the same wherever the item is placed.  On success the layer is the innermost frame, made ready over the grid; the caller pops it.
+ */
+static GSHSCENE_Result texel_pass(Run * run, const GSHSCENE_Item * item, const size_t * chain, size_t count, GSHCPU_Rect grid) {
+  Mask_State * ms = ms_of(run);
+  const GSHGEOM_Map * const saved_tex = ms->tex;
+  GSHGEOM_Map to_grid;
+  GSHGEOM_Map identity_map;
+  gshgeom_map_identity(2, &identity_map);
+  if (gshgeom_map_translate(2, (double)(grid.x0 - item->projective.window[0]), (double)(grid.y0 - item->projective.window[1]), 0.0, &to_grid) !=
+      GSHGEOM_OK) {
+    return GSHSCENE_ERR_LIMIT;
+  }
+  const size_t enclosing = count - 1u;
+  if (enclosing > run->layout.tex_slots || ms->tex_saved > run->layout.tex_slots - enclosing) {
+    return GSHSCENE_ERR_INTERNAL; /* unreachable: the layout reserves the levels of every nested pass (`nesting`) */
+  }
+  GSHGEOM_Map * const aside = run->maps + run->layout.levels + 2u + ms->tex_saved; /* the layout reserves room for each nested pass */
+  memcpy(aside, run->maps, enclosing * sizeof *aside);
+  ms->tex_saved += enclosing;
+  for (size_t i = 0; i < enclosing; i++) {
+    gshgeom_map_identity(2, &run->maps[i]);
+  }
+  ms->tex = &to_grid;
+  const GSHSCENE_Result r = picture_pass(run, item->resource, &identity_map, &run->frames[run->top].space, SIZE_MAX, chain[count - 1u], chain,
+      count, grid, grid);
+  ms->tex = saved_tex;
+  memcpy(run->maps, aside, enclosing * sizeof *aside);
+  ms->tex_saved -= enclosing;
+  if (r == GSHSCENE_OK) {
+    widen(run, &run->frames[run->top], grid); /* the texels no unit reached are transparent */
+  }
+  return r;
+}
+
+/**
+ * A projective item (PJ1 to PJ12): the picture drawn on the texel grid (`texel_pass`), then every pixel the image of the polygon covers
+ * is the texels sampled at the pixel's preimage (`gshcpu_render_projective_pixel`), weighed by the polygon's coverage and the clips and
+ * composited source-over, as a fill with that paint is (N7).  A window larger than the render's extent, a pattern's tile (whose copies
+ * are cut to a cell, which the grid is not), and every limit of a fill's geometry or of `AREA`'s cells are the sink's resource limit.
+ */
+static GSHSCENE_Result projective(Run * run, const GSHSCENE_Item * item, const size_t * chain, size_t count) {
+  if (cur_pat(run)) {
+    return refuse(run, item, chain, count); /* PJ8: the use that is painted with the pattern is refused (a tile's copies are cut to a cell) */
+  }
+  Frame * frame = &run->frames[run->top];
+  const GSHCPU_Rect extent = run->layout.whole;
+  if (gshcpu_render_rect_empty(extent)) {
+    return GSHSCENE_OK;
+  }
+  const int64_t tw = (int64_t)item->projective.window[2] - item->projective.window[0];
+  const int64_t th = (int64_t)item->projective.window[3] - item->projective.window[1];
+  if (tw > extent.x1 - extent.x0 || th > extent.y1 - extent.y0) {
+    return refuse(run, item, chain, count); /* PJ4: a window the render's extent cannot hold */
+  }
+  const GSHCPU_Rect grid = {extent.x0, extent.y0, extent.x0 + tw, extent.y0 + th};
+  Proj_Geometry g;
+  if (run->item_alloc == &run->arena.self) {
+    gshcpu_render_arena_reset(&run->arena);
+  }
+  GSHCPU_Result gr = projective_geometry(item, run->maps, count - 1u, target_map(run), run->item_alloc, &g);
+  run->work += g.n;
+  if (gr != GSHCPU_OK) {
+    return gr == GSHCPU_ERR_OOM ? GSHSCENE_ERR_OOM : refuse(run, item, chain, count);
+  }
+  proj_release(&g); /* (a picture's units reset the arena: the path is made again after them) */
+  if (g.nothing) {
+    return GSHSCENE_OK; /* PJ6: `P` is not invertible */
+  }
+  GSHCPU_Rect reach = gshcpu_render_rect_meet(g.box, reach_of(run, frame->clip_base, run->clip_count));
+  const GSHCPU_Rect whole = gshcpu_render_rect_meet(g.box, whole_reach_of(run, frame->clip_base, run->clip_count));
+  if (gshcpu_render_rect_empty(whole)) {
+    return GSHSCENE_OK; /* PJ7: the image misses the render's extent */
+  }
+  if (gshcpu_render_rect_empty(reach)) {
+    reach.x1 = reach.x0;
+    reach.y1 = reach.y0;
+  }
+  GSHCPU_Texture tex = {NULL, 0, tw, th, (double)item->projective.window[0], (double)item->projective.window[1]};
+  if (item->projective.magnify == (uint32_t)GSHSCENE_IMAGE_FILTER_AREA || item->projective.minify == (uint32_t)GSHSCENE_IMAGE_FILTER_AREA) {
+    uint64_t total;
+    if (!projective_bound(run, &g.pj, &tex, item, g.image, g.n, whole, &total)) {
+      return refuse(run, item, chain, count);
+    }
+    run->work += (uint64_t)(whole.x1 - whole.x0) * (uint64_t)(whole.y1 - whole.y0);
+  }
+  const int draws = !gshcpu_render_rect_empty(reach); /* a damage that misses the image draws nothing: no grid is made, and the limits are still met */
+  if (draws) {
+    const GSHSCENE_Result r = texel_pass(run, item, chain, count, grid);
+    if (r != GSHSCENE_OK) {
+      return r;
+    }
+    tex.base = run->frames[run->top].layer + 4u * at(run, grid.x0, grid.y0);
+    tex.row = 4u * (size_t)(run->layout.region.x1 - run->layout.region.x0);
+  }
+  /* the polygon's coverage, as a fill's (N7, AA1): the area of each pixel inside the image, the nonzero rule */
+  if (run->item_alloc == &run->arena.self) {
+    gshcpu_render_arena_reset(&run->arena);
+  }
+  gr = projective_geometry(item, run->maps, count - 1u, target_map(run), run->item_alloc, &g);
+  if (gr != GSHCPU_OK) {
+    run->top -= (size_t)draws;
+    return gr == GSHCPU_ERR_OOM ? GSHSCENE_ERR_OOM : refuse(run, item, chain, count);
+  }
+  uint64_t cells = 0;
+  {
+    const GSHGEOM_Flat_Path * const paths[1] = {g.path};
+    gr = gshcpu_render_cover_counted(paths, 1, GSHGEOM_FILL_NONZERO, reach, whole, run->coverage, run->acc, run->cs->max_deposits, &cells);
+    run->acc_zero = 0;
+    run->work += cells;
+  }
+  proj_release(&g);
+  if (gr != GSHCPU_OK) {
+    run->top -= (size_t)draws;
+    return scene_result(gr) == GSHSCENE_ERR_LIMIT ? refuse(run, item, chain, count) : scene_result(gr);
+  }
+  run->top -= (size_t)draws; /* the texels are released (their layer is read below, and the frame is the one the pixels go to) */
+  if (draws) {
+    const GSHCPU_Projective pj = g.pj;
+    count_general_fill(run, frame);
+    widen_w(run, frame, reach, whole);
+    const int clipped = frame->clip_base < run->clip_count;
+    const size_t w = (size_t)(reach.x1 - reach.x0);
+    uint64_t visited = 0;
+    for (int64_t y = reach.y0; y < reach.y1; y++) {
+      for (int64_t x = reach.x0; x < reach.x1; x++) {
+        uint32_t m = run->coverage[(size_t)(y - reach.y0) * w + (size_t)(x - reach.x0)];
+        if (m == 0) {
+          continue;
+        }
+        if (clipped) {
+          m = weigh_clips(run, frame->clip_base, run->clip_count, m, x, y);
+          if (m == 0) {
+            continue;
+          }
+        }
+        double s[4];
+        uint64_t px_cells = 0;
+        if (gshcpu_render_projective_pixel(&pj, &tex, item->projective.magnify, item->projective.minify, x, y, g.image, g.n,
+                run->cs->max_area_pixel_work, &px_cells, s) == 1) {
+          visited += px_cells;
+          painter_pixel(run, frame, x, y, m, s);
+        }
+      }
+    }
+    run->work += visited + (uint64_t)w * (uint64_t)(reach.y1 - reach.y0);
+  }
+  return GSHSCENE_OK;
+}
+
 /**
  * What the pop of a masked group keeps while it visits its pixels (MC2 to MC4, MC6 to MC8): the mask made ready, the mask frame the
  * pass drew, and which tiers were taken.
@@ -5132,6 +5487,9 @@ static GSHSCENE_Result group_pop(Run * run, const size_t * chain, size_t count) 
 /* --- patterns (render.h, PC1 to PC8; masks-images-patterns story R2) ------------------------------------------ */
 
 static const GSHGEOM_Map * target_map(const Run * run) {
+  if (run->masked && ms_of(run)->tex) {
+    return ms_of(run)->tex; /* PJ4: the picture of a projective item is drawn onto the texel grid, under the translation to it */
+  }
   return cur_pat(run) ? &cur_pat(run)->base : &run->job->target.map;
 }
 
@@ -6670,6 +7028,8 @@ static GSHSCENE_Result unit(Run * run, const GSHSCENE_Item * item, const size_t 
     case GSHSCENE_ITEM_INSTANCE:
       run->maps[count - 1] = item->map;
       return GSHSCENE_OK;
+    case GSHSCENE_ITEM_PROJECTIVE:
+      return projective(run, item, chain, count);
     case GSHSCENE_ITEM_PLACEHOLDER:
       return GSHSCENE_OK; /* PH6: nothing is drawn; the planning pass reported it, refused or approximated */
     default:
@@ -6827,6 +7187,8 @@ static GSHSCENE_Result op_begin(void * impl, GSHSCENE_Job * job) {
     ms->window = L.region;
     ms->whole_window = L.whole;
     memset(&ms->P, 0, sizeof ms->P);
+    ms->tex = NULL;
+    ms->tex_saved = 0;
     ms->P.org_x = L.region.x0;
     ms->P.org_y = L.region.y0;
     ms->P.whole_cur = L.whole;

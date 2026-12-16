@@ -197,6 +197,30 @@ tolerance of `1e-12` (`GSHCPU_RENDER_GRADIENT_TOLERANCE`); all 343 exact cases a
 point the oracle says draws nothing is drawn as nothing. No dithering: the goldens are bit-identical on every
 target.
 
+### The planar projective item
+
+A picture drawn through a 3 by 3 homography onto a convex polygon (shape-scene's `projective.h`, PJ1 to PJ12; render.h's PX1 to PX7) is
+drawn by `projective()` in `sink.c` and `src/render/projective.c`. Every other map in the library is affine, so the one projective
+map lives here, in one place: the picture is drawn to a grid of texels, and each device pixel the image of the polygon covers samples
+the grid at its preimage.
+
+**The grid is a frame, as a mask's is.** `texel_pass` draws the picture with `picture_pass`, the mask's own pass, into one more
+layer, with the target's map replaced by the translation that puts the window's corner at the extent's corner and the enclosing
+instances' maps set aside as identity. So the texels do not depend on where the item is, and the pass reuses every rule a unit
+already follows (clips, groups, nested masks, refusals named by the chain `[.., i, j]`). The cost is that the grid is a region of the
+render's own layers: a window larger than the extent cannot be held, and a render that holds such an item computes the whole extent
+(the rule a filter has). That limit is a named, tested `RESOURCE_LIMIT`, not a quiet crop.
+
+**One sampler.** The pixel is a function of `P`, the texels and the pixel, with no tier: `NEAREST`, `LINEAR` and `CUBIC` are the image
+paint's point filters on the grid, and `AREA` is the exact mean over the preimage of the square cut by the polygon's image, found by
+clipping that convex polygon to every cell of the edge-repeated grid. Using the adjugate of `P` rather than its inverse keeps the sign of the
+determinant, which is how a pixel past the horizon is told from one in front, with no division until the point itself. The filter is chosen at
+each pixel from the Jacobian there, because a homography has no one scale. A test compares it with an oracle that shares no code and no
+rounding with it (exact rational arithmetic, `tools/gen-projective-vectors.py`).
+
+**The limits are met before anything is drawn.** An `AREA` pixel's cells are counted from the preimage's box over the whole render's
+rectangle, ahead of the texel pass, so the damage, the caller's memory and the thread change nothing about which items are refused.
+
 ### Images (masks-images-patterns story I3)
 
 An image paint is drawn by `src/render/image.c` (the sampler: decode, edge maps, the point filters, the conversions, the tiers)

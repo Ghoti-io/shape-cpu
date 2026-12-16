@@ -95,6 +95,7 @@ struct Options {
   GSHSCENE_Cancel * cancel = nullptr;
   GSHSCENE_Progress_Fn progress = nullptr;
   void * progress_ctx = nullptr;
+  unsigned char workspace_fill = 0;          // the byte the caller's memory holds before the render (CALLER_MEMORY)
 };
 
 /** Render @p list on a w by h raster. */
@@ -116,7 +117,7 @@ inline Draw draw(const GSHSCENE_List * list, uint32_t w, uint32_t h, const Optio
   std::vector<unsigned char> workspace;
   EXPECT_EQ(gshscene_sink_workspace_bytes(sink, &req, &d.need), GSHSCENE_OK);
   if (o.flags & GSHSCENE_RENDER_CALLER_MEMORY) {
-    workspace.resize(d.need);
+    workspace.assign(d.need, o.workspace_fill);
     req.workspace = workspace.data();
     req.workspace_bytes = d.need;
   }
