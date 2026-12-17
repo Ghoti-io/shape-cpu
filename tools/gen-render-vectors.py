@@ -127,6 +127,8 @@ def decode(space, x, ex):
     if t == LINEAR:
         return x
     if t == SRGB:
+        if x < 0:
+            return -decode(space, -x, ex)
         return x / F("12.92") if x <= F("0.04045") else power((x + F("0.055")) / F("1.055"), F("2.4"), ex)
     if x == 0:
         return ZERO
@@ -139,6 +141,8 @@ def encode(space, y, ex):
     if t == LINEAR:
         return y
     if t == SRGB:
+        if y < 0:
+            return -encode(space, -y, ex)
         return y * F("12.92") if y <= F("0.0031308") else F("1.055") * power(y, 1 / F("2.4"), ex) - F("0.055")
     if y == 0:
         return ZERO

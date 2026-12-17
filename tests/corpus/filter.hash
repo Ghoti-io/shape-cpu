@@ -2,10 +2,10 @@
 # gshcpu_render_hash of the whole raster.  The scenes cover every primitive of the filter engine, both color spaces, 8-bit
 # and float targets, maps that turn, shear, scale unevenly, mirror and turn by a quarter, backdrop filters and slots of the picture of a filter. Every target
 # must print these (make check-corpus-hash; suite/tools/xarch/shape.sh; suite/tools/xwin/shape.sh).  tools/gen-filter-hash.sh writes this file.
-render filter-basic rgba8 40045719c851782e
-render filter-basic rgba8-premultiplied c562efee512efa84
-render filter-basic rgbaf32 521e6c57072be13e
-render filter-basic rgbaf32-premultiplied f6a3d31b249c6c1e
+render filter-basic rgba8 8e77d507beabc7f0
+render filter-basic rgba8-premultiplied 6de92d4c06406dbc
+render filter-basic rgbaf32 efb65057be854086
+render filter-basic rgbaf32-premultiplied c524eff6cf9825e2
 render filter-blend-linear rgba8 b7e92797a40d66d1
 render filter-blend-linear rgba8-premultiplied 87c649703566090d
 render filter-blend-linear rgbaf32 05b3af629b975cc0
@@ -56,8 +56,8 @@ render filter-shadow rgbaf32 705e0dc81ba5c1dd
 render filter-shadow rgbaf32-premultiplied 108639c271dd5491
 render filter-graphs rgba8 f28fe2ade1bf6004
 render filter-graphs rgba8-premultiplied ecc26dac572428c1
-render filter-graphs rgbaf32 e7280bf43dcda643
-render filter-graphs rgbaf32-premultiplied f434820a3e500032
+render filter-graphs rgbaf32 9a5960788245b1c8
+render filter-graphs rgbaf32-premultiplied 3ae41b760f625246
 render filter-map-rotate rgba8 c08c8bc44b18ee48
 render filter-map-rotate rgba8-premultiplied 5c1c1dbd0050ccdb
 render filter-map-rotate rgbaf32 405356c796b176a5
@@ -102,5 +102,5 @@ render filter-mirror-edges rgba8 76e9526c201939d1
 render filter-mirror-edges rgba8-premultiplied e7e7b0eeb9ee1510
 render filter-mirror-edges rgbaf32 2a9c4d99de04eefd
 render filter-mirror-edges rgbaf32-premultiplied 9fade4dffc035d04
-hash a847bf5735e8af3b
+hash e93abab848f5f892
 count 100

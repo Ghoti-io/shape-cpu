@@ -57,13 +57,17 @@ def clamp01(x):
 
 
 def srgb_decode(c):
-    """N2: x / 12.92 up to 0.04045, else ((x + 0.055) / 1.055)^2.4 (the linear segment continues below zero)."""
+    """N2: x / 12.92 up to 0.04045, else ((x + 0.055) / 1.055)^2.4; odd about zero."""
+    if c < 0:
+        return -srgb_decode(-c)
     if c <= F(4045, 100000):
         return c / F(1292, 100)
     return frac((dec(c + F(55, 1000)) / Decimal("1.055")) ** Decimal("2.4"))
 
 
 def srgb_encode(y):
+    if y < 0:
+        return -srgb_encode(-y)
     if y <= F(31308, 10000000):
         return y * F(1292, 100)
     return frac(Decimal("1.055") * dec(y) ** (Decimal(1) / Decimal("2.4")) - Decimal("0.055"))

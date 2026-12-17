@@ -770,6 +770,8 @@ PLANTS += [
     # --- S11: the transfers, the gamuts, the white ------------------------------------------------------------------
     ("r-srgb-decode-knee", "src", RC, "#define SRGB_DECODE_KNEE 0.04045", "#define SRGB_DECODE_KNEE 0.04046", RT),
     ("r-srgb-encode-knee", "src", RC, "#define SRGB_ENCODE_KNEE 0.0031308", "#define SRGB_ENCODE_KNEE 0.0031309", RT),
+    ("r-srgb-decode-odd", "src", RC, "return x < 0.0 ? -srgb_decode(-x) : srgb_decode(x);", "return srgb_decode(x);", RT),
+    ("r-srgb-encode-odd", "src", RC, "return y < 0.0 ? -srgb_encode(-y) : srgb_encode(y);", "return srgb_encode(y);", RT),
     ("r-srgb-slope", "src", RC, "#define SRGB_SLOPE 12.92", "#define SRGB_SLOPE 12.9", RT),
     ("r-srgb-offset", "src", RC, "#define SRGB_OFFSET 0.055", "#define SRGB_OFFSET 0.054", RT),
     ("r-srgb-scale", "src", RC, "#define SRGB_SCALE 1.055", "#define SRGB_SCALE 1.054", RT),

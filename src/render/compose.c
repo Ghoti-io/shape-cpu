@@ -73,13 +73,23 @@ double gshcpu_render_unpremultiply(double c, double a) {
 /** sRGB: the exponent. */
 #define SRGB_EXPONENT 2.4
 
+/** N2: the sRGB decode at and above zero. */
+static double srgb_decode(double x) {
+  return x <= SRGB_DECODE_KNEE ? x / SRGB_SLOPE : gmath_pow((x + SRGB_OFFSET) / SRGB_SCALE, SRGB_EXPONENT);
+}
+
+/** N2: the sRGB encode at and above zero. */
+static double srgb_encode(double y) {
+  return y <= SRGB_ENCODE_KNEE ? y * SRGB_SLOPE : SRGB_SCALE * gmath_pow(y, 1.0 / SRGB_EXPONENT) - SRGB_OFFSET;
+}
+
 double gshcpu_render_decode(const GSHSCENE_Color_Space * space, double x) {
   if (space->transfer == GCOL_TRANSFER_LINEAR) {
     return x;
   }
   if (space->transfer == GCOL_TRANSFER_SRGB) {
-    /* The linear segment continues below zero (N2). */
-    return x <= SRGB_DECODE_KNEE ? x / SRGB_SLOPE : gmath_pow((x + SRGB_OFFSET) / SRGB_SCALE, SRGB_EXPONENT);
+    /* Odd about zero (N2). */
+    return x < 0.0 ? -srgb_decode(-x) : srgb_decode(x);
   }
   /* A plain gamma, odd about zero: sign(x) |x|^g. */
   if (x == 0.0) {
@@ -93,7 +103,7 @@ double gshcpu_render_encode(const GSHSCENE_Color_Space * space, double y) {
     return y;
   }
   if (space->transfer == GCOL_TRANSFER_SRGB) {
-    return y <= SRGB_ENCODE_KNEE ? y * SRGB_SLOPE : SRGB_SCALE * gmath_pow(y, 1.0 / SRGB_EXPONENT) - SRGB_OFFSET;
+    return y < 0.0 ? -srgb_encode(-y) : srgb_encode(y);
   }
   if (y == 0.0) {
     return 0.0;

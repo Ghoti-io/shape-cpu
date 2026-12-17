@@ -790,7 +790,9 @@ TEST(RenderArithmetic, TransfersAndTheirKnees) {
   EXPECT_EQ(gshcpu_render_decode(&lin, -0.3), -0.3);
   EXPECT_EQ(gshcpu_render_encode(&lin, 7.0), 7.0);
   EXPECT_EQ(gshcpu_render_decode(&srgb, 0.04045), 0.04045 / 12.92) << "the knee is on the linear side";
-  EXPECT_EQ(gshcpu_render_decode(&srgb, -0.5), -0.5 / 12.92) << "the linear segment continues below zero";
+  EXPECT_EQ(gshcpu_render_decode(&srgb, -0.5), -gshcpu_render_decode(&srgb, 0.5)) << "odd about zero";
+  EXPECT_EQ(gshcpu_render_encode(&srgb, -0.5), -gshcpu_render_encode(&srgb, 0.5)) << "odd about zero";
+  EXPECT_EQ(gshcpu_render_decode(&srgb, -0.02), -0.02 / 12.92) << "linear inside the knee";
   EXPECT_EQ(gshcpu_render_encode(&srgb, 0.0031308), 0.0031308 * 12.92);
   EXPECT_NEAR(gshcpu_render_decode(&srgb, 0.5), 0.21404114048223255, 1e-15);
   EXPECT_NEAR(gshcpu_render_encode(&srgb, 0.21404114048223255), 0.5, 1e-15);

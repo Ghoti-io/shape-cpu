@@ -2,10 +2,10 @@
 # gshcpu_render_hash of the whole raster.  The scenes cover every primitive of the filter engine, both color spaces, 8-bit
 # and float targets, maps that turn, shear, scale unevenly, mirror and turn by a quarter, backdrop filters and slots of the picture of a filter. Integer cells and byte layers change the source graphic the filter reads, and the filter engine itself is the same code. Every target
 # must print these (make check-corpus-hash; suite/tools/xarch/shape.sh; suite/tools/xwin/shape.sh).  tools/gen-filter-hash.sh writes this file.
-render filter-basic rgba8 71266f1e52f3f989
-render filter-basic rgba8-premultiplied 6d6939ed1ee3b745
-render filter-basic rgbaf32 5148892571a98d21
-render filter-basic rgbaf32-premultiplied 67f55340c3591595
+render filter-basic rgba8 dcfe3a61a97f7a7b
+render filter-basic rgba8-premultiplied 0d00915ac7cf7f2d
+render filter-basic rgbaf32 9ef28be43cec8f19
+render filter-basic rgbaf32-premultiplied baebc2220439fcb9
 render filter-blend-linear rgba8 290716e8da529986
 render filter-blend-linear rgba8-premultiplied 48804bbd8b2ec9f1
 render filter-blend-linear rgbaf32 19fa05422d9a28d1
@@ -56,8 +56,8 @@ render filter-shadow rgbaf32 21f668f819d7ac89
 render filter-shadow rgbaf32-premultiplied 2312b15f7a5e769c
 render filter-graphs rgba8 e2a79c73f108c2b2
 render filter-graphs rgba8-premultiplied cb93e27fd71a8999
-render filter-graphs rgbaf32 fabc2f39387d1d97
-render filter-graphs rgbaf32-premultiplied e3a603742cbaf614
+render filter-graphs rgbaf32 b85af1419c0aee68
+render filter-graphs rgbaf32-premultiplied 4979cc45ee349b98
 render filter-map-rotate rgba8 7902c1192a1be53d
 render filter-map-rotate rgba8-premultiplied ecdbb06d6dc3dfb3
 render filter-map-rotate rgbaf32 845bd065ca9caa35
@@ -102,5 +102,5 @@ render filter-mirror-edges rgba8 f9a60043938d8cb6
 render filter-mirror-edges rgba8-premultiplied d1b5f4edacbdf619
 render filter-mirror-edges rgbaf32 11abdd1e651a2b04
 render filter-mirror-edges rgbaf32-premultiplied 54f4b4f5ccc836ee
-hash 9b006d619575fcdb
+hash 60e1825edb253504
 count 100

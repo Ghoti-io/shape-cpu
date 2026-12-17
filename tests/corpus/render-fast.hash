@@ -26,14 +26,14 @@ render order rgba8 3ae906f4b1f0f45a
 render order rgba8-premultiplied 7a3c66d434aa0f95
 render order rgbaf32 d19f9b5d8bf9bee6
 render order rgbaf32-premultiplied 7179efb894707b84
-render blend-spaces rgba8 d90c81c209707753
-render blend-spaces rgba8-premultiplied c2d93ad49cae7978
-render blend-spaces rgbaf32 cf1d7cf38a9a7486
-render blend-spaces rgbaf32-premultiplied 591a76785bcd8b61
+render blend-spaces rgba8 a54156c0d8bded34
+render blend-spaces rgba8-premultiplied 389a82437806a36f
+render blend-spaces rgbaf32 63307a6f9795215f
+render blend-spaces rgbaf32-premultiplied bb1c7776127fcd28
 render foreground rgba8 f35c3fa99ac0f38f
 render foreground rgba8-premultiplied 6ea8c4613b7e978b
-render foreground rgbaf32 d76475950bc8c3e7
-render foreground rgbaf32-premultiplied 318900128d2001c9
+render foreground rgbaf32 c6aea904eb52ce64
+render foreground rgbaf32-premultiplied c55c6dc266cd4938
 render picture rgba8 0482db09cd2d46a1
 render picture rgba8-premultiplied 63ac3c517861bbf0
 render picture rgbaf32 37b5b536f3eadb1c
@@ -68,8 +68,8 @@ render gradient-sweep rgbaf32 7f269b933f80334a
 render gradient-sweep rgbaf32-premultiplied 43348aff91ea83af
 render gradient-paints rgba8 9cb628f55f82410a
 render gradient-paints rgba8-premultiplied 82a41d2a64b88828
-render gradient-paints rgbaf32 1c54bdcd1dd8376e
-render gradient-paints rgbaf32-premultiplied 646594d73e4a587a
+render gradient-paints rgbaf32 8847a6fb89166ea7
+render gradient-paints rgbaf32-premultiplied 0acf1a7b3fc1f5b0
 render blend-separable rgba8 78efe817f4277e28
 render blend-separable rgba8-premultiplied 72a54299ce0368ed
 render blend-separable rgbaf32 c6a6fc877682ae53
@@ -78,10 +78,10 @@ render blend-non-separable rgba8 690d7c4b819a1c17
 render blend-non-separable rgba8-premultiplied 6cef19a242a9618f
 render blend-non-separable rgbaf32 8b5d4758cb2d0fcd
 render blend-non-separable rgbaf32-premultiplied 8eb470402caeda47
-render blend-out-of-range rgba8 2838941699f690e5
-render blend-out-of-range rgba8-premultiplied 6d08c50e463b9965
-render blend-out-of-range rgbaf32 d76906d5eac94c24
-render blend-out-of-range rgbaf32-premultiplied 306a8c14b58ba0fa
+render blend-out-of-range rgba8 3273b68a354523aa
+render blend-out-of-range rgba8-premultiplied 7f84482f22974238
+render blend-out-of-range rgbaf32 98bee7936263f06d
+render blend-out-of-range rgbaf32-premultiplied 0c2aab5ed524ee9e
 render strokes-joins rgba8 7c85000d1300256a
 render strokes-joins rgba8-premultiplied 5749c2281c7acfe9
 render strokes-joins rgbaf32 a47ab70b3f0a29c2
@@ -146,14 +146,14 @@ render image-edges rgba8 1200be928c67e4ac
 render image-edges rgba8-premultiplied a8e01d9aecc6ef43
 render image-edges rgbaf32 38e5a07cbd4917e0
 render image-edges rgbaf32-premultiplied 81b0be32b758833b
-render image-formats rgba8 eb8d0cab537d025b
-render image-formats rgba8-premultiplied 41397b87955c0ff4
-render image-formats rgbaf32 931d377e16f0fec1
-render image-formats rgbaf32-premultiplied ff80e768cf3c184e
-render image-spaces rgba8 7463ed6fe78d0b4d
-render image-spaces rgba8-premultiplied 35a1bbdbb2d00f0e
-render image-spaces rgbaf32 8b9a7371ee12e82d
-render image-spaces rgbaf32-premultiplied 678ea162f1412572
+render image-formats rgba8 68c4e8ea23c3278a
+render image-formats rgba8-premultiplied 549ed15f2418a38d
+render image-formats rgbaf32 a6b6468699b2f4ae
+render image-formats rgbaf32-premultiplied 7c440f8f079a0b39
+render image-spaces rgba8 153804a0811878c1
+render image-spaces rgba8-premultiplied a6854a888a7c5b82
+render image-spaces rgbaf32 21e7a7f43e7912a5
+render image-spaces rgbaf32-premultiplied a741209ba80af6ae
 render image-compose rgba8 5152668fd64e75b1
 render image-compose rgba8-premultiplied 3c56a50d9deacc62
 render image-compose rgbaf32 38f95dac393401f9
@@ -314,5 +314,5 @@ render antialias-strokes-top-left rgba8 d8c8f1b1ef69fd0d
 render antialias-strokes-top-left rgba8-premultiplied a6401e0217111894
 render antialias-strokes-top-left rgbaf32 2f22c8ca508885bf
 render antialias-strokes-top-left rgbaf32-premultiplied 20c4a5667833ff6e
-hash ea56cae5aad3de0b
+hash 244d7eb7890b2cf7
 count 312

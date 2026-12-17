@@ -25,14 +25,14 @@ render order rgba8 28e3572a64e2f743
 render order rgba8-premultiplied a04c5298a09457fa
 render order rgbaf32 d19f9b5d8bf9bee6
 render order rgbaf32-premultiplied 7179efb894707b84
-render blend-spaces rgba8 9a81eb88490715fb
-render blend-spaces rgba8-premultiplied 4bfb02e89e6f6d28
-render blend-spaces rgbaf32 423d3990623994df
-render blend-spaces rgbaf32-premultiplied efd4ca06da422fa0
-render foreground rgba8 ab3e3840c4f2e9aa
-render foreground rgba8-premultiplied bfd1af322b319167
-render foreground rgbaf32 0a6757fde77f0194
-render foreground rgbaf32-premultiplied 9325cc04eec58b54
+render blend-spaces rgba8 194df8cad4f7067c
+render blend-spaces rgba8-premultiplied 91db3622bfcd7cd7
+render blend-spaces rgbaf32 fe2acdee03b47e76
+render blend-spaces rgbaf32-premultiplied 2d01a5352abe2bb9
+render foreground rgba8 3479adc01d9b97d2
+render foreground rgba8-premultiplied e040a1e16073754a
+render foreground rgbaf32 4854e74520186ed6
+render foreground rgbaf32-premultiplied b8d0fa647df6e359
 render picture rgba8 f913f606885229d9
 render picture rgba8-premultiplied 0e321314ca7c3ac3
 render picture rgbaf32 880423b07ed3b489
@@ -65,10 +65,10 @@ render gradient-sweep rgba8 1f14746df8ede127
 render gradient-sweep rgba8-premultiplied 603be61186da7033
 render gradient-sweep rgbaf32 2048db3b76c8cb9b
 render gradient-sweep rgbaf32-premultiplied 359a7fef970b1233
-render gradient-paints rgba8 d8ae5f81a0cbbec9
-render gradient-paints rgba8-premultiplied fc8495ac06308c53
-render gradient-paints rgbaf32 cb6f5ad0e8d83326
-render gradient-paints rgbaf32-premultiplied 71aacc92d624d4e1
+render gradient-paints rgba8 e4113a49defc6e37
+render gradient-paints rgba8-premultiplied af6b8cf0885f9975
+render gradient-paints rgbaf32 7dee6e5c2615907f
+render gradient-paints rgbaf32-premultiplied b30f0d1d31368567
 render blend-separable rgba8 69ae633fc3f1357c
 render blend-separable rgba8-premultiplied 1867f6b07fa1b49b
 render blend-separable rgbaf32 78804ee0c5280c41
@@ -77,10 +77,10 @@ render blend-non-separable rgba8 e9dc2533941d6e01
 render blend-non-separable rgba8-premultiplied d0592ed5afa73a77
 render blend-non-separable rgbaf32 cbb7dd9acbccb36a
 render blend-non-separable rgbaf32-premultiplied a049a3e329ec9093
-render blend-out-of-range rgba8 d0caca2c70cf82f2
-render blend-out-of-range rgba8-premultiplied 71648f8e438d7efb
-render blend-out-of-range rgbaf32 2cc1cf2524973a80
-render blend-out-of-range rgbaf32-premultiplied 4fcb9e9837fc9de7
+render blend-out-of-range rgba8 924c4991dc54b084
+render blend-out-of-range rgba8-premultiplied a91e67e4301c6982
+render blend-out-of-range rgbaf32 8d0cbd8a5f9a0cc2
+render blend-out-of-range rgbaf32-premultiplied 4e0160c62fcf188a
 render strokes-joins rgba8 99bda528e7b859e4
 render strokes-joins rgba8-premultiplied 139a9c6442dec369
 render strokes-joins rgbaf32 93ebc9518fbadae4
@@ -145,14 +145,14 @@ render image-edges rgba8 85286003ecea28cb
 render image-edges rgba8-premultiplied edef6e5b8c0b354c
 render image-edges rgbaf32 8cf25c8a2e7d5fc1
 render image-edges rgbaf32-premultiplied f2db61188b01962a
-render image-formats rgba8 6b575f318d512d2d
-render image-formats rgba8-premultiplied a6ea5966cb40508a
-render image-formats rgbaf32 cf8f2c99b96849b6
-render image-formats rgbaf32-premultiplied a89c5cf05e586261
-render image-spaces rgba8 7463ed6fe78d0b4d
-render image-spaces rgba8-premultiplied 35a1bbdbb2d00f0e
-render image-spaces rgbaf32 8b9a7371ee12e82d
-render image-spaces rgbaf32-premultiplied 678ea162f1412572
+render image-formats rgba8 1acd63cfa7f98b0c
+render image-formats rgba8-premultiplied 0c4130f81d2c76d3
+render image-formats rgbaf32 a1a6af4df3a8d809
+render image-formats rgbaf32-premultiplied 7fd6bd45f4068606
+render image-spaces rgba8 153804a0811878c1
+render image-spaces rgba8-premultiplied a6854a888a7c5b82
+render image-spaces rgbaf32 21e7a7f43e7912a5
+render image-spaces rgbaf32-premultiplied a741209ba80af6ae
 render image-compose rgba8 f866d8a78d32cd69
 render image-compose rgba8-premultiplied cd421cee503c4656
 render image-compose rgbaf32 88c768e298dbb91f
@@ -313,5 +313,5 @@ render antialias-strokes-top-left rgba8 29719d842f249d13
 render antialias-strokes-top-left rgba8-premultiplied d8de4cbc6d74c2b8
 render antialias-strokes-top-left rgbaf32 b0bb278e6d70b79f
 render antialias-strokes-top-left rgbaf32-premultiplied bdfae2b1efafa276
-hash 7aa08b7c6d7b8c77
+hash 78d4402a20330f6c
 count 312
