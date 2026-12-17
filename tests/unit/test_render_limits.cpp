@@ -1078,7 +1078,7 @@ size_t workspace_written(const GSHSCENE_List * list, GIMG_Raster * raster, size_
   req.workspace = workspace.data();
   req.workspace_bytes = *need;
   EXPECT_EQ(gshscene_sink_render(sink.sink, &req), GSHSCENE_OK);
-  return (size_t)std::count_if(workspace.begin(), workspace.end(), [fill](unsigned char b) { return b != fill; });
+  return (size_t)std::count_if(workspace.begin(), workspace.end(), [](unsigned char b) { return b != fill; });
 }
 
 } // namespace
