@@ -747,7 +747,8 @@ TEST(RenderPatternOverflow, AFilteredGroupInATileThatIsInATileIsDrawnAtEveryCopy
   // the outer copies as instances of a picture of the inner tile's instances under a clip to the square.
   // The outer fill is the whole target or a part of it: a filter that takes its source from outside the fill still has it (the pass's window is the
   // render's, in the outer tile as in the inner one, which holds the filter only through the outer's tile), and what is painted is the fill's.
-  for (double d : {-5.0, -1.0, 1.0, 5.0}) for (double fx0 : {0.0, 4.0}) for (int axis : {0, 1, 2}) {
+  for (uint32_t th : {kH, 2u * kH}) for (double d : {-5.0, -1.0, 1.0, 5.0}) for (double fx0 : {0.0, 4.0}) for (int axis : {0, 1, 2}) {
+    // (a target of two rows of the outer cell: the outer copies of the second row are moved along y, which a filter's canvas follows)
     // the offset along x, along y, and along both (the pass of the inner tile is moved by a copy of the outer one along y too)
     Filtered c;
     c.dx = axis != 1 ? d : 0.0;
@@ -779,12 +780,12 @@ TEST(RenderPatternOverflow, AFilteredGroupInATileThatIsInATileIsDrawnAtEveryCopy
     ouse.kind = GSHSCENE_PAINT_PATTERN;
     ouse.resource = orr;
     GSHSCENE_List * l = sp.open();
-    ASSERT_EQ(gshscene_list_fill(l, sp.rect(fx0, 0, fx1, kH), nullptr, GSHGEOM_FILL_NONZERO, &ouse, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_fill(l, sp.rect(fx0, 0, fx1, th), nullptr, GSHGEOM_FILL_NONZERO, &ouse, 0, 0.0), GSHSCENE_OK);
     ASSERT_EQ(gshscene_list_close(l), GSHSCENE_OK);
-    Draw p = draw(l, kW, kH);
+    Draw p = draw(l, kW, th);
     Options caller;
     caller.flags = GSHSCENE_RENDER_CALLER_MEMORY;
-    Draw pc = draw(l, kW, kH, caller);
+    Draw pc = draw(l, kW, th, caller);
 
     Scene si;
     const GSHSCENE_Resource * tile = si.picture(filtered_tile(si, c));
@@ -799,7 +800,7 @@ TEST(RenderPatternOverflow, AFilteredGroupInATileThatIsInATileIsDrawnAtEveryCopy
     ASSERT_EQ(gshscene_list_clip_pop(square), GSHSCENE_OK);
     const GSHSCENE_Resource * sq = si.picture(square);
     GSHSCENE_List * r = si.open();
-    ASSERT_EQ(gshscene_list_clip_push(r, si.rect(fx0, 0, fx1, kH), nullptr, GSHGEOM_FILL_NONZERO, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_clip_push(r, si.rect(fx0, 0, fx1, th), nullptr, GSHGEOM_FILL_NONZERO, 0, 0.0), GSHSCENE_OK);
     for (int j = -4; j <= 4; j++) {
       for (int i = -4; i <= 4; i++) {
         const GSHGEOM_Map m = translate(8.0 * i, 8.0 * j);
@@ -808,12 +809,12 @@ TEST(RenderPatternOverflow, AFilteredGroupInATileThatIsInATileIsDrawnAtEveryCopy
     }
     ASSERT_EQ(gshscene_list_clip_pop(r), GSHSCENE_OK);
     ASSERT_EQ(gshscene_list_close(r), GSHSCENE_OK);
-    Draw e = draw(r, kW, kH);
+    Draw e = draw(r, kW, th);
     ASSERT_EQ(p.result, GSHSCENE_OK) << d;
     ASSERT_EQ(e.result, GSHSCENE_OK) << d;
     EXPECT_EQ(p.count(GSHSCENE_ENTRY_APPROXIMATED, GSHSCENE_REASON_PATTERN_OVERFLOW), 0u) << d;
     size_t painted = 0;
-    for (uint32_t y = 0; y < kH; y++) {
+    for (uint32_t y = 0; y < th; y++) {
       for (uint32_t x = 0; x < kW; x++) {
         // The source of a pixel is the target's pixel x - d, which an inner copy's tile holds when its position modulo 4 is 0 or 1 (the outer cell is
         // a whole number of inner steps), and which is in the target; the result is in the region of that copy and in the outer cell by its own position.
@@ -1040,6 +1041,266 @@ TEST(RenderPatternOverflow, AClippedTilesFilterResultIsCutToItsCellWithoutLeavin
     }
     EXPECT_TRUE(t.live.empty()) << d;
     EXPECT_NE(a.at8(4, 4, 3), 0);
+  }
+}
+
+/** A tile of one group with a filter, holding (by default) one pixel the flood replaces: the flood of the filter's region (@p region) in white, in the group's space. */
+const GSHSCENE_Resource * flood_tile(Scene & s, const double region[4], bool unit = true) {
+  GSHSCENE_Filter_Primitive prim;
+  std::memset(&prim, 0, sizeof prim);
+  prim.kind = GSHSCENE_FILTER_FLOOD;
+  prim.color.rgba[0] = prim.color.rgba[1] = prim.color.rgba[2] = prim.color.rgba[3] = 1.0;
+  prim.opacity = 1.0;
+  GSHSCENE_Filter f;
+  std::memset(&f, 0, sizeof f);
+  f.region_mode = GSHSCENE_FILTER_REGION_EXPLICIT;
+  std::memcpy(f.region, region, sizeof f.region);
+  f.color_space = GSHSCENE_FILTER_SPACE_SRGB;
+  f.primitive_count = 1;
+  f.primitives = &prim;
+  const GSHSCENE_Resource * filter = nullptr;
+  EXPECT_EQ(gshscene_store_intern_filter(s.store, &f, &filter), GSHSCENE_OK);
+  s.held.push_back(filter);
+  GSHSCENE_Group g;
+  std::memset(&g, 0, sizeof g);
+  g.opacity = 1.0;
+  g.filter = filter;
+  GSHSCENE_List * t = s.open();
+  const GSHSCENE_Paint source = rh::solid(0, 0, 0, 1.0);
+  EXPECT_EQ(gshscene_list_group_push(t, &g, 0, 0.0), GSHSCENE_OK);
+  if (unit) {
+    EXPECT_EQ(gshscene_list_fill(t, s.rect(0, 0, 1, 1), nullptr, GSHGEOM_FILL_NONZERO, &source, 0, 0.0), GSHSCENE_OK); /* (what the flood replaces) */
+  }
+  EXPECT_EQ(gshscene_list_group_pop(t), GSHSCENE_OK);
+  return s.picture(t);
+}
+
+/** The pattern of @p tile (cell and steps 4, clipped to its cell, under @p map), as the paint of a use. */
+GSHSCENE_Paint tile_use(Scene & s, const GSHSCENE_Resource * tile, const GSHGEOM_Map * map = nullptr, double cell = kStep) {
+  GSHSCENE_Pattern pt;
+  gshscene_pattern_init(&pt);
+  pt.tile = tile;
+  pt.w = pt.h = pt.x_step = pt.y_step = cell;
+  pt.overflow = 0;
+  if (map) {
+    pt.map = *map;
+  }
+  const GSHSCENE_Resource * r = nullptr;
+  EXPECT_EQ(gshscene_store_intern_pattern(s.store, &pt, &r), GSHSCENE_OK);
+  s.held.push_back(r);
+  GSHSCENE_Paint use = rh::solid(0, 0, 0, 1.0);
+  use.kind = GSHSCENE_PAINT_PATTERN;
+  use.resource = r;
+  return use;
+}
+
+TEST(RenderPatternOverflow, TheFilterResultOfAClippedCopyIsCutToItsCellAndNothingElseIsTouched) {
+  // A flood of the whole canvas (the result's rectangle is the target's, as wide as the layer) is cut in each copy to the copy's cell, so the
+  // target is the flood whole: a cut that took one pixel too many in a row would take the first pixel of the next, which is a pixel of the flood.  A
+  // flood of a region that reaches past the cell is the cell's part of it: a pixel is white where its place in the cell is inside the region and the
+  // cell.  The fills before and after are the sparse sweep's (the fast coverage), which takes the accumulator the cut used as it finds it: they are
+  // what the general tier draws, to rounding.  The group holds a pixel the flood replaces, or nothing.
+  struct Region {
+    double r[4];
+    bool whole;
+  };
+  /* (a filter's region is x, y, width and height) */
+  const Region regions[] = {{{-100, -100, 200, 200}, true}, {{1, 1, 4, 4}, false}, {{1, 0, 2, 4}, false}};
+  for (const bool unit : {true, false}) {
+    for (const Region & rg : regions) {
+      Scene s;
+      const GSHSCENE_Paint use = tile_use(s, flood_tile(s, rg.r, unit));
+      const GSHSCENE_Paint blue = rh::solid(0, 0, 1, 1);
+      const std::vector<double> octagon = {2, 0, 6, 0, 8, 2, 8, 6, 6, 8, 2, 8, 0, 6, 0, 2};
+      GSHSCENE_List * l = s.open();
+      ASSERT_EQ(gshscene_list_fill(l, s.polygon(octagon), nullptr, GSHGEOM_FILL_NONZERO, &blue, 0, 0.0), GSHSCENE_OK);
+      ASSERT_EQ(gshscene_list_fill(l, s.rect(0, 0, (double)kW, (double)kH), nullptr, GSHGEOM_FILL_NONZERO, &use, 0, 0.0), GSHSCENE_OK);
+      ASSERT_EQ(gshscene_list_fill(l, s.polygon(octagon), nullptr, GSHGEOM_FILL_NONZERO, &blue, 0, 0.0), GSHSCENE_OK);
+      ASSERT_EQ(gshscene_list_close(l), GSHSCENE_OK);
+      tracker::Tracker t;
+      GSHSCENE_Allocator alloc = tracker::allocator_for(&t);
+      GSHCPU_Limits lim;
+      gshcpu_limits_default(&lim);
+      lim.fill_coverage = GSHCPU_FILL_COVERAGE_FAST;
+      Options quick;
+      quick.limits = &lim;
+      quick.alloc = &alloc;
+      const Draw f = draw(l, kW, kH, quick);
+      Options slow;
+      slow.limits = &lim;
+      slow.tiers = GSHCPU_RENDER_TIERS_ALL & ~(unsigned)GSHCPU_RENDER_TIER_SPARSE;
+      const Draw b = draw(l, kW, kH, slow);
+      ASSERT_EQ(f.result, GSHSCENE_OK);
+      ASSERT_EQ(b.result, GSHSCENE_OK);
+      EXPECT_EQ(f.count(GSHSCENE_ENTRY_REFUSED), 0u);
+      EXPECT_TRUE(t.live.empty());
+      for (size_t i = 0; i < f.bytes.size() && i < b.bytes.size(); i++) {
+        EXPECT_LE(std::abs((int)(uint8_t)f.bytes[i] - (int)(uint8_t)b.bytes[i]), 2) << "byte " << i;
+      }
+      for (uint32_t y = 0; y < kH; y++) {
+        for (uint32_t x = 0; x < kW; x++) {
+          if (x < 8 && y < 8 && !((x == 0 || x == 7) && (y == 0 || y == 7))) {
+            continue; /* (the octagons' square, but for its four corners, which no fill reaches: compared with the general tier above) */
+          }
+          const double cx = (double)(x % 4u) + 0.5, cy = (double)(y % 4u) + 0.5;
+          const bool white = rg.whole || (cx > rg.r[0] && cx < rg.r[0] + rg.r[2] && cy > rg.r[1] && cy < rg.r[1] + rg.r[3]);
+          EXPECT_EQ(b.px(x, y), white ? std::string(4, '\xff') : std::string(4, '\0'))
+              << x << "," << y << " region " << rg.r[0] << "," << rg.r[1] << " unit " << unit;
+        }
+      }
+    }
+  }
+}
+
+TEST(RenderPatternOverflow, AFilteredTileUnderASkewThatSpreadsTheCanvasPastSixteenTimesTheRegionIsTheSinksLimit) {
+  // The pass of a copy filters its group over the copy's canvas, which a skew spreads: the canonical canvas past sixteen times the region is the
+  // limit (FL5), met in the sizing as in the drawing, so the need cannot be given, and the limit is the limit and not an invalid request.
+  for (int skew = 0; skew < 2; skew++) {
+    Scene s;
+    GSHGEOM_Map shear;
+    gshgeom_map_identity(2, &shear);
+    shear.m[0][1] = skew ? 100.0 : 1.0;
+    const double region[4] = {-100, -100, 200, 200};
+    const GSHSCENE_Paint use = tile_use(s, flood_tile(s, region), &shear);
+    GSHSCENE_List * l = s.open();
+    ASSERT_EQ(gshscene_list_fill(l, s.rect(0, 0, (double)kW, (double)kH), nullptr, GSHGEOM_FILL_NONZERO, &use, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_close(l), GSHSCENE_OK);
+    SinkRef sink;
+    ReportRef report;
+    RasterRef r(blank(GSHCPU_FORMAT_RGBA8_PREMULTIPLIED, kW, kH));
+    GSHSCENE_Target target = target_of(r.raster);
+    GSHSCENE_Render_Request req = request_of(l, &target, report.report);
+    size_t need = 0;
+    const GSHSCENE_Result sized = gshscene_sink_workspace_bytes(sink.sink, &req, &need);
+    EXPECT_EQ(sized, skew ? GSHSCENE_ERR_LIMIT : GSHSCENE_OK) << "skew " << skew;
+  }
+}
+
+TEST(RenderPatternOverflow, TheCopiesOfAUseAreCountedOverTheFillAndOnlyAFilteredTileCountsThemOverTheWindow) {
+  // PC8 and PC12: a tile that holds a filter is drawn over the render's whole window (the filter reads what the fill does not reach), so its copies
+  // are counted there; every other tile's are those the fill's rectangle meets.  A tile whose group has a soft mask, or whose pattern fill's tile
+  // holds a filter, is counted by what it holds: the mask's picture and the nested tile are scanned, and a fill or a stroke of a pattern is looked in.
+  const double region[4] = {-100, -100, 200, 200};
+  struct Case {
+    const char * what;
+    bool filtered;
+  };
+  const Case cases[] = {{"plain", false}, {"soft mask", false}, {"soft mask holding a filter", true}, {"nested pattern", false},
+      {"nested pattern holding a filter", true}, {"stroke with nested pattern holding a filter", true}};
+  for (int which = 0; which < 6; which++) {
+    /* whether the use of the tile, in a fill of 8 by 8 or of 32 by 32 on a target of 32 by 32, is refused when its copies are at most @p cap */
+    auto refused = [&](bool large, uint64_t cap) {
+      Scene s;
+      const GSHSCENE_Paint ink = rh::solid(0.9, 0.2, 0.1, 1.0);
+      GSHSCENE_List * t = s.open();
+      const GSHSCENE_Resource * inner_tile = flood_tile(s, region);
+      const GSHSCENE_Resource * plain_tile = s.picture_of(s.rect(0, 0, 2, 2), ink);
+      switch (which) {
+        case 0:
+          EXPECT_EQ(gshscene_list_fill(t, s.rect(0, 0, 2, 2), nullptr, GSHGEOM_FILL_NONZERO, &ink, 0, 0.0), GSHSCENE_OK);
+          break;
+        case 1:
+        case 2: {
+          GSHSCENE_Group g = s.group(1.0, GSHSCENE_COMPOSITE_SRC_OVER, s.alpha_mask(which == 2 ? inner_tile : plain_tile));
+          EXPECT_EQ(gshscene_list_group_push(t, &g, 0, 0.0), GSHSCENE_OK);
+          EXPECT_EQ(gshscene_list_fill(t, s.rect(0, 0, 2, 2), nullptr, GSHGEOM_FILL_NONZERO, &ink, 0, 0.0), GSHSCENE_OK);
+          EXPECT_EQ(gshscene_list_group_pop(t), GSHSCENE_OK);
+          break;
+        }
+        default: {
+          const GSHSCENE_Paint nested = tile_use(s, which == 3 ? plain_tile : inner_tile, nullptr, 2.0);
+          if (which == 5) {
+            GSHSCENE_Stroke_Style st;
+            gshscene_stroke_style_init(&st);
+            st.width = 1.0;
+            const GSHSCENE_Resource * style = nullptr;
+            EXPECT_EQ(gshscene_store_intern_stroke_style(s.store, &st, &style), GSHSCENE_OK);
+            s.held.push_back(style);
+            EXPECT_EQ(gshscene_list_stroke(t, s.rect(0.5, 0.5, 3.5, 3.5), style, nullptr, &nested, 0, 0.0), GSHSCENE_OK);
+          } else {
+            EXPECT_EQ(gshscene_list_fill(t, s.rect(0, 0, 4, 4), nullptr, GSHGEOM_FILL_NONZERO, &nested, 0, 0.0), GSHSCENE_OK);
+          }
+          break;
+        }
+      }
+      const GSHSCENE_Paint use = tile_use(s, s.picture(t));
+      GSHSCENE_List * l = s.open();
+      EXPECT_EQ(gshscene_list_fill(l, s.rect(0, 0, large ? 32.0 : 8.0, large ? 32.0 : 8.0), nullptr, GSHGEOM_FILL_NONZERO, &use, 0, 0.0),
+          GSHSCENE_OK);
+      EXPECT_EQ(gshscene_list_close(l), GSHSCENE_OK);
+      GSHCPU_Limits lim;
+      gshcpu_limits_default(&lim);
+      lim.max_pattern_cells = cap;
+      Options o;
+      o.limits = &lim;
+      const Draw d = draw(l, 32, 32, o);
+      EXPECT_EQ(d.result, GSHSCENE_OK) << cases[which].what;
+      return d.count(GSHSCENE_ENTRY_REFUSED) != 0u;
+    };
+    uint64_t least[2] = {0, 0};
+    for (int large = 0; large < 2; large++) {
+      uint64_t lo = 1, hi = 1u << 20; /* refused at lo (a fill of at least two copies), not refused at hi */
+      ASSERT_TRUE(refused(large != 0, lo)) << cases[which].what;
+      ASSERT_FALSE(refused(large != 0, hi)) << cases[which].what;
+      while (hi - lo > 1) {
+        const uint64_t mid = lo + (hi - lo) / 2;
+        (refused(large != 0, mid) ? lo : hi) = mid;
+      }
+      least[large] = hi;
+    }
+    if (cases[which].filtered) {
+      EXPECT_EQ(least[0], least[1]) << cases[which].what << ": counted over the window, whatever the fill's rectangle";
+    } else {
+      EXPECT_LT(least[0], least[1]) << cases[which].what << ": counted over what the fill meets";
+    }
+  }
+}
+
+TEST(RenderPatternOverflow, ACopyPastTheRangeTheSinkDrawsIsTheLimitOfItsUseAndNotAFailure) {
+  // The lattice puts a copy's cell far from the pass's origin: a cell so large that the target is inside the first copy, whose corner is far to the
+  // left (the pattern's map scales by @p scale, so that the filter's region, which is bounded in the group's space, reaches the target).  Its position
+  // in the cell (what the filter's result is cut by) passes what the scan converter takes, or the copy's shift passes the lattice's own bound (2^40
+  // pixels): either is the sink's limit, which refuses the use that is painted with the pattern and goes on, as a use that is too large in any other
+  // way is.
+  struct Far {
+    double cell, scale, shift;
+  };
+  const Far fars[] = {{3.0e4, 1.0e3, -2.0e7}, {4.0e4, 1.0e8, -2.0e12}};
+  for (const Far & far : fars) {
+    Scene s;
+    const double region[4] = {-far.shift / far.scale - 10.0, -10, 50, 50};
+    GSHGEOM_Map move = scale(far.scale, far.scale);
+    move.t[0] = far.shift;
+    const GSHSCENE_Paint use = tile_use(s, flood_tile(s, region, false), &move, far.cell); /* (no unit in the group: a unit's geometry is out of range first) */
+    GSHSCENE_List * l = s.open();
+    ASSERT_EQ(gshscene_list_fill(l, s.rect(0, 0, (double)kW, (double)kH), nullptr, GSHGEOM_FILL_NONZERO, &use, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_close(l), GSHSCENE_OK);
+    const Draw d = draw(l, kW, kH);
+    EXPECT_EQ(d.result, GSHSCENE_OK) << far.cell;
+    EXPECT_EQ(d.count(GSHSCENE_ENTRY_REFUSED, GSHSCENE_REASON_RESOURCE_LIMIT), 1u) << far.cell;
+    EXPECT_EQ(d.bytes, std::string((size_t)kW * kH * 4u, '\0')) << far.cell;
+  }
+}
+
+TEST(RenderPatternOverflow, TheCutOfAClippedCopysFilterResultCountsTheCellsOfItsQuadrilateralAndThePixelsItIsCutOver) {
+  // The work between two checks of a copy is what the copy does: its group's layer, the filter, and the cut.  The cut is the cells of the cell's
+  // quadrilateral over the filter result's rectangle (here the whole canvas, 16 by 8: a cell of four rows has eight cells, the crossings of its two
+  // vertical sides) and the pixels of that rectangle (128).  The figures are measured (the whole flood: four passes over the 128 pixels of the
+  // canvas and the cut's eight cells); each of the cut's two terms is in them.
+  struct Probe {
+    double region[4];
+    uint64_t work;
+  };
+  const Probe probes[] = {{{-100, -100, 200, 200}, 4u * 128u + 8u}, {{1, 1, 4, 4}, 294}, {{1, 0, 2, 4}, 276}};
+  for (const Probe & probe : probes) {
+    Scene s;
+    const GSHSCENE_Paint use = tile_use(s, flood_tile(s, probe.region));
+    GSHSCENE_List * l = s.open();
+    ASSERT_EQ(gshscene_list_fill(l, s.rect(0, 0, (double)kW, (double)kH), nullptr, GSHGEOM_FILL_NONZERO, &use, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_close(l), GSHSCENE_OK);
+    const Draw d = draw(l, kW, kH);
+    ASSERT_EQ(d.result, GSHSCENE_OK);
+    EXPECT_EQ(d.summary.work_max, probe.work) << probe.region[0] << "," << probe.region[1] << "," << probe.region[2] << "," << probe.region[3];
   }
 }
 

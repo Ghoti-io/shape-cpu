@@ -86728,7 +86728,7 @@
 "rs-3877-neg",
 "srcl",
 "src/render/sink.c",
-"4820:(!gshcpu_render_mask_prepare(&mp->me, f->group.soft_mask, &parent->space))",
+"4824:(!gshcpu_render_mask_prepare(&mp->me, f->group.soft_mask, &parent->space))",
 "(!(!gshcpu_render_mask_prepare(&mp->me, f->group.soft_mask, &parent->space)))",
 [
 "testRender_vectors",
@@ -86760,7 +86760,7 @@
 "rs-3881-ne",
 "srcl",
 "src/render/sink.c",
-"4824:!=",
+"4828:!=",
 "==",
 [
 "testRender_vectors",
@@ -86792,7 +86792,7 @@
 "rs-3881-neg",
 "srcl",
 "src/render/sink.c",
-"4824:(r != GSHSCENE_OK)",
+"4828:(r != GSHSCENE_OK)",
 "(!(r != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -86824,7 +86824,7 @@
 "rs-3884-del",
 "srcl",
 "src/render/sink.c",
-"4827:mp->mf = &run->frames[top + 1u];",
+"4831:mp->mf = &run->frames[top + 1u];",
 ";",
 [
 "testRender_vectors",
@@ -86856,7 +86856,7 @@
 "rs-3886-ne",
 "srcl",
 "src/render/sink.c",
-"4829:!=",
+"4833:!=",
 "==",
 [
 "testRender_vectors",
@@ -86888,7 +86888,7 @@
 "rs-3886-del",
 "srcl",
 "src/render/sink.c",
-"4829:mp->outside_tier = (run->cs->tiers & GSHCPU_RENDER_TIER_MASK_OUTSIDE) != 0;",
+"4833:mp->outside_tier = (run->cs->tiers & GSHCPU_RENDER_TIER_MASK_OUTSIDE) != 0;",
 ";",
 [
 "testRender_vectors",
@@ -86920,7 +86920,7 @@
 "rs-3887-ne",
 "srcl",
 "src/render/sink.c",
-"4830:!=",
+"4834:!=",
 "==",
 [
 "testRender_vectors",
@@ -86952,7 +86952,7 @@
 "rs-3887-del",
 "srcl",
 "src/render/sink.c",
-"4830:mp->identity_tier = (run->cs->tiers & GSHCPU_RENDER_TIER_MASK_IDENTITY) != 0;",
+"4834:mp->identity_tier = (run->cs->tiers & GSHCPU_RENDER_TIER_MASK_IDENTITY) != 0;",
 ";",
 [
 "testRender_vectors",
@@ -86984,7 +86984,7 @@
 "rs-3894-del",
 "srcl",
 "src/render/sink.c",
-"4837:mp->evaluated = 1;",
+"4841:mp->evaluated = 1;",
 ";",
 [
 "testRender_vectors",
@@ -87016,7 +87016,7 @@
 "rs-3895-neg",
 "srcl",
 "src/render/sink.c",
-"4838:(inside(mp->mf->dirty, x, y))",
+"4842:(inside(mp->mf->dirty, x, y))",
 "(!(inside(mp->mf->dirty, x, y)))",
 [
 "testRender_vectors",
@@ -87048,7 +87048,7 @@
 "rs-3899-neg",
 "srcl",
 "src/render/sink.c",
-"4842:(mp->outside_tier)",
+"4846:(mp->outside_tier)",
 "(!(mp->outside_tier))",
 [
 "testRender_vectors",
@@ -87080,7 +87080,7 @@
 "rs-3901-neg",
 "srcl",
 "src/render/sink.c",
-"4844:(!mp->have_outside)",
+"4848:(!mp->have_outside)",
 "(!(!mp->have_outside))",
 [
 "testRender_vectors",
@@ -87112,7 +87112,7 @@
 "rs-3902-del",
 "srcl",
 "src/render/sink.c",
-"4845:mp->v_outside = gshcpu_render_mask_value(&mp->me, zero, mp->identity_tier);",
+"4849:mp->v_outside = gshcpu_render_mask_value(&mp->me, zero, mp->identity_tier);",
 ";",
 [
 "testRender_vectors",
@@ -87144,7 +87144,7 @@
 "rs-3905-del",
 "srcl",
 "src/render/sink.c",
-"4848:mp->took_outside = 1;",
+"4852:mp->took_outside = 1;",
 ";",
 [
 "testRender_vectors",
@@ -87176,7 +87176,7 @@
 "rs-3913-del",
 "srcl",
 "src/render/sink.c",
-"4856:gshcpu_stroke_cache_count(run->cs->cache, offsetof(GSHCPU_Render_Counters, masks));",
+"4860:gshcpu_stroke_cache_count(run->cs->cache, offsetof(GSHCPU_Render_Counters, masks));",
 ";",
 [
 "testRender_vectors",
@@ -87208,7 +87208,7 @@
 "rs-3914-neg",
 "srcl",
 "src/render/sink.c",
-"4857:(!gshcpu_render_rect_empty(region))",
+"4861:(!gshcpu_render_rect_empty(region))",
 "(!(!gshcpu_render_rect_empty(region)))",
 [
 "testRender_vectors",
@@ -87240,7 +87240,7 @@
 "rs-3918-neg",
 "srcl",
 "src/render/sink.c",
-"4861:(!gshcpu_render_rect_empty(mp->mf->dirty))",
+"4865:(!gshcpu_render_rect_empty(mp->mf->dirty))",
 "(!(!gshcpu_render_rect_empty(mp->mf->dirty)))",
 [
 "testRender_vectors",
@@ -87272,7 +87272,7 @@
 "rs-3922-neg",
 "srcl",
 "src/render/sink.c",
-"4865:(mp->took_outside)",
+"4869:(mp->took_outside)",
 "(!(mp->took_outside))",
 [
 "testRender_vectors",
@@ -87304,7 +87304,7 @@
 "rs-3923-del",
 "srcl",
 "src/render/sink.c",
-"4866:gshcpu_stroke_cache_count(run->cs->cache, offsetof(GSHCPU_Render_Counters, mask_outside));",
+"4870:gshcpu_stroke_cache_count(run->cs->cache, offsetof(GSHCPU_Render_Counters, mask_outside));",
 ";",
 [
 "testRender_vectors",
@@ -87336,7 +87336,7 @@
 "rs-3925-neg",
 "srcl",
 "src/render/sink.c",
-"4868:(mp->identity_tier && mp->me.identity && mp->evaluated)",
+"4872:(mp->identity_tier && mp->me.identity && mp->evaluated)",
 "(!(mp->identity_tier && mp->me.identity && mp->evaluated))",
 [
 "testRender_vectors",
@@ -87368,7 +87368,7 @@
 "rs-3926-del",
 "srcl",
 "src/render/sink.c",
-"4869:gshcpu_stroke_cache_count(run->cs->cache, offsetof(GSHCPU_Render_Counters, mask_identity));",
+"4873:gshcpu_stroke_cache_count(run->cs->cache, offsetof(GSHCPU_Render_Counters, mask_identity));",
 ";",
 [
 "testRender_vectors",
@@ -87400,7 +87400,7 @@
 "rs-3939-neg",
 "srcl",
 "src/render/sink.c",
-"4882:(gshcpu_render_rect_empty(whole))",
+"4886:(gshcpu_render_rect_empty(whole))",
 "(!(gshcpu_render_rect_empty(whole)))",
 [
 "testRender_vectors",
@@ -87432,7 +87432,7 @@
 "rs-3940-del",
 "srcl",
 "src/render/sink.c",
-"4883:run->top--;",
+"4887:run->top--;",
 ";",
 [
 "testRender_vectors",
@@ -87464,7 +87464,7 @@
 "rs-3941-del",
 "srcl",
 "src/render/sink.c",
-"4884:run->groups_open--;",
+"4888:run->groups_open--;",
 ";",
 [
 "testRender_vectors",
@@ -87496,7 +87496,7 @@
 "rs-3946-ne",
 "srcl",
 "src/render/sink.c",
-"4889:!=",
+"4893:!=",
 "==",
 [
 "testRender_vectors",
@@ -87528,7 +87528,7 @@
 "rs-3946-neg",
 "srcl",
 "src/render/sink.c",
-"4889:(r != GSHSCENE_OK)",
+"4893:(r != GSHSCENE_OK)",
 "(!(r != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -87560,7 +87560,7 @@
 "rs-3952-del",
 "srcl",
 "src/render/sink.c",
-"4895:gshcpu_render_convert_prepare(&c, &f->space, &parent->space);",
+"4899:gshcpu_render_convert_prepare(&c, &f->space, &parent->space);",
 ";",
 [
 "testRender_vectors",
@@ -87592,7 +87592,7 @@
 "rs-3955-del",
 "srcl",
 "src/render/sink.c",
-"4898:widen(run, parent, region);",
+"4902:widen(run, parent, region);",
 ";",
 [
 "testRender_vectors",
@@ -87624,7 +87624,7 @@
 "rs-3956-lt",
 "srcl",
 "src/render/sink.c",
-"4899:<",
+"4903:<",
 "<=",
 [
 "testRender_vectors",
@@ -87656,7 +87656,7 @@
 "rs-3957-lt",
 "srcl",
 "src/render/sink.c",
-"4900:<",
+"4904:<",
 "<=",
 [
 "testRender_vectors",
@@ -87688,7 +87688,7 @@
 "rs-3959-eq",
 "srcl",
 "src/render/sink.c",
-"4902:==",
+"4906:==",
 "!=",
 [
 "testRender_vectors",
@@ -87720,7 +87720,7 @@
 "rs-3959-neg",
 "srcl",
 "src/render/sink.c",
-"4902:(m8 == 0)",
+"4906:(m8 == 0)",
 "(!(m8 == 0))",
 [
 "testRender_vectors",
@@ -87752,7 +87752,7 @@
 "rs-3967-neg",
 "srcl",
 "src/render/sink.c",
-"4910:(mp.me.shape)",
+"4914:(mp.me.shape)",
 "(!(mp.me.shape))",
 [
 "testRender_vectors",
@@ -87784,7 +87784,7 @@
 "rs-3970-del",
 "srcl",
 "src/render/sink.c",
-"4913:s[i] = o * s[i];",
+"4917:s[i] = o * s[i];",
 ";",
 [
 "testRender_vectors",
@@ -87816,7 +87816,7 @@
 "rs-3978-eq",
 "srcl",
 "src/render/sink.c",
-"4921:0] == 0.",
+"4925:0] == 0.",
 "0] != 0.",
 [
 "testRender_vectors",
@@ -87848,7 +87848,7 @@
 "rs-3978-eq2",
 "srcl",
 "src/render/sink.c",
-"4921:1] == 0.",
+"4925:1] == 0.",
 "1] != 0.",
 [
 "testRender_vectors",
@@ -87880,7 +87880,7 @@
 "rs-3978-eq3",
 "srcl",
 "src/render/sink.c",
-"4921:2] == 0.",
+"4925:2] == 0.",
 "2] != 0.",
 [
 "testRender_vectors",
@@ -87912,7 +87912,7 @@
 "rs-3978-eq4",
 "srcl",
 "src/render/sink.c",
-"4921:3] == 0.",
+"4925:3] == 0.",
 "3] != 0.",
 [
 "testRender_vectors",
@@ -87944,7 +87944,7 @@
 "rs-3978-neg",
 "srcl",
 "src/render/sink.c",
-"4921:(bounded && s[0] == 0.0 && s[1] == 0.0 && s[2] == 0.0 && s[3] == 0.0)",
+"4925:(bounded && s[0] == 0.0 && s[1] == 0.0 && s[2] == 0.0 && s[3] == 0.0)",
 "(!(bounded && s[0] == 0.0 && s[1] == 0.0 && s[2] == 0.0 && s[3] == 0.0))",
 [
 "testRender_vectors",
@@ -87976,7 +87976,7 @@
 "rs-3981-neg",
 "srcl",
 "src/render/sink.c",
-"4924:(!gshcpu_render_apply(&parent->layer[4u * p], s, weight, op))",
+"4928:(!gshcpu_render_apply(&parent->layer[4u * p], s, weight, op))",
 "(!(!gshcpu_render_apply(&parent->layer[4u * p], s, weight, op)))",
 [
 "testRender_vectors",
@@ -88008,7 +88008,7 @@
 "rs-3984-eq",
 "srcl",
 "src/render/sink.c",
-"4927:==",
+"4931:==",
 "!=",
 [
 "testRender_vectors",
@@ -88040,7 +88040,7 @@
 "rs-3984-neg",
 "srcl",
 "src/render/sink.c",
-"4927:(run->top == 1u)",
+"4931:(run->top == 1u)",
 "(!(run->top == 1u))",
 [
 "testRender_vectors",
@@ -88072,7 +88072,7 @@
 "rs-3985-del",
 "srcl",
 "src/render/sink.c",
-"4928:run->touched[p] = 1;",
+"4932:run->touched[p] = 1;",
 ";",
 [
 "testRender_vectors",
@@ -88104,7 +88104,7 @@
 "rs-3989-neg",
 "srcl",
 "src/render/sink.c",
-"4932:(!gshcpu_render_rect_empty(region))",
+"4936:(!gshcpu_render_rect_empty(region))",
 "(!(!gshcpu_render_rect_empty(region)))",
 [
 "testRender_vectors",
@@ -88136,7 +88136,7 @@
 "rs-3991-del",
 "srcl",
 "src/render/sink.c",
-"4934:run->work += 2u * (uint64_t)(region.x1 - region.x0) * (uint64_t)(region.y1 - region.y0);",
+"4938:run->work += 2u * (uint64_t)(region.x1 - region.x0) * (uint64_t)(region.y1 - region.y0);",
 ";",
 [
 "testRender_vectors",
@@ -88168,7 +88168,7 @@
 "rs-3993-del",
 "srcl",
 "src/render/sink.c",
-"4936:mask_pop_end(run, &mp, region);",
+"4940:mask_pop_end(run, &mp, region);",
 ";",
 [
 "testRender_vectors",
@@ -88200,7 +88200,7 @@
 "rs-3994-del",
 "srcl",
 "src/render/sink.c",
-"4937:run->top--;",
+"4941:run->top--;",
 ";",
 [
 "testRender_vectors",
@@ -88232,7 +88232,7 @@
 "rs-3995-del",
 "srcl",
 "src/render/sink.c",
-"4938:run->groups_open--;",
+"4942:run->groups_open--;",
 ";",
 [
 "testRender_vectors",
@@ -88264,7 +88264,7 @@
 "rs-4007-neg",
 "srcl",
 "src/render/sink.c",
-"4950:(gf->nonisolated)",
+"4954:(gf->nonisolated)",
 "(!(gf->nonisolated))",
 [
 "testRender_vectors",
@@ -88296,7 +88296,7 @@
 "rs-4008-del",
 "srcl",
 "src/render/sink.c",
-"4951:initial_backdrop(run, top, p, l0);",
+"4955:initial_backdrop(run, top, p, l0);",
 ";",
 [
 "testRender_vectors",
@@ -88328,7 +88328,7 @@
 "rs-4026-ne",
 "srcl",
 "src/render/sink.c",
-"4969:!=",
+"4973:!=",
 "==",
 [
 "testRender_vectors",
@@ -88360,7 +88360,7 @@
 "rs-4028-neg",
 "srcl",
 "src/render/sink.c",
-"4971:(masked)",
+"4975:(masked)",
 "(!(masked))",
 [
 "testRender_vectors",
@@ -88392,7 +88392,7 @@
 "rs-4029-neg",
 "srcl",
 "src/render/sink.c",
-"4972:(gshcpu_render_rect_empty(whole))",
+"4976:(gshcpu_render_rect_empty(whole))",
 "(!(gshcpu_render_rect_empty(whole)))",
 [
 "testRender_vectors",
@@ -88424,7 +88424,7 @@
 "rs-4030-del",
 "srcl",
 "src/render/sink.c",
-"4973:run->top--;",
+"4977:run->top--;",
 ";",
 [
 "testRender_vectors",
@@ -88456,7 +88456,7 @@
 "rs-4031-del",
 "srcl",
 "src/render/sink.c",
-"4974:run->groups_open--;",
+"4978:run->groups_open--;",
 ";",
 [
 "testRender_vectors",
@@ -88488,7 +88488,7 @@
 "rs-4035-ne",
 "srcl",
 "src/render/sink.c",
-"4978:!=",
+"4982:!=",
 "==",
 [
 "testRender_vectors",
@@ -88520,7 +88520,7 @@
 "rs-4035-neg",
 "srcl",
 "src/render/sink.c",
-"4978:(r != GSHSCENE_OK)",
+"4982:(r != GSHSCENE_OK)",
 "(!(r != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -88552,7 +88552,7 @@
 "rs-4043-del",
 "srcl",
 "src/render/sink.c",
-"4986:gshcpu_render_convert_prepare(&c, &f->space, &parent->space);",
+"4990:gshcpu_render_convert_prepare(&c, &f->space, &parent->space);",
 ";",
 [
 "testRender_vectors",
@@ -88584,7 +88584,7 @@
 "rs-4045-del",
 "srcl",
 "src/render/sink.c",
-"4988:widen(run, parent, region);",
+"4992:widen(run, parent, region);",
 ";",
 [
 "testRender_vectors",
@@ -88616,7 +88616,7 @@
 "rs-4046-lt",
 "srcl",
 "src/render/sink.c",
-"4989:<",
+"4993:<",
 "<=",
 [
 "testRender_vectors",
@@ -88648,7 +88648,7 @@
 "rs-4047-lt",
 "srcl",
 "src/render/sink.c",
-"4990:<",
+"4994:<",
 "<=",
 [
 "testRender_vectors",
@@ -88680,7 +88680,7 @@
 "rs-4049-eq",
 "srcl",
 "src/render/sink.c",
-"4992:==",
+"4996:==",
 "!=",
 [
 "testRender_vectors",
@@ -88712,7 +88712,7 @@
 "rs-4049-neg",
 "srcl",
 "src/render/sink.c",
-"4992:(m8 == 0)",
+"4996:(m8 == 0)",
 "(!(m8 == 0))",
 [
 "testRender_vectors",
@@ -88744,7 +88744,7 @@
 "rs-4056-neg",
 "srcl",
 "src/render/sink.c",
-"4999:(inside(f->dirty, x, y))",
+"5003:(inside(f->dirty, x, y))",
 "(!(inside(f->dirty, x, y)))",
 [
 "testRender_vectors",
@@ -88776,7 +88776,7 @@
 "rs-4057-del",
 "srcl",
 "src/render/sink.c",
-"5000:group_result_at(run, top, p, gres, &fgc);",
+"5004:group_result_at(run, top, p, gres, &fgc);",
 ";",
 [
 "testRender_vectors",
@@ -88808,7 +88808,7 @@
 "rs-4060-del",
 "srcl",
 "src/render/sink.c",
-"5003:gshcpu_render_convert_premultiplied(&c, gres, s);",
+"5007:gshcpu_render_convert_premultiplied(&c, gres, s);",
 ";",
 [
 "testRender_vectors",
@@ -88840,7 +88840,7 @@
 "rs-4062-and",
 "srcl",
 "src/render/sink.c",
-"5005:&&",
+"5009:&&",
 "||",
 [
 "testRender_vectors",
@@ -88872,7 +88872,7 @@
 "rs-4062-neg",
 "srcl",
 "src/render/sink.c",
-"5005:(masked && mp.me.shape)",
+"5009:(masked && mp.me.shape)",
 "(!(masked && mp.me.shape))",
 [
 "testRender_vectors",
@@ -88904,7 +88904,7 @@
 "rs-4065-del",
 "srcl",
 "src/render/sink.c",
-"5008:s[i] = o * s[i];",
+"5012:s[i] = o * s[i];",
 ";",
 [
 "testRender_vectors",
@@ -88936,7 +88936,7 @@
 "rs-4073-or",
 "srcl",
 "src/render/sink.c",
-"5016:||",
+"5020:||",
 "&&",
 [
 "testRender_vectors",
@@ -88968,7 +88968,7 @@
 "rs-4073-neg",
 "srcl",
 "src/render/sink.c",
-"5016:(pg->on || pg->fg)",
+"5020:(pg->on || pg->fg)",
 "(!(pg->on || pg->fg))",
 [
 "testRender_vectors",
@@ -89000,7 +89000,7 @@
 "rs-4076-neg",
 "srcl",
 "src/render/sink.c",
-"5019:(pg->knockout)",
+"5023:(pg->knockout)",
 "(!(pg->knockout))",
 [
 "testRender_vectors",
@@ -89032,7 +89032,7 @@
 "rs-4077-del",
 "srcl",
 "src/render/sink.c",
-"5020:initial_backdrop(run, top - 1u, p, bk);",
+"5024:initial_backdrop(run, top - 1u, p, bk);",
 ";",
 [
 "testRender_vectors",
@@ -89064,7 +89064,7 @@
 "rs-4078-del",
 "srcl",
 "src/render/sink.c",
-"5021:b = bk;",
+"5025:b = bk;",
 ";",
 [
 "testRender_vectors",
@@ -89096,7 +89096,7 @@
 "rs-4083-lt",
 "srcl",
 "src/render/sink.c",
-"5026:<",
+"5030:<",
 "<=",
 [
 "testRender_vectors",
@@ -89128,7 +89128,7 @@
 "rs-4083-neg",
 "srcl",
 "src/render/sink.c",
-"5026:(stepped < 0)",
+"5030:(stepped < 0)",
 "(!(stepped < 0))",
 [
 "testRender_vectors",
@@ -89160,7 +89160,7 @@
 "rs-4086-gt",
 "srcl",
 "src/render/sink.c",
-"5029:ed > 0 ",
+"5033:ed > 0 ",
 "ed >= 0 ",
 [
 "testRender_vectors",
@@ -89192,7 +89192,7 @@
 "rs-4086-and",
 "srcl",
 "src/render/sink.c",
-"5029:&&",
+"5033:&&",
 "||",
 [
 "testRender_vectors",
@@ -89224,7 +89224,7 @@
 "rs-4086-eq",
 "srcl",
 "src/render/sink.c",
-"5029:==",
+"5033:==",
 "!=",
 [
 "testRender_vectors",
@@ -89256,7 +89256,7 @@
 "rs-4086-neg",
 "srcl",
 "src/render/sink.c",
-"5029:(stepped > 0 && run->top == 1u)",
+"5033:(stepped > 0 && run->top == 1u)",
 "(!(stepped > 0 && run->top == 1u))",
 [
 "testRender_vectors",
@@ -89288,7 +89288,7 @@
 "rs-4087-del",
 "srcl",
 "src/render/sink.c",
-"5030:run->touched[p] = 1;",
+"5034:run->touched[p] = 1;",
 ";",
 [
 "testRender_vectors",
@@ -89320,7 +89320,7 @@
 "rs-4091-eq",
 "srcl",
 "src/render/sink.c",
-"5034:0] == 0.",
+"5038:0] == 0.",
 "0] != 0.",
 [
 "testRender_vectors",
@@ -89352,7 +89352,7 @@
 "rs-4091-eq2",
 "srcl",
 "src/render/sink.c",
-"5034:1] == 0.",
+"5038:1] == 0.",
 "1] != 0.",
 [
 "testRender_vectors",
@@ -89384,7 +89384,7 @@
 "rs-4091-eq3",
 "srcl",
 "src/render/sink.c",
-"5034:2] == 0.",
+"5038:2] == 0.",
 "2] != 0.",
 [
 "testRender_vectors",
@@ -89416,7 +89416,7 @@
 "rs-4091-eq4",
 "srcl",
 "src/render/sink.c",
-"5034:3] == 0.",
+"5038:3] == 0.",
 "3] != 0.",
 [
 "testRender_vectors",
@@ -89448,7 +89448,7 @@
 "rs-4091-neg",
 "srcl",
 "src/render/sink.c",
-"5034:(bounded && s[0] == 0.0 && s[1] == 0.0 && s[2] == 0.0 && s[3] == 0.0)",
+"5038:(bounded && s[0] == 0.0 && s[1] == 0.0 && s[2] == 0.0 && s[3] == 0.0)",
 "(!(bounded && s[0] == 0.0 && s[1] == 0.0 && s[2] == 0.0 && s[3] == 0.0))",
 [
 "testRender_vectors",
@@ -89480,7 +89480,7 @@
 "rs-4094-neg",
 "srcl",
 "src/render/sink.c",
-"5037:(!gshcpu_render_apply(&parent->layer[4u * p], s, weight, op))",
+"5041:(!gshcpu_render_apply(&parent->layer[4u * p], s, weight, op))",
 "(!(!gshcpu_render_apply(&parent->layer[4u * p], s, weight, op)))",
 [
 "testRender_vectors",
@@ -89512,7 +89512,7 @@
 "rs-4097-eq",
 "srcl",
 "src/render/sink.c",
-"5040:==",
+"5044:==",
 "!=",
 [
 "testRender_vectors",
@@ -89544,7 +89544,7 @@
 "rs-4097-neg",
 "srcl",
 "src/render/sink.c",
-"5040:(run->top == 1u)",
+"5044:(run->top == 1u)",
 "(!(run->top == 1u))",
 [
 "testRender_vectors",
@@ -89576,7 +89576,7 @@
 "rs-4098-del",
 "srcl",
 "src/render/sink.c",
-"5041:run->touched[p] = 1;",
+"5045:run->touched[p] = 1;",
 ";",
 [
 "testRender_vectors",
@@ -89608,7 +89608,7 @@
 "rs-4105-neg",
 "srcl",
 "src/render/sink.c",
-"5048:(masked)",
+"5052:(masked)",
 "(!(masked))",
 [
 "testRender_vectors",
@@ -89640,7 +89640,7 @@
 "rs-4106-del",
 "srcl",
 "src/render/sink.c",
-"5049:mask_pop_end(run, &mp, region);",
+"5053:mask_pop_end(run, &mp, region);",
 ";",
 [
 "testRender_vectors",
@@ -89672,7 +89672,7 @@
 "rs-4108-del",
 "srcl",
 "src/render/sink.c",
-"5051:gshcpu_stroke_cache_count(run->cs->cache, offsetof(GSHCPU_Render_Counters, general_pops));",
+"5055:gshcpu_stroke_cache_count(run->cs->cache, offsetof(GSHCPU_Render_Counters, general_pops));",
 ";",
 [
 "testRender_vectors",
@@ -89704,7 +89704,7 @@
 "rs-4109-del",
 "srcl",
 "src/render/sink.c",
-"5052:run->top--;",
+"5056:run->top--;",
 ";",
 [
 "testRender_vectors",
@@ -89736,7 +89736,7 @@
 "rs-4110-del",
 "srcl",
 "src/render/sink.c",
-"5053:run->groups_open--;",
+"5057:run->groups_open--;",
 ";",
 [
 "testRender_vectors",
@@ -89768,7 +89768,7 @@
 "rs-4115-neg",
 "srcl",
 "src/render/sink.c",
-"5058:(run->fast8)",
+"5062:(run->fast8)",
 "(!(run->fast8))",
 [
 "testRender_vectors",
@@ -89800,7 +89800,7 @@
 "rs-4125-del",
 "srcl",
 "src/render/sink.c",
-"5068:region = gshcpu_render_rect_meet(region, reach_of(run, parent->clip_base, f->clip_base));",
+"5072:region = gshcpu_render_rect_meet(region, reach_of(run, parent->clip_base, f->clip_base));",
 ";",
 [
 "testRender_vectors",
@@ -89832,7 +89832,7 @@
 "rs-4127-neg",
 "srcl",
 "src/render/sink.c",
-"5070:(run->masked)",
+"5074:(run->masked)",
 "(!(run->masked))",
 [
 "testRender_vectors",
@@ -89864,7 +89864,7 @@
 "rs-4131-del",
 "srcl",
 "src/render/sink.c",
-"5074:whole = bounded ? frames[run->top].whole_dirty : ms_of(run)->whole_window;",
+"5078:whole = bounded ? frames[run->top].whole_dirty : ms_of(run)->whole_window;",
 ";",
 [
 "testRender_vectors",
@@ -89896,7 +89896,7 @@
 "rs-4132-del",
 "srcl",
 "src/render/sink.c",
-"5075:whole = gshcpu_render_rect_meet(whole, whole_reach_of(run, parent->clip_base, f->clip_base));",
+"5079:whole = gshcpu_render_rect_meet(whole, whole_reach_of(run, parent->clip_base, f->clip_base));",
 ";",
 [
 "testRender_vectors",
@@ -89928,7 +89928,7 @@
 "rs-4133-neg",
 "srcl",
 "src/render/sink.c",
-"5076:(!gshcpu_render_rect_empty(whole))",
+"5080:(!gshcpu_render_rect_empty(whole))",
 "(!(!gshcpu_render_rect_empty(whole)))",
 [
 "testRender_vectors",
@@ -89960,7 +89960,7 @@
 "rs-4134-del",
 "srcl",
 "src/render/sink.c",
-"5077:frames[run->top - 1u].whole_dirty = gshcpu_render_rect_join(frames[run->top - 1u].whole_dirty, whole);",
+"5081:frames[run->top - 1u].whole_dirty = gshcpu_render_rect_join(frames[run->top - 1u].whole_dirty, whole);",
 ";",
 [
 "testRender_vectors",
@@ -89992,7 +89992,7 @@
 "rs-4137-neg",
 "srcl",
 "src/render/sink.c",
-"5080:(run->general)",
+"5084:(run->general)",
 "(!(run->general))",
 [
 "testRender_vectors",
@@ -90024,7 +90024,7 @@
 "rs-4141-neg",
 "srcl",
 "src/render/sink.c",
-"5084:(g->on || g->fg || pg->on || pg->fg)",
+"5088:(g->on || g->fg || pg->on || pg->fg)",
 "(!(g->on || g->fg || pg->on || pg->fg))",
 [
 "testRender_vectors",
@@ -90056,7 +90056,7 @@
 "rs-4145-and",
 "srcl",
 "src/render/sink.c",
-"5088:&&",
+"5092:&&",
 "||",
 [
 "testRender_vectors",
@@ -90088,7 +90088,7 @@
 "rs-4145-neg",
 "srcl",
 "src/render/sink.c",
-"5088:(run->masked && f->group.soft_mask)",
+"5092:(run->masked && f->group.soft_mask)",
 "(!(run->masked && f->group.soft_mask))",
 [
 "testRender_vectors",
@@ -90120,7 +90120,7 @@
 "rs-4149-del",
 "srcl",
 "src/render/sink.c",
-"5092:gshcpu_render_convert_prepare(&c, &f->space, &parent->space);",
+"5096:gshcpu_render_convert_prepare(&c, &f->space, &parent->space);",
 ";",
 [
 "testRender_vectors",
@@ -90152,7 +90152,7 @@
 "rs-4153-del",
 "srcl",
 "src/render/sink.c",
-"5096:widen(run, parent, region);",
+"5100:widen(run, parent, region);",
 ";",
 [
 "testRender_vectors",
@@ -90184,7 +90184,7 @@
 "rs-4154-eq",
 "srcl",
 "src/render/sink.c",
-"5097:==",
+"5101:==",
 "!=",
 [
 "testRender_vectors",
@@ -90216,7 +90216,7 @@
 "rs-4154-neg",
 "srcl",
 "src/render/sink.c",
-"5097:(bounded && c.same && parent->clip_base == f->clip_base && !gshcpu_render_rect_empty(region))",
+"5101:(bounded && c.same && parent->clip_base == f->clip_base && !gshcpu_render_rect_empty(region))",
 "(!(bounded && c.same && parent->clip_base == f->clip_base && !gshcpu_render_rect_empty(region)))",
 [
 "testRender_vectors",
@@ -90248,7 +90248,7 @@
 "rs-4156-lt",
 "srcl",
 "src/render/sink.c",
-"5099:<",
+"5103:<",
 "<=",
 [
 "testRender_vectors",
@@ -90280,7 +90280,7 @@
 "rs-4159-eq",
 "srcl",
 "src/render/sink.c",
-"5102:==",
+"5106:==",
 "!=",
 [
 "testRender_vectors",
@@ -90312,7 +90312,7 @@
 "rs-4162-del",
 "srcl",
 "src/render/sink.c",
-"5105:run->top--;",
+"5109:run->top--;",
 ";",
 [
 "testRender_vectors",
@@ -90344,7 +90344,7 @@
 "rs-4163-del",
 "srcl",
 "src/render/sink.c",
-"5106:run->groups_open--;",
+"5110:run->groups_open--;",
 ";",
 [
 "testRender_vectors",
@@ -90376,7 +90376,7 @@
 "rs-4166-lt",
 "srcl",
 "src/render/sink.c",
-"5109:<",
+"5113:<",
 "<=",
 [
 "testRender_vectors",
@@ -90408,7 +90408,7 @@
 "rs-4167-lt",
 "srcl",
 "src/render/sink.c",
-"5110:<",
+"5114:<",
 "<=",
 [
 "testRender_vectors",
@@ -90440,7 +90440,7 @@
 "rs-4169-eq",
 "srcl",
 "src/render/sink.c",
-"5112:==",
+"5116:==",
 "!=",
 [
 "testRender_vectors",
@@ -90472,7 +90472,7 @@
 "rs-4169-neg",
 "srcl",
 "src/render/sink.c",
-"5112:(m8 == 0)",
+"5116:(m8 == 0)",
 "(!(m8 == 0))",
 [
 "testRender_vectors",
@@ -90504,7 +90504,7 @@
 "rs-4176-del",
 "srcl",
 "src/render/sink.c",
-"5119:s[i] = o * s[i];",
+"5123:s[i] = o * s[i];",
 ";",
 [
 "testRender_vectors",
@@ -90536,7 +90536,7 @@
 "rs-4178-eq",
 "srcl",
 "src/render/sink.c",
-"5121:0] == 0.",
+"5125:0] == 0.",
 "0] != 0.",
 [
 "testRender_vectors",
@@ -90568,7 +90568,7 @@
 "rs-4178-eq2",
 "srcl",
 "src/render/sink.c",
-"5121:1] == 0.",
+"5125:1] == 0.",
 "1] != 0.",
 [
 "testRender_vectors",
@@ -90600,7 +90600,7 @@
 "rs-4178-eq3",
 "srcl",
 "src/render/sink.c",
-"5121:2] == 0.",
+"5125:2] == 0.",
 "2] != 0.",
 [
 "testRender_vectors",
@@ -90632,7 +90632,7 @@
 "rs-4178-eq4",
 "srcl",
 "src/render/sink.c",
-"5121:3] == 0.",
+"5125:3] == 0.",
 "3] != 0.",
 [
 "testRender_vectors",
@@ -90664,7 +90664,7 @@
 "rs-4178-neg",
 "srcl",
 "src/render/sink.c",
-"5121:(bounded && s[0] == 0.0 && s[1] == 0.0 && s[2] == 0.0 && s[3] == 0.0)",
+"5125:(bounded && s[0] == 0.0 && s[1] == 0.0 && s[2] == 0.0 && s[3] == 0.0)",
 "(!(bounded && s[0] == 0.0 && s[1] == 0.0 && s[2] == 0.0 && s[3] == 0.0))",
 [
 "testRender_vectors",
@@ -90696,7 +90696,7 @@
 "rs-4181-neg",
 "srcl",
 "src/render/sink.c",
-"5124:(!gshcpu_render_apply(&parent->layer[4u * p], s, (double)m8 / 255.0, op))",
+"5128:(!gshcpu_render_apply(&parent->layer[4u * p], s, (double)m8 / 255.0, op))",
 "(!(!gshcpu_render_apply(&parent->layer[4u * p], s, (double)m8 / 255.0, op)))",
 [
 "testRender_vectors",
@@ -90728,7 +90728,7 @@
 "rs-4184-eq",
 "srcl",
 "src/render/sink.c",
-"5127:==",
+"5131:==",
 "!=",
 [
 "testRender_vectors",
@@ -90760,7 +90760,7 @@
 "rs-4184-neg",
 "srcl",
 "src/render/sink.c",
-"5127:(run->top == 1u)",
+"5131:(run->top == 1u)",
 "(!(run->top == 1u))",
 [
 "testRender_vectors",
@@ -90792,7 +90792,7 @@
 "rs-4185-del",
 "srcl",
 "src/render/sink.c",
-"5128:run->touched[p] = 1;",
+"5132:run->touched[p] = 1;",
 ";",
 [
 "testRender_vectors",
@@ -90824,7 +90824,7 @@
 "rs-4192-del",
 "srcl",
 "src/render/sink.c",
-"5135:run->top--;",
+"5139:run->top--;",
 ";",
 [
 "testRender_vectors",
@@ -90856,7 +90856,7 @@
 "rs-4193-del",
 "srcl",
 "src/render/sink.c",
-"5136:run->groups_open--;",
+"5140:run->groups_open--;",
 ";",
 [
 "testRender_vectors",
@@ -90888,7 +90888,7 @@
 "rs-4199-neg",
 "srcl",
 "src/render/sink.c",
-"5547:(!run->general)",
+"5551:(!run->general)",
 "(!(!run->general))",
 [
 "testRender_vectors",
@@ -90920,7 +90920,7 @@
 "rs-4205-neg",
 "srcl",
 "src/render/sink.c",
-"5553:(g.ag)",
+"5557:(g.ag)",
 "(!(g.ag))",
 [
 "testRender_vectors",
@@ -90952,7 +90952,7 @@
 "rs-4206-del",
 "srcl",
 "src/render/sink.c",
-"5554:gs->ag_used--;",
+"5558:gs->ag_used--;",
 ";",
 [
 "testRender_vectors",
@@ -90984,7 +90984,7 @@
 "rs-4208-neg",
 "srcl",
 "src/render/sink.c",
-"5556:(g.fg)",
+"5560:(g.fg)",
 "(!(g.fg))",
 [
 "testRender_vectors",
@@ -91016,7 +91016,7 @@
 "rs-4209-del",
 "srcl",
 "src/render/sink.c",
-"5557:gs->fg_used--;",
+"5561:gs->fg_used--;",
 ";",
 [
 "testRender_vectors",
@@ -91048,7 +91048,7 @@
 "rs-4226-del",
 "srcl",
 "src/render/sink.c",
-"5577:r.x0 += dx;",
+"5581:r.x0 += dx;",
 ";",
 [
 "testRender_vectors",
@@ -91080,7 +91080,7 @@
 "rs-4227-del",
 "srcl",
 "src/render/sink.c",
-"5578:r.x1 += dx;",
+"5582:r.x1 += dx;",
 ";",
 [
 "testRender_vectors",
@@ -91112,7 +91112,7 @@
 "rs-4228-del",
 "srcl",
 "src/render/sink.c",
-"5579:r.y0 += dy;",
+"5583:r.y0 += dy;",
 ";",
 [
 "testRender_vectors",
@@ -91144,7 +91144,7 @@
 "rs-4229-del",
 "srcl",
 "src/render/sink.c",
-"5580:r.y1 += dy;",
+"5584:r.y1 += dy;",
 ";",
 [
 "testRender_vectors",
@@ -91176,7 +91176,7 @@
 "rs-4249-ne",
 "srcl",
 "src/render/sink.c",
-"5600:!=",
+"5604:!=",
 "==",
 [
 "testRender_vectors",
@@ -91208,7 +91208,7 @@
 "rs-4249-and",
 "srcl",
 "src/render/sink.c",
-"5600:&&",
+"5604:&&",
 "||",
 [
 "testRender_vectors",
@@ -91240,7 +91240,7 @@
 "rs-4259-ne",
 "srcl",
 "src/render/sink.c",
-"5610:!=",
+"5614:!=",
 "==",
 [
 "testRender_vectors",
@@ -91272,7 +91272,7 @@
 "rs-4259-neg",
 "srcl",
 "src/render/sink.c",
-"5610:(gshgeom_lattice_quad(&L->C, &L->lat, q) != GSHGEOM_OK)",
+"5614:(gshgeom_lattice_quad(&L->C, &L->lat, q) != GSHGEOM_OK)",
 "(!(gshgeom_lattice_quad(&L->C, &L->lat, q) != GSHGEOM_OK))",
 [
 "testRender_vectors",
@@ -91304,7 +91304,7 @@
 "rs-4263-ne",
 "srcl",
 "src/render/sink.c",
-"5614:!=",
+"5618:!=",
 "==",
 [
 "testRender_vectors",
@@ -91336,7 +91336,7 @@
 "rs-4263-neg",
 "srcl",
 "src/render/sink.c",
-"5614:(gshgeom_lattice_canonical(&L->C, &L->lat, i, j, &c->canon, &c->sx, &c->sy) != GSHGEOM_OK)",
+"5618:(gshgeom_lattice_canonical(&L->C, &L->lat, i, j, &c->canon, &c->sx, &c->sy) != GSHGEOM_OK)",
 "(!(gshgeom_lattice_canonical(&L->C, &L->lat, i, j, &c->canon, &c->sx, &c->sy) != GSHGEOM_OK))",
 [
 "testRender_vectors",
@@ -91368,7 +91368,7 @@
 "rs-4267-lt",
 "srcl",
 "src/render/sink.c",
-"5618:<",
+"5622:<",
 "<=",
 [
 "testRender_vectors",
@@ -91400,7 +91400,7 @@
 "rs-4269-ne",
 "srcl",
 "src/render/sink.c",
-"5620:x) != GS",
+"5624:x) != GS",
 "x) == GS",
 [
 "testRender_vectors",
@@ -91432,7 +91432,7 @@
 "rs-4269-or",
 "srcl",
 "src/render/sink.c",
-"5620:||",
+"5624:||",
 "&&",
 [
 "testRender_vectors",
@@ -91464,7 +91464,7 @@
 "rs-4269-ne2",
 "srcl",
 "src/render/sink.c",
-"5620:y) != GS",
+"5624:y) != GS",
 "y) == GS",
 [
 "testRender_vectors",
@@ -91496,7 +91496,7 @@
 "rs-4269-neg",
 "srcl",
 "src/render/sink.c",
-"5620:(gshgeom_round_26_6(q[2 * k] + c->canon.t[0], &px) != GSHGEOM_OK || gshgeom_round_26_6(q[2 * k + 1] + c->canon.t[1], &py) != GSHGEOM_OK)",
+"5624:(gshgeom_round_26_6(q[2 * k] + c->canon.t[0], &px) != GSHGEOM_OK || gshgeom_round_26_6(q[2 * k + 1] + c->canon.t[1], &py) != GSHGEOM_OK)",
 "(!(gshgeom_round_26_6(q[2 * k] + c->canon.t[0], &px) != GSHGEOM_OK || gshgeom_round_26_6(q[2 * k + 1] + c->canon.t[1], &py) != GSHGEOM_OK))",
 [
 "testRender_vectors",
@@ -91528,7 +91528,7 @@
 "rs-4272-del",
 "srcl",
 "src/render/sink.c",
-"5623:c->quad[k].x = px;",
+"5627:c->quad[k].x = px;",
 ";",
 [
 "testRender_vectors",
@@ -91560,7 +91560,7 @@
 "rs-4273-del",
 "srcl",
 "src/render/sink.c",
-"5624:c->quad[k].y = py;",
+"5628:c->quad[k].y = py;",
 ";",
 [
 "testRender_vectors",
@@ -91592,7 +91592,7 @@
 "rs-4274-del",
 "srcl",
 "src/render/sink.c",
-"5625:lo_x = px < lo_x ? px : lo_x;",
+"5629:lo_x = px < lo_x ? px : lo_x;",
 ";",
 [
 "testRender_vectors",
@@ -91624,7 +91624,7 @@
 "rs-4275-del",
 "srcl",
 "src/render/sink.c",
-"5626:hi_x = px > hi_x ? px : hi_x;",
+"5630:hi_x = px > hi_x ? px : hi_x;",
 ";",
 [
 "testRender_vectors",
@@ -91656,7 +91656,7 @@
 "rs-4276-del",
 "srcl",
 "src/render/sink.c",
-"5627:lo_y = py < lo_y ? py : lo_y;",
+"5631:lo_y = py < lo_y ? py : lo_y;",
 ";",
 [
 "testRender_vectors",
@@ -91688,7 +91688,7 @@
 "rs-4277-del",
 "srcl",
 "src/render/sink.c",
-"5628:hi_y = py > hi_y ? py : hi_y;",
+"5632:hi_y = py > hi_y ? py : hi_y;",
 ";",
 [
 "testRender_vectors",
@@ -91720,7 +91720,7 @@
 "rs-4279-del",
 "srcl",
 "src/render/sink.c",
-"5630:c->qbox.x0 = floor_div64(lo_x);",
+"5634:c->qbox.x0 = floor_div64(lo_x);",
 ";",
 [
 "testRender_vectors",
@@ -91752,7 +91752,7 @@
 "rs-4280-del",
 "srcl",
 "src/render/sink.c",
-"5631:c->qbox.y0 = floor_div64(lo_y);",
+"5635:c->qbox.y0 = floor_div64(lo_y);",
 ";",
 [
 "testRender_vectors",
@@ -91784,7 +91784,7 @@
 "rs-4281-del",
 "srcl",
 "src/render/sink.c",
-"5632:c->qbox.x1 = floor_div64(hi_x) + 1;",
+"5636:c->qbox.x1 = floor_div64(hi_x) + 1;",
 ";",
 [
 "testRender_vectors",
@@ -91816,7 +91816,7 @@
 "rs-4282-del",
 "srcl",
 "src/render/sink.c",
-"5633:c->qbox.y1 = floor_div64(hi_y) + 1;",
+"5637:c->qbox.y1 = floor_div64(hi_y) + 1;",
 ";",
 [
 "testRender_vectors",
@@ -91848,7 +91848,7 @@
 "rs-4284-del",
 "srcl",
 "src/render/sink.c",
-"5635:L->base = c->canon;",
+"5639:L->base = c->canon;",
 ";",
 [
 "testRender_vectors",
@@ -91880,7 +91880,7 @@
 "rs-4301-neg",
 "srcl",
 "src/render/sink.c",
-"5652:(gshscene_job_checkpoint(e->run->job))",
+"5656:(gshscene_job_checkpoint(e->run->job))",
 "(!(gshscene_job_checkpoint(e->run->job)))",
 [
 "testRender_vectors",
@@ -91912,7 +91912,7 @@
 "rs-4306-ne",
 "srcl",
 "src/render/sink.c",
-"5657:!=",
+"5661:!=",
 "==",
 [
 "testRender_vectors",
@@ -91944,7 +91944,7 @@
 "rs-4306-neg",
 "srcl",
 "src/render/sink.c",
-"5657:(e->r != GSHSCENE_OK)",
+"5661:(e->r != GSHSCENE_OK)",
 "(!(e->r != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -91976,7 +91976,7 @@
 "rs-4309-eq",
 "srcl",
 "src/render/sink.c",
-"5660:==",
+"5664:==",
 "!=",
 [
 "testRender_vectors",
@@ -92008,7 +92008,7 @@
 "rs-4309-neg",
 "srcl",
 "src/render/sink.c",
-"5660:(i == hi)",
+"5664:(i == hi)",
 "(!(i == hi))",
 [
 "testRender_vectors",
@@ -92040,7 +92040,7 @@
 "rs-4317-neg",
 "srcl",
 "src/render/sink.c",
-"5668:(L->single)",
+"5672:(L->single)",
 "(!(L->single))",
 [
 "testRender_vectors",
@@ -92072,7 +92072,7 @@
 "rs-4324-ne",
 "srcl",
 "src/render/sink.c",
-"5675:!=",
+"5679:!=",
 "==",
 [
 "testRender_vectors",
@@ -92104,7 +92104,7 @@
 "rs-4324-neg",
 "srcl",
 "src/render/sink.c",
-"5675:(e.r != GSHSCENE_OK)",
+"5679:(e.r != GSHSCENE_OK)",
 "(!(e.r != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -92136,7 +92136,7 @@
 "rs-4327-eq",
 "srcl",
 "src/render/sink.c",
-"5678:==",
+"5682:==",
 "!=",
 [
 "testRender_vectors",
@@ -92168,7 +92168,7 @@
 "rs-4341-eq",
 "srcl",
 "src/render/sink.c",
-"5692:==",
+"5696:==",
 "!=",
 [
 "testRender_vectors",
@@ -92200,7 +92200,7 @@
 "rs-4341-neg",
 "srcl",
 "src/render/sink.c",
-"5692:(c == 0)",
+"5696:(c == 0)",
 "(!(c == 0))",
 [
 "testRender_vectors",
@@ -92232,7 +92232,7 @@
 "rs-4342-del",
 "srcl",
 "src/render/sink.c",
-"5693:memcpy(a, s, 4u * sizeof(double));",
+"5697:memcpy(a, s, 4u * sizeof(double));",
 ";",
 [
 "testRender_vectors",
@@ -92264,7 +92264,7 @@
 "rs-4343-del",
 "srcl",
 "src/render/sink.c",
-"5694:L->sum8[p] = m;",
+"5698:L->sum8[p] = m;",
 ";",
 [
 "testRender_vectors",
@@ -92296,7 +92296,7 @@
 "rs-4344-del",
 "srcl",
 "src/render/sink.c",
-"5695:L->cnt[p] = 1;",
+"5699:L->cnt[p] = 1;",
 ";",
 [
 "testRender_vectors",
@@ -92328,7 +92328,7 @@
 "rs-4347-eq",
 "srcl",
 "src/render/sink.c",
-"5698:==",
+"5702:==",
 "!=",
 [
 "testRender_vectors",
@@ -92360,7 +92360,7 @@
 "rs-4347-neg",
 "srcl",
 "src/render/sink.c",
-"5698:(c == 1)",
+"5702:(c == 1)",
 "(!(c == 1))",
 [
 "testRender_vectors",
@@ -92392,7 +92392,7 @@
 "rs-4349-lt",
 "srcl",
 "src/render/sink.c",
-"5700:<",
+"5704:<",
 "<=",
 [
 "testRender_vectors",
@@ -92424,7 +92424,7 @@
 "rs-4352-del",
 "srcl",
 "src/render/sink.c",
-"5703:L->cnt[p] = 2;",
+"5707:L->cnt[p] = 2;",
 ";",
 [
 "testRender_vectors",
@@ -92456,7 +92456,7 @@
 "rs-4354-lt",
 "srcl",
 "src/render/sink.c",
-"5705:<",
+"5709:<",
 "<=",
 [
 "testRender_vectors",
@@ -92488,7 +92488,7 @@
 "rs-4355-del",
 "srcl",
 "src/render/sink.c",
-"5706:a[i] += (double)m * s[i];",
+"5710:a[i] += (double)m * s[i];",
 ";",
 [
 "testRender_vectors",
@@ -92520,7 +92520,7 @@
 "rs-4361-del",
 "srcl",
 "src/render/sink.c",
-"5712:L->sum8[p] += m;",
+"5716:L->sum8[p] += m;",
 ";",
 [
 "testRender_vectors",
@@ -92552,7 +92552,7 @@
 "rs-4371-neg",
 "srcl",
 "src/render/sink.c",
-"5722:(gshcpu_render_rect_empty(u))",
+"5726:(gshcpu_render_rect_empty(u))",
 "(!(gshcpu_render_rect_empty(u)))",
 [
 "testRender_vectors",
@@ -92584,7 +92584,7 @@
 "rs-4374-del",
 "srcl",
 "src/render/sink.c",
-"5725:widen_w(run, frame, u, u);",
+"5729:widen_w(run, frame, u, u);",
 ";",
 [
 "testRender_vectors",
@@ -92616,7 +92616,7 @@
 "rs-4375-lt",
 "srcl",
 "src/render/sink.c",
-"5726:<",
+"5730:<",
 "<=",
 [
 "testRender_vectors",
@@ -92648,7 +92648,7 @@
 "rs-4376-lt",
 "srcl",
 "src/render/sink.c",
-"5727:<",
+"5731:<",
 "<=",
 [
 "testRender_vectors",
@@ -92680,7 +92680,7 @@
 "rs-4379-eq",
 "srcl",
 "src/render/sink.c",
-"5730:==",
+"5734:==",
 "!=",
 [
 "testRender_vectors",
@@ -92712,7 +92712,7 @@
 "rs-4379-neg",
 "srcl",
 "src/render/sink.c",
-"5730:(c == 0)",
+"5734:(c == 0)",
 "(!(c == 0))",
 [
 "testRender_vectors",
@@ -92744,7 +92744,7 @@
 "rs-4382-del",
 "srcl",
 "src/render/sink.c",
-"5733:L->cnt[p] = 0;",
+"5737:L->cnt[p] = 0;",
 ";",
 [
 "testRender_vectors",
@@ -92776,7 +92776,7 @@
 "rs-4383-eq",
 "srcl",
 "src/render/sink.c",
-"5734:==",
+"5738:==",
 "!=",
 [
 "testRender_vectors",
@@ -92808,7 +92808,7 @@
 "rs-4383-neg",
 "srcl",
 "src/render/sink.c",
-"5734:(c == 1)",
+"5738:(c == 1)",
 "(!(c == 1))",
 [
 "testRender_vectors",
@@ -92840,7 +92840,7 @@
 "rs-4384-del",
 "srcl",
 "src/render/sink.c",
-"5735:painter_pixel(run, frame, x, y, pat_level8(L->sum8[p]), &L->acc[4u * p]);",
+"5739:painter_pixel(run, frame, x, y, pat_level8(L->sum8[p]), &L->acc[4u * p]);",
 ";",
 [
 "testRender_vectors",
@@ -92872,7 +92872,7 @@
 "rs-4390-del",
 "srcl",
 "src/render/sink.c",
-"5741:s[i] = L->acc[4u * p + (size_t)i] / (double)total;",
+"5745:s[i] = L->acc[4u * p + (size_t)i] / (double)total;",
 ";",
 [
 "testRender_vectors",
@@ -92904,7 +92904,7 @@
 "rs-4402-neg",
 "srcl",
 "src/render/sink.c",
-"5753:(p->pattern)",
+"5757:(p->pattern)",
 "(!(p->pattern))",
 [
 "testRender_vectors",
@@ -92936,7 +92936,7 @@
 "rs-4405-neg",
 "srcl",
 "src/render/sink.c",
-"5756:(p->image)",
+"5760:(p->image)",
 "(!(p->image))",
 [
 "testRender_vectors",
@@ -92968,7 +92968,7 @@
 "rs-4406-del",
 "srcl",
 "src/render/sink.c",
-"5757:gshcpu_render_image_at(&p->im, (double)(int32_t)x + 0.5, (double)(int32_t)y + 0.5, s);",
+"5761:gshcpu_render_image_at(&p->im, (double)(int32_t)x + 0.5, (double)(int32_t)y + 0.5, s);",
 ";",
 [
 "testRender_vectors",
@@ -93000,7 +93000,7 @@
 "rs-4409-neg",
 "srcl",
 "src/render/sink.c",
-"5760:(!p->gradient)",
+"5764:(!p->gradient)",
 "(!(!p->gradient))",
 [
 "testRender_vectors",
@@ -93032,7 +93032,7 @@
 "rs-4410-del",
 "srcl",
 "src/render/sink.c",
-"5761:memcpy(s, p->src, 4u * sizeof(double));",
+"5765:memcpy(s, p->src, 4u * sizeof(double));",
 ";",
 [
 "testRender_vectors",
@@ -93064,7 +93064,7 @@
 "rs-4414-neg",
 "srcl",
 "src/render/sink.c",
-"5765:(!gshcpu_render_gradient_at(&p->gr, (double)(int32_t)x + 0.5, (double)(int32_t)y + 0.5, color))",
+"5769:(!gshcpu_render_gradient_at(&p->gr, (double)(int32_t)x + 0.5, (double)(int32_t)y + 0.5, color))",
 "(!(!gshcpu_render_gradient_at(&p->gr, (double)(int32_t)x + 0.5, (double)(int32_t)y + 0.5, color)))",
 [
 "testRender_vectors",
@@ -93096,7 +93096,7 @@
 "rs-4418-del",
 "srcl",
 "src/render/sink.c",
-"5769:s[0] = color[0] * color[3];",
+"5773:s[0] = color[0] * color[3];",
 ";",
 [
 "testRender_vectors",
@@ -93128,7 +93128,7 @@
 "rs-4419-del",
 "srcl",
 "src/render/sink.c",
-"5770:s[1] = color[1] * color[3];",
+"5774:s[1] = color[1] * color[3];",
 ";",
 [
 "testRender_vectors",
@@ -93160,7 +93160,7 @@
 "rs-4420-del",
 "srcl",
 "src/render/sink.c",
-"5771:s[2] = color[2] * color[3];",
+"5775:s[2] = color[2] * color[3];",
 ";",
 [
 "testRender_vectors",
@@ -93192,7 +93192,7 @@
 "rs-4421-del",
 "srcl",
 "src/render/sink.c",
-"5772:s[3] = color[3];",
+"5776:s[3] = color[3];",
 ";",
 [
 "testRender_vectors",
@@ -93224,7 +93224,7 @@
 "rs-4427-neg",
 "srcl",
 "src/render/sink.c",
-"5778:(p->period)",
+"5782:(p->period)",
 "(!(p->period))",
 [
 "testRender_vectors",
@@ -93256,7 +93256,7 @@
 "rs-4439-neg",
 "srcl",
 "src/render/sink.c",
-"5790:(inside(f->dirty, x, y))",
+"5794:(inside(f->dirty, x, y))",
 "(!(inside(f->dirty, x, y)))",
 [
 "testRender_vectors",
@@ -93288,7 +93288,7 @@
 "rs-4440-del",
 "srcl",
 "src/render/sink.c",
-"5791:memcpy(v, &f->layer[4u * ((size_t)(y - p->loy) * p->run->layout.width + (size_t)(x - p->lox))], sizeof v);",
+"5795:memcpy(v, &f->layer[4u * ((size_t)(y - p->loy) * p->run->layout.width + (size_t)(x - p->lox))], sizeof v);",
 ";",
 [
 "testRender_vectors",
@@ -93320,7 +93320,7 @@
 "rs-4442-neg",
 "srcl",
 "src/render/sink.c",
-"5793:(!p->has_tint)",
+"5797:(!p->has_tint)",
 "(!(!p->has_tint))",
 [
 "testRender_vectors",
@@ -93352,7 +93352,7 @@
 "rs-4444-del",
 "srcl",
 "src/render/sink.c",
-"5795:s[i] = v[i] * p->alpha;",
+"5799:s[i] = v[i] * p->alpha;",
 ";",
 [
 "testRender_vectors",
@@ -93384,7 +93384,7 @@
 "rs-4497-eq",
 "srcl",
 "src/render/sink.c",
-"5908:==",
+"5912:==",
 "!=",
 [
 "testRender_vectors",
@@ -93416,7 +93416,7 @@
 "rs-4497-neg",
 "srcl",
 "src/render/sink.c",
-"5908:(run->item_alloc == &run->arena.self)",
+"5912:(run->item_alloc == &run->arena.self)",
 "(!(run->item_alloc == &run->arena.self))",
 [
 "testRender_vectors",
@@ -93448,7 +93448,7 @@
 "rs-4498-del",
 "srcl",
 "src/render/sink.c",
-"5909:gshcpu_render_arena_rewind(&run->arena, L->arena_mark);",
+"5913:gshcpu_render_arena_rewind(&run->arena, L->arena_mark);",
 ";",
 [
 "testRender_vectors",
@@ -93480,7 +93480,7 @@
 "rs-4503-ne",
 "srcl",
 "src/render/sink.c",
-"5914:!=",
+"5918:!=",
 "==",
 [
 "testRender_vectors",
@@ -93512,7 +93512,7 @@
 "rs-4503-neg",
 "srcl",
 "src/render/sink.c",
-"5914:(r != GSHSCENE_OK)",
+"5918:(r != GSHSCENE_OK)",
 "(!(r != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -93544,7 +93544,7 @@
 "rs-4508-neg",
 "srcl",
 "src/render/sink.c",
-"5919:(!ua.live)",
+"5923:(!ua.live)",
 "(!(!ua.live))",
 [
 "testRender_vectors",
@@ -93576,7 +93576,7 @@
 "rs-4515-lt",
 "srcl",
 "src/render/sink.c",
-"5926:<",
+"5930:<",
 "<=",
 [
 "testRender_vectors",
@@ -93608,7 +93608,7 @@
 "rs-4523-neg",
 "srcl",
 "src/render/sink.c",
-"5934:(rem)",
+"5938:(rem)",
 "(!(rem))",
 [
 "testRender_vectors",
@@ -93640,7 +93640,7 @@
 "rs-4529-del",
 "srcl",
 "src/render/sink.c",
-"5940:union_area_free(run, &ua);",
+"5944:union_area_free(run, &ua);",
 ";",
 [
 "testRender_vectors",
@@ -93672,7 +93672,7 @@
 "rs-4543-eq",
 "srcl",
 "src/render/sink.c",
-"5954:==",
+"5958:==",
 "!=",
 [
 "testRender_vectors",
@@ -93704,7 +93704,7 @@
 "rs-4543-neg",
 "srcl",
 "src/render/sink.c",
-"5954:(gshscene_resource_kind(item->resource) == GSHSCENE_RESOURCE_CLIP_UNION)",
+"5958:(gshscene_resource_kind(item->resource) == GSHSCENE_RESOURCE_CLIP_UNION)",
 "(!(gshscene_resource_kind(item->resource) == GSHSCENE_RESOURCE_CLIP_UNION))",
 [
 "testRender_vectors",
@@ -93736,7 +93736,7 @@
 "rs-4546-eq",
 "srcl",
 "src/render/sink.c",
-"5957:==",
+"5961:==",
 "!=",
 [
 "testRender_vectors",
@@ -93768,7 +93768,7 @@
 "rs-4546-neg",
 "srcl",
 "src/render/sink.c",
-"5957:(run->item_alloc == &run->arena.self)",
+"5961:(run->item_alloc == &run->arena.self)",
 "(!(run->item_alloc == &run->arena.self))",
 [
 "testRender_vectors",
@@ -93800,7 +93800,7 @@
 "rs-4547-del",
 "srcl",
 "src/render/sink.c",
-"5958:gshcpu_render_arena_rewind(&run->arena, L->arena_mark);",
+"5962:gshcpu_render_arena_rewind(&run->arena, L->arena_mark);",
 ";",
 [
 "testRender_vectors",
@@ -93832,7 +93832,7 @@
 "rs-4557-eq",
 "srcl",
 "src/render/sink.c",
-"5971:==",
+"5975:==",
 "!=",
 [
 "testRender_vectors",
@@ -93864,7 +93864,7 @@
 "rs-4557-neg",
 "srcl",
 "src/render/sink.c",
-"5971:(gshscene_resource_kind(item->resource) == GSHSCENE_RESOURCE_PLANE)",
+"5975:(gshscene_resource_kind(item->resource) == GSHSCENE_RESOURCE_PLANE)",
 "(!(gshscene_resource_kind(item->resource) == GSHSCENE_RESOURCE_PLANE))",
 [
 "testRender_vectors",
@@ -93896,7 +93896,7 @@
 "rs-4567-ne",
 "srcl",
 "src/render/sink.c",
-"5981:!=",
+"5985:!=",
 "==",
 [
 "testRender_vectors",
@@ -93928,7 +93928,7 @@
 "rs-4567-neg",
 "srcl",
 "src/render/sink.c",
-"5981:(r != GSHCPU_OK)",
+"5985:(r != GSHCPU_OK)",
 "(!(r != GSHCPU_OK))",
 [
 "testRender_vectors",
@@ -93960,7 +93960,7 @@
 "rs-4568-del",
 "srcl",
 "src/render/sink.c",
-"5982:gshcpu_render_geometry_release(&g, run->item_alloc);",
+"5986:gshcpu_render_geometry_release(&g, run->item_alloc);",
 ";",
 [
 "testRender_vectors",
@@ -93992,7 +93992,7 @@
 "rs-4572-del",
 "srcl",
 "src/render/sink.c",
-"6008:clipped = run->item_alloc->calloc_fn(run->item_alloc->ctx, g.count ? g.count : 1u, sizeof *clipped);",
+"6012:clipped = run->item_alloc->calloc_fn(run->item_alloc->ctx, g.count ? g.count : 1u, sizeof *clipped);",
 ";",
 [
 "testRender_vectors",
@@ -94024,7 +94024,7 @@
 "rs-4573-neg",
 "srcl",
 "src/render/sink.c",
-"6009:(!clipped)",
+"6013:(!clipped)",
 "(!(!clipped))",
 [
 "testRender_vectors",
@@ -94056,7 +94056,7 @@
 "rs-4574-del",
 "srcl",
 "src/render/sink.c",
-"6010:gshcpu_render_geometry_release(&g, run->item_alloc);",
+"6014:gshcpu_render_geometry_release(&g, run->item_alloc);",
 ";",
 [
 "testRender_vectors",
@@ -94088,7 +94088,7 @@
 "rs-4575-ret",
 "srcl",
 "src/render/sink.c",
-"6011:GSHSCENE_ERR_OOM",
+"6015:GSHSCENE_ERR_OOM",
 "GSHSCENE_ERR_LIMIT",
 [
 "testRender_vectors",
@@ -94120,7 +94120,7 @@
 "rs-4577-lt",
 "srcl",
 "src/render/sink.c",
-"6013:<",
+"6017:<",
 "<=",
 [
 "testRender_vectors",
@@ -94152,7 +94152,7 @@
 "rs-4577-and",
 "srcl",
 "src/render/sink.c",
-"6013:&&",
+"6017:&&",
 "||",
 [
 "testRender_vectors",
@@ -94184,7 +94184,7 @@
 "rs-4577-eq",
 "srcl",
 "src/render/sink.c",
-"6013:==",
+"6017:==",
 "!=",
 [
 "testRender_vectors",
@@ -94216,7 +94216,7 @@
 "rs-4578-neg",
 "srcl",
 "src/render/sink.c",
-"6014:(!g.paths[k])",
+"6018:(!g.paths[k])",
 "(!(!g.paths[k]))",
 [
 "testRender_vectors",
@@ -94248,7 +94248,7 @@
 "rs-4583-ne",
 "srcl",
 "src/render/sink.c",
-"6019:!=",
+"6023:!=",
 "==",
 [
 "testRender_vectors",
@@ -94280,7 +94280,7 @@
 "rs-4583-neg",
 "srcl",
 "src/render/sink.c",
-"6019:(gr != GSHGEOM_OK)",
+"6023:(gr != GSHGEOM_OK)",
 "(!(gr != GSHGEOM_OK))",
 [
 "testRender_vectors",
@@ -94312,7 +94312,7 @@
 "rs-4584-eq",
 "srcl",
 "src/render/sink.c",
-"6020:==",
+"6024:==",
 "!=",
 [
 "testRender_vectors",
@@ -94344,7 +94344,7 @@
 "rs-4584-del",
 "srcl",
 "src/render/sink.c",
-"6020:result = gr == GSHGEOM_ERR_OOM ? GSHSCENE_ERR_OOM : GSHSCENE_ERR_LIMIT;",
+"6024:result = gr == GSHGEOM_ERR_OOM ? GSHSCENE_ERR_OOM : GSHSCENE_ERR_LIMIT;",
 ";",
 [
 "testRender_vectors",
@@ -94376,7 +94376,7 @@
 "rs-4587-eq",
 "srcl",
 "src/render/sink.c",
-"6023:==",
+"6027:==",
 "!=",
 [
 "testRender_vectors",
@@ -94408,7 +94408,7 @@
 "rs-4587-neg",
 "srcl",
 "src/render/sink.c",
-"6023:(gshgeom_flat_path_subpath_count(cut) == 0)",
+"6027:(gshgeom_flat_path_subpath_count(cut) == 0)",
 "(!(gshgeom_flat_path_subpath_count(cut) == 0))",
 [
 "testRender_vectors",
@@ -94440,7 +94440,7 @@
 "rs-4591-del",
 "srcl",
 "src/render/sink.c",
-"6027:clipped[n++] = cut;",
+"6031:clipped[n++] = cut;",
 ";",
 [
 "testRender_vectors",
@@ -94472,7 +94472,7 @@
 "rs-4593-del",
 "srcl",
 "src/render/sink.c",
-"6029:paths = (const GSHGEOM_Flat_Path * const *)(void *)clipped;",
+"6033:paths = (const GSHGEOM_Flat_Path * const *)(void *)clipped;",
 ";",
 [
 "testRender_vectors",
@@ -94504,7 +94504,7 @@
 "rs-4598-eq",
 "srcl",
 "src/render/sink.c",
-"6035:==",
+"6039:==",
 "!=",
 [
 "testRender_vectors",
@@ -94536,7 +94536,7 @@
 "rs-4598-neg",
 "srcl",
 "src/render/sink.c",
-"6035:(result == GSHSCENE_OK && n > 0)",
+"6039:(result == GSHSCENE_OK && n > 0)",
 "(!(result == GSHSCENE_OK && n > 0))",
 [
 "testRender_vectors",
@@ -94568,7 +94568,7 @@
 "rs-4601-neg",
 "srcl",
 "src/render/sink.c",
-"6038:(!gshcpu_render_rect_empty(*wc))",
+"6042:(!gshcpu_render_rect_empty(*wc))",
 "(!(!gshcpu_render_rect_empty(*wc)))",
 [
 "testRender_vectors",
@@ -94600,7 +94600,7 @@
 "rs-4604-neg",
 "srcl",
 "src/render/sink.c",
-"6041:(gshcpu_render_rect_empty(rect))",
+"6045:(gshcpu_render_rect_empty(rect))",
 "(!(gshcpu_render_rect_empty(rect)))",
 [
 "testRender_vectors",
@@ -94632,7 +94632,7 @@
 "rs-4616-neg",
 "srcl",
 "src/render/sink.c",
-"6066:(clipped)",
+"6070:(clipped)",
 "(!(clipped))",
 [
 "testRender_vectors",
@@ -94664,7 +94664,7 @@
 "rs-4617-lt",
 "srcl",
 "src/render/sink.c",
-"6067:<",
+"6071:<",
 "<=",
 [
 "testRender_vectors",
@@ -94696,7 +94696,7 @@
 "rs-4618-del",
 "srcl",
 "src/render/sink.c",
-"6068:gshgeom_flat_path_destroy(clipped[k]);",
+"6072:gshgeom_flat_path_destroy(clipped[k]);",
 ";",
 [
 "testRender_vectors",
@@ -94728,7 +94728,7 @@
 "rs-4620-del",
 "srcl",
 "src/render/sink.c",
-"6070:run->item_alloc->free_fn(run->item_alloc->ctx, clipped);",
+"6074:run->item_alloc->free_fn(run->item_alloc->ctx, clipped);",
 ";",
 [
 "testRender_vectors",
@@ -94760,7 +94760,7 @@
 "rs-4625-del",
 "srcl",
 "src/render/sink.c",
-"6075:gshcpu_render_geometry_release(&g, run->item_alloc);",
+"6079:gshcpu_render_geometry_release(&g, run->item_alloc);",
 ";",
 [
 "testRender_vectors",
@@ -94792,7 +94792,7 @@
 "rs-4634-neg",
 "srcl",
 "src/render/sink.c",
-"6084:(gshcpu_render_rect_empty(*wc))",
+"6088:(gshcpu_render_rect_empty(*wc))",
 "(!(gshcpu_render_rect_empty(*wc)))",
 [
 "testRender_vectors",
@@ -94824,7 +94824,7 @@
 "rs-4637-neg",
 "srcl",
 "src/render/sink.c",
-"6087:(!rect_in_range(*wc))",
+"6091:(!rect_in_range(*wc))",
 "(!(!rect_in_range(*wc)))",
 [
 "testRender_vectors",
@@ -94856,7 +94856,7 @@
 "rs-4651-neg",
 "srcl",
 "src/render/sink.c",
-"6101:(rem)",
+"6105:(rem)",
 "(!(rem))",
 [
 "testRender_vectors",
@@ -94888,7 +94888,7 @@
 "rs-4663-lt",
 "srcl",
 "src/render/sink.c",
-"6113:<",
+"6117:<",
 "<=",
 [
 "testRender_vectors",
@@ -94920,7 +94920,7 @@
 "rs-4670-ne",
 "srcl",
 "src/render/sink.c",
-"6120:!=",
+"6124:!=",
 "==",
 [
 "testRender_vectors",
@@ -94952,7 +94952,7 @@
 "rs-4670-neg",
 "srcl",
 "src/render/sink.c",
-"6120:(res != GSHSCENE_OK)",
+"6124:(res != GSHSCENE_OK)",
 "(!(res != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -94984,7 +94984,7 @@
 "rs-4673-neg",
 "srcl",
 "src/render/sink.c",
-"6123:(!have)",
+"6127:(!have)",
 "(!(!have))",
 [
 "testRender_vectors",
@@ -95016,7 +95016,7 @@
 "rs-4676-del",
 "srcl",
 "src/render/sink.c",
-"6126:memset(rem, 0, n);",
+"6130:memset(rem, 0, n);",
 ";",
 [
 "testRender_vectors",
@@ -95048,7 +95048,7 @@
 "rs-4681-ne2",
 "srcl",
 "src/render/sink.c",
-"6131:y0 != rc",
+"6135:y0 != rc",
 "y0 == rc",
 [
 "testRender_vectors",
@@ -95080,7 +95080,7 @@
 "rs-4681-ne3",
 "srcl",
 "src/render/sink.c",
-"6131:x1 != rc",
+"6135:x1 != rc",
 "x1 == rc",
 [
 "testRender_vectors",
@@ -95112,7 +95112,7 @@
 "rs-4681-neg",
 "srcl",
 "src/render/sink.c",
-"6131:(r.x0 != rc.x0 || r.y0 != rc.y0 || r.x1 != rc.x1 || r.y1 != rc.y1)",
+"6135:(r.x0 != rc.x0 || r.y0 != rc.y0 || r.x1 != rc.x1 || r.y1 != rc.y1)",
 "(!(r.x0 != rc.x0 || r.y0 != rc.y0 || r.x1 != rc.x1 || r.y1 != rc.y1))",
 [
 "testRender_vectors",
@@ -95144,7 +95144,7 @@
 "rs-4685-lt",
 "srcl",
 "src/render/sink.c",
-"6135:<",
+"6139:<",
 "<=",
 [
 "testRender_vectors",
@@ -95176,7 +95176,7 @@
 "rs-4686-ge",
 "srcl",
 "src/render/sink.c",
-"6136:(x >= r.",
+"6140:(x >= r.",
 "(x > r.",
 [
 "testRender_vectors",
@@ -95208,7 +95208,7 @@
 "rs-4686-lt",
 "srcl",
 "src/render/sink.c",
-"6136: x < r.",
+"6140: x < r.",
 " x <= r.",
 [
 "testRender_vectors",
@@ -95240,7 +95240,7 @@
 "rs-4686-ge2",
 "srcl",
 "src/render/sink.c",
-"6136: y >= r.",
+"6140: y >= r.",
 " y > r.",
 [
 "testRender_vectors",
@@ -95272,7 +95272,7 @@
 "rs-4693-del",
 "srcl",
 "src/render/sink.c",
-"6143:pat_weigh(&cov[i], rem ? &rem[i] : NULL, L->tmp[i]);",
+"6147:pat_weigh(&cov[i], rem ? &rem[i] : NULL, L->tmp[i]);",
 ";",
 [
 "testRender_vectors",
@@ -95304,7 +95304,7 @@
 "rs-4712-neg",
 "srcl",
 "src/render/sink.c",
-"6162:(gshcpu_render_rect_empty(rc))",
+"6166:(gshcpu_render_rect_empty(rc))",
 "(!(gshcpu_render_rect_empty(rc)))",
 [
 "testRender_vectors",
@@ -95336,7 +95336,7 @@
 "rs-4716-neg",
 "srcl",
 "src/render/sink.c",
-"6166:(!gshcpu_render_rect_empty(rc) && u->frame->clip_base < run->clip_count)",
+"6170:(!gshcpu_render_rect_empty(rc) && u->frame->clip_base < run->clip_count)",
 "(!(!gshcpu_render_rect_empty(rc) && u->frame->clip_base < run->clip_count))",
 [
 "testRender_vectors",
@@ -95368,7 +95368,7 @@
 "rs-4718-ne",
 "srcl",
 "src/render/sink.c",
-"6168:!=",
+"6172:!=",
 "==",
 [
 "testRender_vectors",
@@ -95400,7 +95400,7 @@
 "rs-4718-neg",
 "srcl",
 "src/render/sink.c",
-"6168:(f != GSHSCENE_OK)",
+"6172:(f != GSHSCENE_OK)",
 "(!(f != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -95432,7 +95432,7 @@
 "rs-4722-del",
 "srcl",
 "src/render/sink.c",
-"6172:pr(run)->quiet = 1;",
+"6176:pr(run)->quiet = 1;",
 ";",
 [
 "testRender_vectors",
@@ -95464,7 +95464,7 @@
 "rs-4723-del",
 "srcl",
 "src/render/sink.c",
-"6173:pr(run)->pshx = c->sx;",
+"6177:pr(run)->pshx = c->sx;",
 ";",
 [
 "testRender_vectors",
@@ -95496,7 +95496,7 @@
 "rs-4724-del",
 "srcl",
 "src/render/sink.c",
-"6174:pr(run)->pshy = c->sy;",
+"6178:pr(run)->pshy = c->sy;",
 ";",
 [
 "testRender_vectors",
@@ -95528,7 +95528,7 @@
 "rs-4729-ne",
 "srcl",
 "src/render/sink.c",
-"6179:!=",
+"6183:!=",
 "==",
 [
 "testRender_vectors",
@@ -95560,7 +95560,7 @@
 "rs-4729-or",
 "srcl",
 "src/render/sink.c",
-"6179:||",
+"6183:||",
 "&&",
 [
 "testRender_vectors",
@@ -95592,7 +95592,7 @@
 "rs-4729-neg",
 "srcl",
 "src/render/sink.c",
-"6179:(r != GSHSCENE_OK || p.refused)",
+"6183:(r != GSHSCENE_OK || p.refused)",
 "(!(r != GSHSCENE_OK || p.refused))",
 [
 "testRender_vectors",
@@ -95624,7 +95624,7 @@
 "rs-4733-lt",
 "srcl",
 "src/render/sink.c",
-"6183:<",
+"6187:<",
 "<=",
 [
 "testRender_vectors",
@@ -95656,7 +95656,7 @@
 "rs-4734-lt",
 "srcl",
 "src/render/sink.c",
-"6184:<",
+"6188:<",
 "<=",
 [
 "testRender_vectors",
@@ -95688,7 +95688,7 @@
 "rs-4738-eq",
 "srcl",
 "src/render/sink.c",
-"6188:==",
+"6192:==",
 "!=",
 [
 "testRender_vectors",
@@ -95720,7 +95720,7 @@
 "rs-4738-neg",
 "srcl",
 "src/render/sink.c",
-"6188:(m == 0)",
+"6192:(m == 0)",
 "(!(m == 0))",
 [
 "testRender_vectors",
@@ -95752,7 +95752,7 @@
 "rs-4744-neg",
 "srcl",
 "src/render/sink.c",
-"6194:(painter_source(&p, x, y, s))",
+"6198:(painter_source(&p, x, y, s))",
 "(!(painter_source(&p, x, y, s)))",
 [
 "testRender_vectors",
@@ -95784,7 +95784,7 @@
 "rs-4752-neg",
 "srcl",
 "src/render/sink.c",
-"6202:(!gshcpu_render_rect_empty(rc))",
+"6206:(!gshcpu_render_rect_empty(rc))",
 "(!(!gshcpu_render_rect_empty(rc)))",
 [
 "testRender_vectors",
@@ -95816,7 +95816,7 @@
 "rs-4753-del",
 "srcl",
 "src/render/sink.c",
-"6203:L->urect = gshcpu_render_rect_join(L->urect, rect_moved(rc, c->sx, c->sy));",
+"6207:L->urect = gshcpu_render_rect_join(L->urect, rect_moved(rc, c->sx, c->sy));",
 ";",
 [
 "testRender_vectors",
@@ -95848,7 +95848,7 @@
 "rs-4763-ne",
 "srcl",
 "src/render/sink.c",
-"6283:!=",
+"6287:!=",
 "==",
 [
 "testRender_vectors",
@@ -95880,7 +95880,7 @@
 "rs-4763-neg",
 "srcl",
 "src/render/sink.c",
-"6283:(r != GSHSCENE_OK)",
+"6287:(r != GSHSCENE_OK)",
 "(!(r != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -95912,7 +95912,7 @@
 "rs-4769-ne",
 "srcl",
 "src/render/sink.c",
-"6289:!=",
+"6293:!=",
 "==",
 [
 "testRender_vectors",
@@ -95944,7 +95944,7 @@
 "rs-4769-neg",
 "srcl",
 "src/render/sink.c",
-"6289:(r != GSHSCENE_OK || !have)",
+"6293:(r != GSHSCENE_OK || !have)",
 "(!(r != GSHSCENE_OK || !have))",
 [
 "testRender_vectors",
@@ -95976,7 +95976,7 @@
 "rs-4781-neg",
 "srcl",
 "src/render/sink.c",
-"6301:(gshcpu_render_rect_empty(u.wreach))",
+"6305:(gshcpu_render_rect_empty(u.wreach))",
 "(!(gshcpu_render_rect_empty(u.wreach)))",
 [
 "testRender_vectors",
@@ -96008,7 +96008,7 @@
 "rs-4791-eq",
 "srcl",
 "src/render/sink.c",
-"6326:==",
+"6330:==",
 "!=",
 [
 "testRender_vectors",
@@ -96040,7 +96040,7 @@
 "rs-4791-neg",
 "srcl",
 "src/render/sink.c",
-"6326:(r == GSHSCENE_OK)",
+"6330:(r == GSHSCENE_OK)",
 "(!(r == GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -96072,7 +96072,7 @@
 "rs-4792-del",
 "srcl",
 "src/render/sink.c",
-"6327:pat_finish(run, L, frame);",
+"6331:pat_finish(run, L, frame);",
 ";",
 [
 "testRender_vectors",
@@ -96104,7 +96104,7 @@
 "rs-4807-neg",
 "srcl",
 "src/render/sink.c",
-"6342:(r != GSHSCENE_OK || !have)",
+"6346:(r != GSHSCENE_OK || !have)",
 "(!(r != GSHSCENE_OK || !have))",
 [
 "testRender_vectors",
@@ -96136,7 +96136,7 @@
 "rs-4836-del",
 "srcl",
 "src/render/sink.c",
-"6371:clip->coverage = run->clip_memory + run->clip_count * run->layout.pixels;",
+"6375:clip->coverage = run->clip_memory + run->clip_count * run->layout.pixels;",
 ";",
 [
 "testRender_vectors",
@@ -96168,7 +96168,7 @@
 "rs-4837-del",
 "srcl",
 "src/render/sink.c",
-"6372:clip->rect = reach_of(run, frame->clip_base, run->clip_count);",
+"6376:clip->rect = reach_of(run, frame->clip_base, run->clip_count);",
 ";",
 [
 "testRender_vectors",
@@ -96200,7 +96200,7 @@
 "rs-4838-del",
 "srcl",
 "src/render/sink.c",
-"6373:clip->whole = whole_reach_of(run, frame->clip_base, run->clip_count);",
+"6377:clip->whole = whole_reach_of(run, frame->clip_base, run->clip_count);",
 ";",
 [
 "testRender_vectors",
@@ -96232,7 +96232,7 @@
 "rs-4843-del",
 "srcl",
 "src/render/sink.c",
-"6378:pc->item = item;",
+"6382:pc->item = item;",
 ";",
 [
 "testRender_vectors",
@@ -96264,7 +96264,7 @@
 "rs-4844-del",
 "srcl",
 "src/render/sink.c",
-"6379:pc->count = count;",
+"6383:pc->count = count;",
 ";",
 [
 "testRender_vectors",
@@ -96296,7 +96296,7 @@
 "rs-4845-del",
 "srcl",
 "src/render/sink.c",
-"6380:pc->maps = L->pmaps + run->clip_count * (run->layout.levels + 2u);",
+"6384:pc->maps = L->pmaps + run->clip_count * (run->layout.levels + 2u);",
 ";",
 [
 "testRender_vectors",
@@ -96328,7 +96328,7 @@
 "rs-4849-neg",
 "srcl",
 "src/render/sink.c",
-"6395:(!drawn)",
+"6399:(!drawn)",
 "(!(!drawn))",
 [
 "testRender_vectors",
@@ -96360,7 +96360,7 @@
 "rs-4859-ne",
 "srcl",
 "src/render/sink.c",
-"6405:!=",
+"6409:!=",
 "==",
 [
 "testRender_vectors",
@@ -96392,7 +96392,7 @@
 "rs-4859-neg",
 "srcl",
 "src/render/sink.c",
-"6405:(r != GSHSCENE_OK)",
+"6409:(r != GSHSCENE_OK)",
 "(!(r != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -96424,7 +96424,7 @@
 "rs-4863-neg",
 "srcl",
 "src/render/sink.c",
-"6409:(drawn)",
+"6413:(drawn)",
 "(!(drawn))",
 [
 "testRender_vectors",
@@ -96456,7 +96456,7 @@
 "rs-4869-ne",
 "srcl",
 "src/render/sink.c",
-"6415:!=",
+"6419:!=",
 "==",
 [
 "testRender_vectors",
@@ -96488,7 +96488,7 @@
 "rs-4869-neg",
 "srcl",
 "src/render/sink.c",
-"6415:(L->cnt[p] != 0)",
+"6419:(L->cnt[p] != 0)",
 "(!(L->cnt[p] != 0))",
 [
 "testRender_vectors",
@@ -96520,7 +96520,7 @@
 "rs-4871-del",
 "srcl",
 "src/render/sink.c",
-"6417:L->cnt[p] = 0;",
+"6421:L->cnt[p] = 0;",
 ";",
 [
 "testRender_vectors",
@@ -96552,7 +96552,7 @@
 "rs-4876-del",
 "srcl",
 "src/render/sink.c",
-"6422:run->clip_count++;",
+"6426:run->clip_count++;",
 ";",
 [
 "testRender_vectors",
@@ -96584,7 +96584,7 @@
 "rs-4886-ne",
 "srcl",
 "src/render/sink.c",
-"6467:!=",
+"6471:!=",
 "==",
 [
 "testRender_vectors",
@@ -96616,7 +96616,7 @@
 "rs-4886-neg",
 "srcl",
 "src/render/sink.c",
-"6467:(result != GSHSCENE_OK)",
+"6471:(result != GSHSCENE_OK)",
 "(!(result != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -96648,7 +96648,7 @@
 "rs-4891-neg",
 "srcl",
 "src/render/sink.c",
-"6472:(gshcpu_render_rect_empty(wreach))",
+"6476:(gshcpu_render_rect_empty(wreach))",
 "(!(gshcpu_render_rect_empty(wreach)))",
 [
 "testRender_vectors",
@@ -96680,7 +96680,7 @@
 "rs-4894-neg",
 "srcl",
 "src/render/sink.c",
-"6475:(!rect_in_range(wreach))",
+"6479:(!rect_in_range(wreach))",
 "(!(!rect_in_range(wreach)))",
 [
 "testRender_vectors",
@@ -96712,7 +96712,7 @@
 "rs-4898-del",
 "srcl",
 "src/render/sink.c",
-"6479:run->maps[u->count - 1] = item->map;",
+"6483:run->maps[u->count - 1] = item->map;",
 ";",
 [
 "testRender_vectors",
@@ -96744,7 +96744,7 @@
 "rs-4899-ne",
 "srcl",
 "src/render/sink.c",
-"6480:!=",
+"6484:!=",
 "==",
 [
 "testRender_vectors",
@@ -96776,7 +96776,7 @@
 "rs-4899-neg",
 "srcl",
 "src/render/sink.c",
-"6480:(gshgeom_map_compose_chain(run->maps, u->count, &L->base, &composed) != GSHGEOM_OK)",
+"6484:(gshgeom_map_compose_chain(run->maps, u->count, &L->base, &composed) != GSHGEOM_OK)",
 "(!(gshgeom_map_compose_chain(run->maps, u->count, &L->base, &composed) != GSHGEOM_OK))",
 [
 "testRender_vectors",
@@ -96808,7 +96808,7 @@
 "rs-4902-eq",
 "srcl",
 "src/render/sink.c",
-"6483:==",
+"6487:==",
 "!=",
 [
 "testRender_vectors",
@@ -96840,7 +96840,7 @@
 "rs-4902-neg",
 "srcl",
 "src/render/sink.c",
-"6483:(run->item_alloc == &run->arena.self)",
+"6487:(run->item_alloc == &run->arena.self)",
 "(!(run->item_alloc == &run->arena.self))",
 [
 "testRender_vectors",
@@ -96872,7 +96872,7 @@
 "rs-4903-del",
 "srcl",
 "src/render/sink.c",
-"6484:gshcpu_render_arena_rewind(&run->arena, L->arena_mark);",
+"6488:gshcpu_render_arena_rewind(&run->arena, L->arena_mark);",
 ";",
 [
 "testRender_vectors",
@@ -96904,7 +96904,7 @@
 "rs-4905-and",
 "srcl",
 "src/render/sink.c",
-"6486:&&",
+"6490:&&",
 "||",
 [
 "testRender_vectors",
@@ -96936,7 +96936,7 @@
 "rs-4909-ne",
 "srcl",
 "src/render/sink.c",
-"6490:!=",
+"6494:!=",
 "==",
 [
 "testRender_vectors",
@@ -96968,7 +96968,7 @@
 "rs-4909-neg",
 "srcl",
 "src/render/sink.c",
-"6490:(opened != GSHCPU_OK)",
+"6494:(opened != GSHCPU_OK)",
 "(!(opened != GSHCPU_OK))",
 [
 "testRender_vectors",
@@ -97000,7 +97000,7 @@
 "rs-4910-eq",
 "srcl",
 "src/render/sink.c",
-"6491:==",
+"6495:==",
 "!=",
 [
 "testRender_vectors",
@@ -97032,7 +97032,7 @@
 "rs-4916-neg",
 "srcl",
 "src/render/sink.c",
-"6497:(!s.drawn)",
+"6501:(!s.drawn)",
 "(!(!s.drawn))",
 [
 "testRender_vectors",
@@ -97064,7 +97064,7 @@
 "rs-4923-ne",
 "srcl",
 "src/render/sink.c",
-"6509:!=",
+"6513:!=",
 "==",
 [
 "testRender_vectors",
@@ -97096,7 +97096,7 @@
 "rs-4923-neg",
 "srcl",
 "src/render/sink.c",
-"6509:(cut != GSHCPU_OK)",
+"6513:(cut != GSHCPU_OK)",
 "(!(cut != GSHCPU_OK))",
 [
 "testRender_vectors",
@@ -97128,7 +97128,7 @@
 "rs-4925-eq",
 "srcl",
 "src/render/sink.c",
-"6511:==",
+"6515:==",
 "!=",
 [
 "testRender_vectors",
@@ -97160,7 +97160,7 @@
 "rs-4927-neg",
 "srcl",
 "src/render/sink.c",
-"6513:(!s.drawn)",
+"6517:(!s.drawn)",
 "(!(!s.drawn))",
 [
 "testRender_vectors",
@@ -97192,7 +97192,7 @@
 "rs-4945-ne",
 "srcl",
 "src/render/sink.c",
-"6532:!=",
+"6536:!=",
 "==",
 [
 "testRender_vectors",
@@ -97224,7 +97224,7 @@
 "rs-4945-neg",
 "srcl",
 "src/render/sink.c",
-"6532:(r != GSHCPU_OK)",
+"6536:(r != GSHCPU_OK)",
 "(!(r != GSHCPU_OK))",
 [
 "testRender_vectors",
@@ -97256,7 +97256,7 @@
 "rs-4951-del",
 "srcl",
 "src/render/sink.c",
-"6542:gshcpu_render_stroke_close(cache, &s);",
+"6546:gshcpu_render_stroke_close(cache, &s);",
 ";",
 [
 "testRender_vectors",
@@ -97288,7 +97288,7 @@
 "rs-4960-neg",
 "srcl",
 "src/render/sink.c",
-"6552:(gshcpu_render_rect_empty(u.wreach))",
+"6556:(gshcpu_render_rect_empty(u.wreach))",
 "(!(gshcpu_render_rect_empty(u.wreach)))",
 [
 "testRender_vectors",
@@ -97320,7 +97320,7 @@
 "rs-4970-eq",
 "srcl",
 "src/render/sink.c",
-"6572:==",
+"6576:==",
 "!=",
 [
 "testRender_vectors",
@@ -97352,7 +97352,7 @@
 "rs-4970-neg",
 "srcl",
 "src/render/sink.c",
-"6572:(r == GSHSCENE_OK)",
+"6576:(r == GSHSCENE_OK)",
 "(!(r == GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -97384,7 +97384,7 @@
 "rs-4971-del",
 "srcl",
 "src/render/sink.c",
-"6573:pat_finish(run, L, frame);",
+"6577:pat_finish(run, L, frame);",
 ";",
 [
 "testRender_vectors",
@@ -97416,7 +97416,7 @@
 "rs-4981-gt2",
 "srcl",
 "src/render/sink.c",
-"6583:es > ms",
+"6587:es > ms",
 "es >= ms",
 [
 "testRender_vectors",
@@ -97448,7 +97448,7 @@
 "rs-4982-ne",
 "srcl",
 "src/render/sink.c",
-"6584:!=",
+"6588:!=",
 "==",
 [
 "testRender_vectors",
@@ -97480,7 +97480,7 @@
 "rs-4985-del",
 "srcl",
 "src/render/sink.c",
-"6587:ms->walk_used += bytes;",
+"6591:ms->walk_used += bytes;",
 ";",
 [
 "testRender_vectors",
@@ -97512,7 +97512,7 @@
 "rs-4991-eq",
 "srcl",
 "src/render/sink.c",
-"6593:==",
+"6597:==",
 "!=",
 [
 "testRender_vectors",
@@ -97544,7 +97544,7 @@
 "rs-4991-and",
 "srcl",
 "src/render/sink.c",
-"6593:&&",
+"6597:&&",
 "||",
 [
 "testRender_vectors",
@@ -97576,7 +97576,7 @@
 "rs-4991-neg",
 "srcl",
 "src/render/sink.c",
-"6593:(result == GSHSCENE_OK && gshscene_expansion_next(&walk, &item, &inner, &depth))",
+"6597:(result == GSHSCENE_OK && gshscene_expansion_next(&walk, &item, &inner, &depth))",
 "(!(result == GSHSCENE_OK && gshscene_expansion_next(&walk, &item, &inner, &depth)))",
 [
 "testRender_vectors",
@@ -97608,7 +97608,7 @@
 "rs-4993-del",
 "srcl",
 "src/render/sink.c",
-"6595:result = unit(run, item, inner, depth);",
+"6599:result = unit(run, item, inner, depth);",
 ";",
 [
 "testRender_vectors",
@@ -97640,7 +97640,7 @@
 "rs-4996-and",
 "srcl",
 "src/render/sink.c",
-"6598:&&",
+"6602:&&",
 "||",
 [
 "testRender_vectors",
@@ -97672,7 +97672,7 @@
 "rs-4996-neg",
 "srcl",
 "src/render/sink.c",
-"6598:(result == GSHSCENE_OK && gshscene_job_checkpoint(run->job))",
+"6602:(result == GSHSCENE_OK && gshscene_job_checkpoint(run->job))",
 "(!(result == GSHSCENE_OK && gshscene_job_checkpoint(run->job)))",
 [
 "testRender_vectors",
@@ -97704,7 +97704,7 @@
 "rs-5000-del",
 "srcl",
 "src/render/sink.c",
-"6602:ms->walk_used -= bytes;",
+"6606:ms->walk_used -= bytes;",
 ";",
 [
 "testRender_vectors",
@@ -97736,7 +97736,7 @@
 "rs-5006-del",
 "srcl",
 "src/render/sink.c",
-"6608:L->single = 1;",
+"6612:L->single = 1;",
 ";",
 [
 "testRender_vectors",
@@ -97768,7 +97768,7 @@
 "rs-5054-and",
 "srcl",
 "src/render/sink.c",
-"6656:&&",
+"6660:&&",
 "||",
 [
 "testRender_vectors",
@@ -97800,7 +97800,7 @@
 "rs-5060-and",
 "srcl",
 "src/render/sink.c",
-"6662:&&",
+"6666:&&",
 "||",
 [
 "testRender_vectors",
@@ -97832,7 +97832,7 @@
 "rs-5095-or",
 "srcl",
 "src/render/sink.c",
-"6737:||",
+"6741:||",
 "&&",
 [
 "testRender_vectors",
@@ -97864,7 +97864,7 @@
 "rs-5095-neg",
 "srcl",
 "src/render/sink.c",
-"6737:(per.p > rect.x1 - rect.x0 || per.s > rect.y1 - rect.y0)",
+"6741:(per.p > rect.x1 - rect.x0 || per.s > rect.y1 - rect.y0)",
 "(!(per.p > rect.x1 - rect.x0 || per.s > rect.y1 - rect.y0))",
 [
 "testRender_vectors",
@@ -97896,7 +97896,7 @@
 "rs-5102-del",
 "srcl",
 "src/render/sink.c",
-"6744:L->per = per;",
+"6748:L->per = per;",
 ";",
 [
 "testRender_vectors",
@@ -97928,7 +97928,7 @@
 "rs-5103-del",
 "srcl",
 "src/render/sink.c",
-"6745:L->wx = rect.x0;",
+"6749:L->wx = rect.x0;",
 ";",
 [
 "testRender_vectors",
@@ -97960,7 +97960,7 @@
 "rs-5104-del",
 "srcl",
 "src/render/sink.c",
-"6746:L->wy = rect.y0;",
+"6750:L->wy = rect.y0;",
 ";",
 [
 "testRender_vectors",
@@ -97992,7 +97992,7 @@
 "rs-5105-del",
 "srcl",
 "src/render/sink.c",
-"6747:L->tx = tx;",
+"6751:L->tx = tx;",
 ";",
 [
 "testRender_vectors",
@@ -98024,7 +98024,7 @@
 "rs-5106-del",
 "srcl",
 "src/render/sink.c",
-"6748:L->ty = ty;",
+"6752:L->ty = ty;",
 ";",
 [
 "testRender_vectors",
@@ -98056,7 +98056,7 @@
 "rs-5151-lt",
 "srcl",
 "src/render/sink.c",
-"6793:<",
+"6797:<",
 "<=",
 [
 "testRender_vectors",
@@ -98088,7 +98088,7 @@
 "rs-5152-lt",
 "srcl",
 "src/render/sink.c",
-"6794:<",
+"6798:<",
 "<=",
 [
 "testRender_vectors",
@@ -98120,7 +98120,7 @@
 "rs-5157-neg",
 "srcl",
 "src/render/sink.c",
-"6799:(w_to_raster)",
+"6803:(w_to_raster)",
 "(!(w_to_raster))",
 [
 "testRender_vectors",
@@ -98152,7 +98152,7 @@
 "rs-5158-del",
 "srcl",
 "src/render/sink.c",
-"6800:memcpy(cell, px, 4u * sizeof(double));",
+"6804:memcpy(cell, px, 4u * sizeof(double));",
 ";",
 [
 "testRender_vectors",
@@ -98184,7 +98184,7 @@
 "rs-5160-del",
 "srcl",
 "src/render/sink.c",
-"6802:memcpy(px, cell, 4u * sizeof(double));",
+"6806:memcpy(px, cell, 4u * sizeof(double));",
 ";",
 [
 "testRender_vectors",
@@ -98216,7 +98216,7 @@
 "rs-5168-neg",
 "srcl",
 "src/render/sink.c",
-"6810:(!overlaps)",
+"6814:(!overlaps)",
 "(!(!overlaps))",
 [
 "testRender_vectors",
@@ -98248,7 +98248,7 @@
 "rs-5183-del",
 "srcl",
 "src/render/sink.c",
-"6825:p->pattern = 1;",
+"6829:p->pattern = 1;",
 ";",
 [
 "testRender_vectors",
@@ -98280,7 +98280,7 @@
 "rs-5190-neg",
 "srcl",
 "src/render/sink.c",
-"6832:(gshcpu_render_rect_empty(whole))",
+"6836:(gshcpu_render_rect_empty(whole))",
 "(!(gshcpu_render_rect_empty(whole)))",
 [
 "testRender_vectors",
@@ -98312,7 +98312,7 @@
 "rs-5195-or",
 "srcl",
 "src/render/sink.c",
-"6837:||",
+"6841:||",
 "&&",
 [
 "testRender_vectors",
@@ -98344,7 +98344,7 @@
 "rs-5195-ne",
 "srcl",
 "src/render/sink.c",
-"6837:!=",
+"6841:!=",
 "==",
 [
 "testRender_vectors",
@@ -98376,7 +98376,7 @@
 "rs-5195-neg",
 "srcl",
 "src/render/sink.c",
-"6837:(pr(run)->pat_depth >= pr(run)->pat_levels || gshscene_resource_pattern(item->paint.resource, &pt) != GSHSCENE_OK)",
+"6841:(pr(run)->pat_depth >= pr(run)->pat_levels || gshscene_resource_pattern(item->paint.resource, &pt) != GSHSCENE_OK)",
 "(!(pr(run)->pat_depth >= pr(run)->pat_levels || gshscene_resource_pattern(item->paint.resource, &pt) != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -98408,7 +98408,7 @@
 "rs-5203-del",
 "srcl",
 "src/render/sink.c",
-"6845:L->sum8 = (uint32_t *)(void *)(lb + po.at_sum8);",
+"6849:L->sum8 = (uint32_t *)(void *)(lb + po.at_sum8);",
 ";",
 [
 "testRender_vectors",
@@ -98440,7 +98440,7 @@
 "rs-5204-del",
 "srcl",
 "src/render/sink.c",
-"6846:L->cnt = lb + po.at_cnt;",
+"6850:L->cnt = lb + po.at_cnt;",
 ";",
 [
 "testRender_vectors",
@@ -98472,7 +98472,7 @@
 "rs-5205-del",
 "srcl",
 "src/render/sink.c",
-"6847:L->acc = (double *)(void *)(lb + po.at_acc);",
+"6851:L->acc = (double *)(void *)(lb + po.at_acc);",
 ";",
 [
 "testRender_vectors",
@@ -98504,7 +98504,7 @@
 "rs-5206-del",
 "srcl",
 "src/render/sink.c",
-"6848:L->coverage = lb + po.at_coverage;",
+"6852:L->coverage = lb + po.at_coverage;",
 ";",
 [
 "testRender_vectors",
@@ -98536,7 +98536,7 @@
 "rs-5207-del",
 "srcl",
 "src/render/sink.c",
-"6849:L->rem = lb + po.at_rem;",
+"6853:L->rem = lb + po.at_rem;",
 ";",
 [
 "testRender_vectors",
@@ -98568,7 +98568,7 @@
 "rs-5211-del",
 "srcl",
 "src/render/sink.c",
-"6853:L->tmp = lb + po.at_tmp;",
+"6857:L->tmp = lb + po.at_tmp;",
 ";",
 [
 "testRender_vectors",
@@ -98600,7 +98600,7 @@
 "rs-5212-del",
 "srcl",
 "src/render/sink.c",
-"6854:L->pclips = (Pat_Clip *)(void *)(lb + po.at_pclips);",
+"6858:L->pclips = (Pat_Clip *)(void *)(lb + po.at_pclips);",
 ";",
 [
 "testRender_vectors",
@@ -98632,7 +98632,7 @@
 "rs-5213-del",
 "srcl",
 "src/render/sink.c",
-"6855:L->pmaps = (GSHGEOM_Map *)(void *)(lb + po.at_pmaps);",
+"6859:L->pmaps = (GSHGEOM_Map *)(void *)(lb + po.at_pmaps);",
 ";",
 [
 "testRender_vectors",
@@ -98664,7 +98664,7 @@
 "rs-5214-del",
 "srcl",
 "src/render/sink.c",
-"6856:L->pat = pt;",
+"6860:L->pat = pt;",
 ";",
 [
 "testRender_vectors",
@@ -98696,7 +98696,7 @@
 "rs-5215-del",
 "srcl",
 "src/render/sink.c",
-"6857:L->lat.x = pt.x;",
+"6861:L->lat.x = pt.x;",
 ";",
 [
 "testRender_vectors",
@@ -98728,7 +98728,7 @@
 "rs-5216-del",
 "srcl",
 "src/render/sink.c",
-"6858:L->lat.y = pt.y;",
+"6862:L->lat.y = pt.y;",
 ";",
 [
 "testRender_vectors",
@@ -98760,7 +98760,7 @@
 "rs-5217-del",
 "srcl",
 "src/render/sink.c",
-"6859:L->lat.w = pt.w;",
+"6863:L->lat.w = pt.w;",
 ";",
 [
 "testRender_vectors",
@@ -98792,7 +98792,7 @@
 "rs-5218-del",
 "srcl",
 "src/render/sink.c",
-"6860:L->lat.h = pt.h;",
+"6864:L->lat.h = pt.h;",
 ";",
 [
 "testRender_vectors",
@@ -98824,7 +98824,7 @@
 "rs-5219-del",
 "srcl",
 "src/render/sink.c",
-"6885:L->lat.x_step = pt.x_step;",
+"6889:L->lat.x_step = pt.x_step;",
 ";",
 [
 "testRender_vectors",
@@ -98856,7 +98856,7 @@
 "rs-5220-del",
 "srcl",
 "src/render/sink.c",
-"6886:L->lat.y_step = pt.y_step;",
+"6890:L->lat.y_step = pt.y_step;",
 ";",
 [
 "testRender_vectors",
@@ -98888,7 +98888,7 @@
 "rs-5221-del",
 "srcl",
 "src/render/sink.c",
-"6887:L->lat.repeat_x = pt.repeat_x;",
+"6891:L->lat.repeat_x = pt.repeat_x;",
 ";",
 [
 "testRender_vectors",
@@ -98920,7 +98920,7 @@
 "rs-5222-del",
 "srcl",
 "src/render/sink.c",
-"6888:L->lat.repeat_y = pt.repeat_y;",
+"6892:L->lat.repeat_y = pt.repeat_y;",
 ";",
 [
 "testRender_vectors",
@@ -98952,7 +98952,7 @@
 "rs-5224-del",
 "srcl",
 "src/render/sink.c",
-"6890:run->maps[count] = pt.map;",
+"6894:run->maps[count] = pt.map;",
 ";",
 [
 "testRender_vectors",
@@ -98984,7 +98984,7 @@
 "rs-5225-ne",
 "srcl",
 "src/render/sink.c",
-"6891:!=",
+"6895:!=",
 "==",
 [
 "testRender_vectors",
@@ -99016,7 +99016,7 @@
 "rs-5225-neg",
 "srcl",
 "src/render/sink.c",
-"6891:(gshgeom_map_compose_chain(run->maps, count + 1, target_map(run), &L->C) != GSHGEOM_OK)",
+"6895:(gshgeom_map_compose_chain(run->maps, count + 1, target_map(run), &L->C) != GSHGEOM_OK)",
 "(!(gshgeom_map_compose_chain(run->maps, count + 1, target_map(run), &L->C) != GSHGEOM_OK))",
 [
 "testRender_vectors",
@@ -99048,7 +99048,7 @@
 "rs-5239-ne",
 "srcl",
 "src/render/sink.c",
-"6903:!=",
+"6907:!=",
 "==",
 [
 "testRender_vectors",
@@ -99080,7 +99080,7 @@
 "rs-5239-neg",
 "srcl",
 "src/render/sink.c",
-"6903:(gshgeom_lattice_each(&L->C, &L->lat, cr, remaining, NULL, NULL, &n) != GSHGEOM_OK)",
+"6907:(gshgeom_lattice_each(&L->C, &L->lat, cr, remaining, NULL, NULL, &n) != GSHGEOM_OK)",
 "(!(gshgeom_lattice_each(&L->C, &L->lat, cr, remaining, NULL, NULL, &n) != GSHGEOM_OK))",
 [
 "testRender_vectors",
@@ -99112,7 +99112,7 @@
 "rs-5244-eq",
 "srcl",
 "src/render/sink.c",
-"6911:==",
+"6915:==",
 "!=",
 [
 "testRender_vectors",
@@ -99144,7 +99144,7 @@
 "rs-5244-neg",
 "srcl",
 "src/render/sink.c",
-"6911:(n == 0)",
+"6915:(n == 0)",
 "(!(n == 0))",
 [
 "testRender_vectors",
@@ -99176,7 +99176,7 @@
 "rs-5249-ne",
 "srcl",
 "src/render/sink.c",
-"6916:!=",
+"6920:!=",
 "==",
 [
 "testRender_vectors",
@@ -99208,7 +99208,7 @@
 "rs-5249-del",
 "srcl",
 "src/render/sink.c",
-"6916:p->has_tint = pt.has_tint != 0;",
+"6920:p->has_tint = pt.has_tint != 0;",
 ";",
 [
 "testRender_vectors",
@@ -99240,7 +99240,7 @@
 "rs-5250-del",
 "srcl",
 "src/render/sink.c",
-"6917:p->alpha = item->paint.rgba[3];",
+"6921:p->alpha = item->paint.rgba[3];",
 ";",
 [
 "testRender_vectors",
@@ -99272,7 +99272,7 @@
 "rs-5251-neg",
 "srcl",
 "src/render/sink.c",
-"6918:(p->has_tint)",
+"6922:(p->has_tint)",
 "(!(p->has_tint))",
 [
 "testRender_vectors",
@@ -99304,7 +99304,7 @@
 "rs-5252-del",
 "srcl",
 "src/render/sink.c",
-"6919:paint_source(run, &pt.tint, frame, p->tint);",
+"6923:paint_source(run, &pt.tint, frame, p->tint);",
 ";",
 [
 "testRender_vectors",
@@ -99336,7 +99336,7 @@
 "rs-5254-del",
 "srcl",
 "src/render/sink.c",
-"6921:L->base = L->C;",
+"6925:L->base = L->C;",
 ";",
 [
 "testRender_vectors",
@@ -99368,7 +99368,7 @@
 "rs-5258-del",
 "srcl",
 "src/render/sink.c",
-"6925:L->base0 = L->base;",
+"6929:L->base0 = L->base;",
 ";",
 [
 "testRender_vectors",
@@ -99400,7 +99400,7 @@
 "rs-5259-del",
 "srcl",
 "src/render/sink.c",
-"6926:L->single = 0;",
+"6930:L->single = 0;",
 ";",
 [
 "testRender_vectors",
@@ -99432,7 +99432,7 @@
 "rs-5262-eq",
 "srcl",
 "src/render/sink.c",
-"6929:==",
+"6933:==",
 "!=",
 [
 "testRender_vectors",
@@ -99464,7 +99464,7 @@
 "rs-5262-del",
 "srcl",
 "src/render/sink.c",
-"6929:L->arena_mark = run->item_alloc == &run->arena.self ? run->arena.used : 0;",
+"6933:L->arena_mark = run->item_alloc == &run->arena.self ? run->arena.used : 0;",
 ";",
 [
 "testRender_vectors",
@@ -99496,7 +99496,7 @@
 "rs-5272-del",
 "srcl",
 "src/render/sink.c",
-"6940:L->period = period_plan(run, L, tile, rect, &facts);",
+"6944:L->period = period_plan(run, L, tile, rect, &facts);",
 ";",
 [
 "testRender_vectors",
@@ -99528,7 +99528,7 @@
 "rs-5274-neg",
 "srcl",
 "src/render/sink.c",
-"6942:(L->period)",
+"6946:(L->period)",
 "(!(L->period))",
 [
 "testRender_vectors",
@@ -99560,7 +99560,7 @@
 "rs-5299-del",
 "srcl",
 "src/render/sink.c",
-"6967:pr(run)->org_x -= pr(run)->pshx;",
+"6971:pr(run)->org_x -= pr(run)->pshx;",
 ";",
 [
 "testRender_vectors",
@@ -99592,7 +99592,7 @@
 "rs-5300-del",
 "srcl",
 "src/render/sink.c",
-"6968:pr(run)->org_y -= pr(run)->pshy;",
+"6972:pr(run)->org_y -= pr(run)->pshy;",
 ";",
 [
 "testRender_vectors",
@@ -99624,7 +99624,7 @@
 "rs-5301-del",
 "srcl",
 "src/render/sink.c",
-"6969:p->lox = pr(run)->org_x;",
+"6973:p->lox = pr(run)->org_x;",
 ";",
 [
 "testRender_vectors",
@@ -99656,7 +99656,7 @@
 "rs-5302-del",
 "srcl",
 "src/render/sink.c",
-"6970:p->loy = pr(run)->org_y;",
+"6974:p->loy = pr(run)->org_y;",
 ";",
 [
 "testRender_vectors",
@@ -99688,7 +99688,7 @@
 "rs-5303-del",
 "srcl",
 "src/render/sink.c",
-"6971:pr(run)->whole_cur = whole;",
+"6975:pr(run)->whole_cur = whole;",
 ";",
 [
 "testRender_vectors",
@@ -99720,7 +99720,7 @@
 "rs-5304-del",
 "srcl",
 "src/render/sink.c",
-"6972:ms->window = prect;",
+"6976:ms->window = prect;",
 ";",
 [
 "testRender_vectors",
@@ -99752,7 +99752,7 @@
 "rs-5307-del",
 "srcl",
 "src/render/sink.c",
-"6975:run->coverage = L->coverage;",
+"6979:run->coverage = L->coverage;",
 ";",
 [
 "testRender_vectors",
@@ -99784,7 +99784,7 @@
 "rs-5312-del",
 "srcl",
 "src/render/sink.c",
-"6980:pr(run)->pat = L;",
+"6984:pr(run)->pat = L;",
 ";",
 [
 "testRender_vectors",
@@ -99816,7 +99816,7 @@
 "rs-5313-del",
 "srcl",
 "src/render/sink.c",
-"6981:pr(run)->pat_depth++;",
+"6985:pr(run)->pat_depth++;",
 ";",
 [
 "testRender_vectors",
@@ -99848,7 +99848,7 @@
 "rs-5322-del",
 "srcl",
 "src/render/sink.c",
-"6990:memset(f, 0, sizeof *f);",
+"6994:memset(f, 0, sizeof *f);",
 ";",
 [
 "testRender_vectors",
@@ -99880,7 +99880,7 @@
 "rs-5323-del",
 "srcl",
 "src/render/sink.c",
-"6991:f->layer = run->layers + (run->top - 1u) * run->layout.pixels * 4u;",
+"6995:f->layer = run->layers + (run->top - 1u) * run->layout.pixels * 4u;",
 ";",
 [
 "testRender_vectors",
@@ -99912,7 +99912,7 @@
 "rs-5324-del",
 "srcl",
 "src/render/sink.c",
-"6992:f->space = frame->space;",
+"6996:f->space = frame->space;",
 ";",
 [
 "testRender_vectors",
@@ -99944,7 +99944,7 @@
 "rs-5329-neg",
 "srcl",
 "src/render/sink.c",
-"6997:(run->general)",
+"7001:(run->general)",
 "(!(run->general))",
 [
 "testRender_vectors",
@@ -99976,7 +99976,7 @@
 "rs-5332-ne",
 "srcl",
 "src/render/sink.c",
-"7000:!=",
+"7004:!=",
 "==",
 [
 "testRender_vectors",
@@ -100008,7 +100008,7 @@
 "rs-5338-del",
 "srcl",
 "src/render/sink.c",
-"7006:memset(L->cnt + at(run, prect.x0, y), 0, (size_t)(prect.x1 - prect.x0));",
+"7010:memset(L->cnt + at(run, prect.x0, y), 0, (size_t)(prect.x1 - prect.x0));",
 ";",
 [
 "testRender_vectors",
@@ -100040,7 +100040,7 @@
 "rs-5345-neg",
 "srcl",
 "src/render/sink.c",
-"7013:(pcache)",
+"7017:(pcache)",
 "(!(pcache))",
 [
 "testRender_vectors",
@@ -100072,7 +100072,7 @@
 "rs-5353-del",
 "srcl",
 "src/render/sink.c",
-"7026:served = 1;",
+"7030:served = 1;",
 ";",
 [
 "testRender_vectors",
@@ -100104,7 +100104,7 @@
 "rs-5356-neg",
 "srcl",
 "src/render/sink.c",
-"7029:(!served)",
+"7033:(!served)",
 "(!(!served))",
 [
 "testRender_vectors",
@@ -100136,7 +100136,7 @@
 "rs-5358-del",
 "srcl",
 "src/render/sink.c",
-"7031:result = pat_pass(run, L, tile, overlaps, L->period ? prect : whole);",
+"7035:result = pat_pass(run, L, tile, overlaps, L->period ? prect : whole);",
 ";",
 [
 "testRender_vectors",
@@ -100168,7 +100168,7 @@
 "rs-5360-neg",
 "srcl",
 "src/render/sink.c",
-"7033:(L->period && L->abort_tier && (result == GSHSCENE_OK || result == GSHSCENE_ERR_LIMIT))",
+"7037:(L->period && L->abort_tier && (result == GSHSCENE_OK || result == GSHSCENE_ERR_LIMIT))",
 "(!(L->period && L->abort_tier && (result == GSHSCENE_OK || result == GSHSCENE_ERR_LIMIT)))",
 [
 "testRender_vectors",
@@ -100200,7 +100200,7 @@
 "rs-5384-and",
 "srcl",
 "src/render/sink.c",
-"7060:&&",
+"7064:&&",
 "||",
 [
 "testRender_vectors",
@@ -100232,7 +100232,7 @@
 "rs-5384-neg",
 "srcl",
 "src/render/sink.c",
-"7060:(pcache && gshcpu_period_cache_fits(pcache, (size_t)(L->per.p * L->per.s)))",
+"7064:(pcache && gshcpu_period_cache_fits(pcache, (size_t)(L->per.p * L->per.s)))",
 "(!(pcache && gshcpu_period_cache_fits(pcache, (size_t)(L->per.p * L->per.s))))",
 [
 "testRender_vectors",
@@ -100264,7 +100264,7 @@
 "rs-5387-neg",
 "srcl",
 "src/render/sink.c",
-"7063:(!raster)",
+"7067:(!raster)",
 "(!(!raster))",
 [
 "testRender_vectors",
@@ -100296,7 +100296,7 @@
 "rs-5388-del",
 "srcl",
 "src/render/sink.c",
-"7064:result = GSHSCENE_ERR_OOM;",
+"7068:result = GSHSCENE_ERR_OOM;",
 ";",
 [
 "testRender_vectors",
@@ -100328,7 +100328,7 @@
 "rs-5390-del",
 "srcl",
 "src/render/sink.c",
-"7066:period_copy(run, L, f, raster, 1);",
+"7070:period_copy(run, L, f, raster, 1);",
 ";",
 [
 "testRender_vectors",
@@ -100360,7 +100360,7 @@
 "rs-5392-eq",
 "srcl",
 "src/render/sink.c",
-"7068:pt == 1 ",
+"7072:pt == 1 ",
 "pt != 1 ",
 [
 "testRender_vectors",
@@ -100392,7 +100392,7 @@
 "rs-5392-eq2",
 "srcl",
 "src/render/sink.c",
-"7068:pt == 2)",
+"7072:pt == 2)",
 "pt != 2)",
 [
 "testRender_vectors",
@@ -100424,7 +100424,7 @@
 "rs-5392-neg",
 "srcl",
 "src/render/sink.c",
-"7068:(kept == 1 || kept == 2)",
+"7072:(kept == 1 || kept == 2)",
 "(!(kept == 1 || kept == 2))",
 [
 "testRender_vectors",
@@ -100456,7 +100456,7 @@
 "rs-5395-ne",
 "srcl",
 "src/render/sink.c",
-"7071:!=",
+"7075:!=",
 "==",
 [
 "testRender_vectors",
@@ -100488,7 +100488,7 @@
 "rs-5395-neg",
 "srcl",
 "src/render/sink.c",
-"7071:(kept != 1)",
+"7075:(kept != 1)",
 "(!(kept != 1))",
 [
 "testRender_vectors",
@@ -100520,7 +100520,7 @@
 "rs-5396-del",
 "srcl",
 "src/render/sink.c",
-"7072:gshcpu_period_cache_free(pcache, raster);",
+"7076:gshcpu_period_cache_free(pcache, raster);",
 ";",
 [
 "testRender_vectors",
@@ -100552,7 +100552,7 @@
 "rs-5398-neg",
 "srcl",
 "src/render/sink.c",
-"7074:(kept < 0)",
+"7078:(kept < 0)",
 "(!(kept < 0))",
 [
 "testRender_vectors",
@@ -100584,7 +100584,7 @@
 "rs-5399-del",
 "srcl",
 "src/render/sink.c",
-"7075:result = GSHSCENE_ERR_OOM;",
+"7079:result = GSHSCENE_ERR_OOM;",
 ";",
 [
 "testRender_vectors",
@@ -100616,7 +100616,7 @@
 "rs-5415-del",
 "srcl",
 "src/render/sink.c",
-"7091:pr(run)->pat_depth--;",
+"7095:pr(run)->pat_depth--;",
 ";",
 [
 "testRender_vectors",
@@ -100648,7 +100648,7 @@
 "rs-5416-del",
 "srcl",
 "src/render/sink.c",
-"7092:run->maps = saved_maps;",
+"7096:run->maps = saved_maps;",
 ";",
 [
 "testRender_vectors",
@@ -100680,7 +100680,7 @@
 "rs-5428-del",
 "srcl",
 "src/render/sink.c",
-"7104:run->top = saved_top;",
+"7108:run->top = saved_top;",
 ";",
 [
 "testRender_vectors",
@@ -100712,7 +100712,7 @@
 "rs-5434-eq",
 "srcl",
 "src/render/sink.c",
-"7110:==",
+"7114:==",
 "!=",
 [
 "testRender_vectors",
@@ -100744,7 +100744,7 @@
 "rs-5434-neg",
 "srcl",
 "src/render/sink.c",
-"7110:(result == GSHSCENE_ERR_LIMIT)",
+"7114:(result == GSHSCENE_ERR_LIMIT)",
 "(!(result == GSHSCENE_ERR_LIMIT))",
 [
 "testRender_vectors",
@@ -100776,7 +100776,7 @@
 "rs-5438-ne",
 "srcl",
 "src/render/sink.c",
-"7114:!=",
+"7118:!=",
 "==",
 [
 "testRender_vectors",
@@ -100808,7 +100808,7 @@
 "rs-5438-neg",
 "srcl",
 "src/render/sink.c",
-"7114:(result != GSHSCENE_OK)",
+"7118:(result != GSHSCENE_OK)",
 "(!(result != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -100840,7 +100840,7 @@
 "rs-5441-del",
 "srcl",
 "src/render/sink.c",
-"7117:p->lf = &run->frames[saved_top + 1u];",
+"7121:p->lf = &run->frames[saved_top + 1u];",
 ";",
 [
 "testRender_vectors",
@@ -100872,7 +100872,7 @@
 "rs-5442-del",
 "srcl",
 "src/render/sink.c",
-"7118:p->period = L->period;",
+"7122:p->period = L->period;",
 ";",
 [
 "testRender_vectors",
@@ -100904,7 +100904,7 @@
 "rs-5443-neg",
 "srcl",
 "src/render/sink.c",
-"7119:(L->period)",
+"7123:(L->period)",
 "(!(L->period))",
 [
 "testRender_vectors",
@@ -100936,7 +100936,7 @@
 "rs-5444-del",
 "srcl",
 "src/render/sink.c",
-"7120:p->per = L->per;",
+"7124:p->per = L->per;",
 ";",
 [
 "testRender_vectors",
@@ -100968,7 +100968,7 @@
 "rs-5445-del",
 "srcl",
 "src/render/sink.c",
-"7121:p->wx = L->wx;",
+"7125:p->wx = L->wx;",
 ";",
 [
 "testRender_vectors",
@@ -101000,7 +101000,7 @@
 "rs-5446-del",
 "srcl",
 "src/render/sink.c",
-"7122:p->wy = L->wy;",
+"7126:p->wy = L->wy;",
 ";",
 [
 "testRender_vectors",
@@ -101032,7 +101032,7 @@
 "rs-5448-neg",
 "srcl",
 "src/render/sink.c",
-"7124:(!quiet_of(run))",
+"7128:(!quiet_of(run))",
 "(!(!quiet_of(run)))",
 [
 "testRender_vectors",
@@ -101064,7 +101064,7 @@
 "rs-5479-neg",
 "srcl",
 "src/render/sink.c",
-"7155:(skip_step(&run->skip, item, count))",
+"7159:(skip_step(&run->skip, item, count))",
 "(!(skip_step(&run->skip, item, count)))",
 [
 "testRender_vectors",
@@ -101096,7 +101096,7 @@
 "rs-5485-eq",
 "srcl",
 "src/render/sink.c",
-"7161:==",
+"7165:==",
 "!=",
 [
 "testRender_vectors",
@@ -101128,7 +101128,7 @@
 "rs-5485-or",
 "srcl",
 "src/render/sink.c",
-"7161:||",
+"7165:||",
 "&&",
 [
 "testRender_vectors",
@@ -101160,7 +101160,7 @@
 "rs-5486-and",
 "srcl",
 "src/render/sink.c",
-"7162:&&",
+"7166:&&",
 "||",
 [
 "testRender_vectors",
@@ -101192,7 +101192,7 @@
 "rs-5487-eq",
 "srcl",
 "src/render/sink.c",
-"7163:==",
+"7167:==",
 "!=",
 [
 "testRender_vectors",
@@ -101224,7 +101224,7 @@
 "rs-5489-del",
 "srcl",
 "src/render/sink.c",
-"7165:skip_begin(&run->skip, item, count);",
+"7169:skip_begin(&run->skip, item, count);",
 ";",
 [
 "testRender_vectors",
@@ -101256,7 +101256,7 @@
 "rs-5492-eq",
 "srcl",
 "src/render/sink.c",
-"7168:==",
+"7172:==",
 "!=",
 [
 "testRender_vectors",
@@ -101288,7 +101288,7 @@
 "rs-5497-eq",
 "srcl",
 "src/render/sink.c",
-"7173:nd == GS",
+"7177:nd == GS",
 "nd != GS",
 [
 "testRender_vectors",
@@ -101320,7 +101320,7 @@
 "rs-5497-eq2",
 "srcl",
 "src/render/sink.c",
-"7173:e) == GS",
+"7177:e) == GS",
 "e) != GS",
 [
 "testRender_vectors",
@@ -101352,7 +101352,7 @@
 "rs-5502-and",
 "srcl",
 "src/render/sink.c",
-"7178:&&",
+"7182:&&",
 "||",
 [
 "testRender_vectors",
@@ -101384,7 +101384,7 @@
 "rs-5506-and",
 "srcl",
 "src/render/sink.c",
-"7182:&&",
+"7186:&&",
 "||",
 [
 "testRender_vectors",
@@ -101416,7 +101416,7 @@
 "rs-5514-and",
 "srcl",
 "src/render/sink.c",
-"7190:&&",
+"7194:&&",
 "||",
 [
 "testRender_vectors",
@@ -101448,7 +101448,7 @@
 "rs-5514-neg",
 "srcl",
 "src/render/sink.c",
-"7190:(run->cs->max_union_tests != UINT64_MAX && run_tests(run) > run->cs->max_union_tests)",
+"7194:(run->cs->max_union_tests != UINT64_MAX && run_tests(run) > run->cs->max_union_tests)",
 "(!(run->cs->max_union_tests != UINT64_MAX && run_tests(run) > run->cs->max_union_tests))",
 [
 "testRender_vectors",
@@ -101480,7 +101480,7 @@
 "rs-5522-neg",
 "srcl",
 "src/render/sink.c",
-"7198:(hatch_fill_item(item, &hatched))",
+"7202:(hatch_fill_item(item, &hatched))",
 "(!(hatch_fill_item(item, &hatched)))",
 [
 "testRender_vectors",
@@ -101512,7 +101512,7 @@
 "rs-5533-del",
 "srcl",
 "src/render/sink.c",
-"7209:run->clip_count--;",
+"7213:run->clip_count--;",
 ";",
 [
 "testRender_vectors",
@@ -101544,7 +101544,7 @@
 "rs-5541-del",
 "srcl",
 "src/render/sink.c",
-"7216:run->maps[count - 1] = item->map;",
+"7220:run->maps[count - 1] = item->map;",
 ";",
 [
 "testRender_vectors",
@@ -101576,7 +101576,7 @@
 "rs-5555-lt",
 "srcl",
 "src/render/sink.c",
-"7232:<",
+"7236:<",
 "<=",
 [
 "testRender_vectors",
@@ -101608,7 +101608,7 @@
 "rs-5557-lt",
 "srcl",
 "src/render/sink.c",
-"7234:<",
+"7238:<",
 "<=",
 [
 "testRender_vectors",
@@ -101640,7 +101640,7 @@
 "rs-5559-neg",
 "srcl",
 "src/render/sink.c",
-"7236:(run->touched[p])",
+"7240:(run->touched[p])",
 "(!(run->touched[p]))",
 [
 "testRender_vectors",
@@ -101672,7 +101672,7 @@
 "rs-5569-str",
 "srcl",
 "src/render/sink.c",
-"7246:n \"canc",
+"7250:n \"canc",
 "n \"Zanc",
 [
 "testRender_vectors",
@@ -101704,7 +101704,7 @@
 "rs-5571-str",
 "srcl",
 "src/render/sink.c",
-"7248:n \"stri",
+"7252:n \"stri",
 "n \"Ztri",
 [
 "testRender_vectors",
@@ -101736,7 +101736,7 @@
 "rs-5573-str",
 "srcl",
 "src/render/sink.c",
-"7250:n \"out ",
+"7254:n \"out ",
 "n \"Zut ",
 [
 "testRender_vectors",
@@ -101768,7 +101768,7 @@
 "rs-5591-neg",
 "srcl",
 "src/render/sink.c",
-"7268:(cs->observer)",
+"7272:(cs->observer)",
 "(!(cs->observer))",
 [
 "testRender_vectors",
@@ -101800,7 +101800,7 @@
 "rs-5595-lt",
 "srcl",
 "src/render/sink.c",
-"7272:<",
+"7276:<",
 "<=",
 [
 "testRender_vectors",
@@ -101832,7 +101832,7 @@
 "rs-5596-lt",
 "srcl",
 "src/render/sink.c",
-"7273:<",
+"7277:<",
 "<=",
 [
 "testRender_vectors",
@@ -101864,7 +101864,7 @@
 "rs-5597-neg",
 "srcl",
 "src/render/sink.c",
-"7274:(!inside(run->frames[0].dirty, x, y))",
+"7278:(!inside(run->frames[0].dirty, x, y))",
 "(!(!inside(run->frames[0].dirty, x, y)))",
 [
 "testRender_vectors",
@@ -101896,7 +101896,7 @@
 "rs-5599-del",
 "srcl",
 "src/render/sink.c",
-"7276:run->touched[p] = 0;",
+"7280:run->touched[p] = 0;",
 ";",
 [
 "testRender_vectors",
@@ -101928,7 +101928,7 @@
 "rs-5600-del",
 "srcl",
 "src/render/sink.c",
-"7277:gshcpu_render_load(run->format, run->pixels + (size_t)y * run->stride, (size_t)x, &run->root[4u * p]);",
+"7281:gshcpu_render_load(run->format, run->pixels + (size_t)y * run->stride, (size_t)x, &run->root[4u * p]);",
 ";",
 [
 "testRender_vectors",
@@ -101960,7 +101960,7 @@
 "rs-5604-del",
 "srcl",
 "src/render/sink.c",
-"7281:cs->observer(cs->observer_ctx, run->layout.region, run->root, run->touched);",
+"7285:cs->observer(cs->observer_ctx, run->layout.region, run->root, run->touched);",
 ";",
 [
 "testRender_vectors",
@@ -101992,7 +101992,7 @@
 "rs-5606-neg",
 "srcl",
 "src/render/sink.c",
-"7283:(!run->fast8)",
+"7287:(!run->fast8)",
 "(!(!run->fast8))",
 [
 "testRender_vectors",
@@ -102024,7 +102024,7 @@
 "rs-5607-del",
 "srcl",
 "src/render/sink.c",
-"7284:write_target(run);",
+"7288:write_target(run);",
 ";",
 [
 "testRender_vectors",
@@ -102056,7 +102056,7 @@
 "rs-5610-lt",
 "srcl",
 "src/render/sink.c",
-"7287: y < d.",
+"7291: y < d.",
 " y <= d.",
 [
 "testRender_vectors",
@@ -102088,7 +102088,7 @@
 "rs-5610-and",
 "srcl",
 "src/render/sink.c",
-"7287:&&",
+"7291:&&",
 "||",
 [
 "testRender_vectors",
@@ -102120,7 +102120,7 @@
 "rs-5617-del",
 "srcl",
 "src/render/sink.c",
-"7294:gshscene_job_set_frame_bytes(job, run->layout.fixed);",
+"7298:gshscene_job_set_frame_bytes(job, run->layout.fixed);",
 ";",
 [
 "testRender_vectors",
@@ -102152,7 +102152,7 @@
 "rs-5618-eq",
 "srcl",
 "src/render/sink.c",
-"7295:==",
+"7299:==",
 "!=",
 [
 "testRender_vectors",
@@ -102184,7 +102184,7 @@
 "rs-5618-del",
 "srcl",
 "src/render/sink.c",
-"7295:gshscene_job_complete(job, result, run->stop, run->stop_count, result == GSHSCENE_OK ? NULL : reason_of(result));",
+"7299:gshscene_job_complete(job, result, run->stop, run->stop_count, result == GSHSCENE_OK ? NULL : reason_of(result));",
 ";",
 [
 "testRender_vectors",
@@ -102216,7 +102216,7 @@
 "rs-5619-neg",
 "srcl",
 "src/render/sink.c",
-"7296:(memory)",
+"7300:(memory)",
 "(!(memory))",
 [
 "testRender_vectors",
@@ -102248,7 +102248,7 @@
 "rs-5620-del",
 "srcl",
 "src/render/sink.c",
-"7297:cs->alloc.free_fn(cs->alloc.ctx, memory);",
+"7301:cs->alloc.free_fn(cs->alloc.ctx, memory);",
 ";",
 [
 "testRender_vectors",
@@ -102280,7 +102280,7 @@
 "rs-5632-ne",
 "srcl",
 "src/render/sink.c",
-"7312:!=",
+"7316:!=",
 "==",
 [
 "testRender_vectors",
@@ -102312,7 +102312,7 @@
 "rs-5632-neg",
 "srcl",
 "src/render/sink.c",
-"7312:(lr != GSHCPU_OK)",
+"7316:(lr != GSHCPU_OK)",
 "(!(lr != GSHCPU_OK))",
 [
 "testRender_vectors",
@@ -102344,7 +102344,7 @@
 "rs-5638-ne",
 "srcl",
 "src/render/sink.c",
-"7318:!=",
+"7322:!=",
 "==",
 [
 "testRender_vectors",
@@ -102376,7 +102376,7 @@
 "rs-5639-neg",
 "srcl",
 "src/render/sink.c",
-"7319:(caller)",
+"7323:(caller)",
 "(!(caller))",
 [
 "testRender_vectors",
@@ -102408,7 +102408,7 @@
 "rs-5643-del",
 "srcl",
 "src/render/sink.c",
-"7323:memory = cs->alloc.malloc_fn(cs->alloc.ctx, L.fixed);",
+"7327:memory = cs->alloc.malloc_fn(cs->alloc.ctx, L.fixed);",
 ";",
 [
 "testRender_vectors",
@@ -102440,7 +102440,7 @@
 "rs-5644-neg",
 "srcl",
 "src/render/sink.c",
-"7324:(!memory)",
+"7328:(!memory)",
 "(!(!memory))",
 [
 "testRender_vectors",
@@ -102472,7 +102472,7 @@
 "rs-5645-ret",
 "srcl",
 "src/render/sink.c",
-"7325:GSHSCENE_ERR_OOM",
+"7329:GSHSCENE_ERR_OOM",
 "GSHSCENE_ERR_LIMIT",
 [
 "testRender_vectors",
@@ -102504,7 +102504,7 @@
 "rs-5652-del",
 "srcl",
 "src/render/sink.c",
-"7332:memset(run, 0, sizeof *run);",
+"7336:memset(run, 0, sizeof *run);",
 ";",
 [
 "testRender_vectors",
@@ -102536,7 +102536,7 @@
 "rs-5653-del",
 "srcl",
 "src/render/sink.c",
-"7333:run->cs = cs;",
+"7337:run->cs = cs;",
 ";",
 [
 "testRender_vectors",
@@ -102568,7 +102568,7 @@
 "rs-5654-del",
 "srcl",
 "src/render/sink.c",
-"7334:run->job = job;",
+"7338:run->job = job;",
 ";",
 [
 "testRender_vectors",
@@ -102600,7 +102600,7 @@
 "rs-5655-del",
 "srcl",
 "src/render/sink.c",
-"7335:run->request = request;",
+"7339:run->request = request;",
 ";",
 [
 "testRender_vectors",
@@ -102632,7 +102632,7 @@
 "rs-5656-del",
 "srcl",
 "src/render/sink.c",
-"7336:run->layout = L;",
+"7340:run->layout = L;",
 ";",
 [
 "testRender_vectors",
@@ -102664,7 +102664,7 @@
 "rs-5657-del",
 "srcl",
 "src/render/sink.c",
-"7337:run->raster = target->surface;",
+"7341:run->raster = target->surface;",
 ";",
 [
 "testRender_vectors",
@@ -102696,7 +102696,7 @@
 "rs-5658-del",
 "srcl",
 "src/render/sink.c",
-"7338:run->format = gshcpu_format_of(run->raster);",
+"7342:run->format = gshcpu_format_of(run->raster);",
 ";",
 [
 "testRender_vectors",
@@ -102728,7 +102728,7 @@
 "rs-5659-del",
 "srcl",
 "src/render/sink.c",
-"7339:run->pixels = gimg_raster_pixels(run->raster);",
+"7343:run->pixels = gimg_raster_pixels(run->raster);",
 ";",
 [
 "testRender_vectors",
@@ -102760,7 +102760,7 @@
 "rs-5660-del",
 "srcl",
 "src/render/sink.c",
-"7340:run->stride = gimg_raster_stride_bytes(run->raster);",
+"7344:run->stride = gimg_raster_stride_bytes(run->raster);",
 ";",
 [
 "testRender_vectors",
@@ -102792,7 +102792,7 @@
 "rs-5661-del",
 "srcl",
 "src/render/sink.c",
-"7341:run->maps = (GSHGEOM_Map *)(void *)(base + L.at_maps);",
+"7345:run->maps = (GSHGEOM_Map *)(void *)(base + L.at_maps);",
 ";",
 [
 "testRender_vectors",
@@ -102824,7 +102824,7 @@
 "rs-5662-del",
 "srcl",
 "src/render/sink.c",
-"7342:run->stop = (size_t *)(void *)(base + L.at_stop);",
+"7346:run->stop = (size_t *)(void *)(base + L.at_stop);",
 ";",
 [
 "testRender_vectors",
@@ -102856,7 +102856,7 @@
 "rs-5663-del",
 "srcl",
 "src/render/sink.c",
-"7343:run->frames = (Frame *)(void *)(base + L.at_frames);",
+"7347:run->frames = (Frame *)(void *)(base + L.at_frames);",
 ";",
 [
 "testRender_vectors",
@@ -102888,7 +102888,7 @@
 "rs-5664-del",
 "srcl",
 "src/render/sink.c",
-"7344:run->clips = (Clip *)(void *)(base + L.at_clips);",
+"7348:run->clips = (Clip *)(void *)(base + L.at_clips);",
 ";",
 [
 "testRender_vectors",
@@ -102920,7 +102920,7 @@
 "rs-5665-del",
 "srcl",
 "src/render/sink.c",
-"7345:run->root = (double *)(void *)(base + L.at_root);",
+"7349:run->root = (double *)(void *)(base + L.at_root);",
 ";",
 [
 "testRender_vectors",
@@ -102952,7 +102952,7 @@
 "rs-5666-del",
 "srcl",
 "src/render/sink.c",
-"7346:run->layers = (double *)(void *)(base + L.at_layers);",
+"7350:run->layers = (double *)(void *)(base + L.at_layers);",
 ";",
 [
 "testRender_vectors",
@@ -102984,7 +102984,7 @@
 "rs-5667-del",
 "srcl",
 "src/render/sink.c",
-"7347:run->touched = base + L.at_touched;",
+"7351:run->touched = base + L.at_touched;",
 ";",
 [
 "testRender_vectors",
@@ -103016,7 +103016,7 @@
 "rs-5668-del",
 "srcl",
 "src/render/sink.c",
-"7348:run->coverage = base + L.at_coverage;",
+"7352:run->coverage = base + L.at_coverage;",
 ";",
 [
 "testRender_vectors",
@@ -103048,7 +103048,7 @@
 "rs-5669-del",
 "srcl",
 "src/render/sink.c",
-"7349:run->clip_memory = base + L.at_clip_memory;",
+"7353:run->clip_memory = base + L.at_clip_memory;",
 ";",
 [
 "testRender_vectors",
@@ -103080,7 +103080,7 @@
 "rs-5670-neg",
 "srcl",
 "src/render/sink.c",
-"7350:(L.aligned)",
+"7354:(L.aligned)",
 "(!(L.aligned))",
 [
 "testRender_vectors",
@@ -103112,7 +103112,7 @@
 "rs-5671-del",
 "srcl",
 "src/render/sink.c",
-"7351:run->cov_aligned = base + L.at_cov_aligned;",
+"7355:run->cov_aligned = base + L.at_cov_aligned;",
 ";",
 [
 "testRender_vectors",
@@ -103144,7 +103144,7 @@
 "rs-5672-del",
 "srcl",
 "src/render/sink.c",
-"7352:run->cov_clip = base + L.at_cov_clip;",
+"7356:run->cov_clip = base + L.at_cov_clip;",
 ";",
 [
 "testRender_vectors",
@@ -103176,7 +103176,7 @@
 "rs-5673-del",
 "srcl",
 "src/render/sink.c",
-"7353:run->cov_result = base + L.at_cov_result;",
+"7357:run->cov_result = base + L.at_cov_result;",
 ";",
 [
 "testRender_vectors",
@@ -103208,7 +103208,7 @@
 "rs-5675-del",
 "srcl",
 "src/render/sink.c",
-"7355:run->acc = (int64_t *)(void *)(base + L.at_acc);",
+"7359:run->acc = (int64_t *)(void *)(base + L.at_acc);",
 ";",
 [
 "testRender_vectors",
@@ -103240,7 +103240,7 @@
 "rs-5676-ne",
 "srcl",
 "src/render/sink.c",
-"7356:!=",
+"7360:!=",
 "==",
 [
 "testRender_vectors",
@@ -103272,7 +103272,7 @@
 "rs-5676-del",
 "srcl",
 "src/render/sink.c",
-"7356:run->masked = M.bytes != 0;",
+"7360:run->masked = M.bytes != 0;",
 ";",
 [
 "testRender_vectors",
@@ -103304,7 +103304,7 @@
 "rs-5677-ne",
 "srcl",
 "src/render/sink.c",
-"7357:!=",
+"7361:!=",
 "==",
 [
 "testRender_vectors",
@@ -103336,7 +103336,7 @@
 "rs-5677-del",
 "srcl",
 "src/render/sink.c",
-"7357:run->general = G.on != 0;",
+"7361:run->general = G.on != 0;",
 ";",
 [
 "testRender_vectors",
@@ -103368,7 +103368,7 @@
 "rs-5678-neg",
 "srcl",
 "src/render/sink.c",
-"7358:(run->general)",
+"7362:(run->general)",
 "(!(run->general))",
 [
 "testRender_vectors",
@@ -103400,7 +103400,7 @@
 "rs-5681-del",
 "srcl",
 "src/render/sink.c",
-"7361:gs->ag = (double *)(void *)(base + G.at_ag);",
+"7365:gs->ag = (double *)(void *)(base + G.at_ag);",
 ";",
 [
 "testRender_vectors",
@@ -103432,7 +103432,7 @@
 "rs-5682-del",
 "srcl",
 "src/render/sink.c",
-"7362:gs->fg = (double *)(void *)(base + G.at_fg);",
+"7366:gs->fg = (double *)(void *)(base + G.at_fg);",
 ";",
 [
 "testRender_vectors",
@@ -103464,7 +103464,7 @@
 "rs-5683-del",
 "srcl",
 "src/render/sink.c",
-"7363:gs->ag_used = 0;",
+"7367:gs->ag_used = 0;",
 ";",
 [
 "testRender_vectors",
@@ -103496,7 +103496,7 @@
 "rs-5684-del",
 "srcl",
 "src/render/sink.c",
-"7364:gs->fg_used = 0;",
+"7368:gs->fg_used = 0;",
 ";",
 [
 "testRender_vectors",
@@ -103528,7 +103528,7 @@
 "rs-5685-del",
 "srcl",
 "src/render/sink.c",
-"7365:gs->frames = (Gen_Frame *)(void *)((unsigned char *)(void *)gs + align_up(sizeof(Gen_State)));",
+"7369:gs->frames = (Gen_Frame *)(void *)((unsigned char *)(void *)gs + align_up(sizeof(Gen_State)));",
 ";",
 [
 "testRender_vectors",
@@ -103560,7 +103560,7 @@
 "rs-5686-del",
 "srcl",
 "src/render/sink.c",
-"7366:memset(gs->frames, 0, (L.groups + 1u) * sizeof *gs->frames);",
+"7370:memset(gs->frames, 0, (L.groups + 1u) * sizeof *gs->frames);",
 ";",
 [
 "testRender_vectors",
@@ -103592,7 +103592,7 @@
 "rs-5687-del",
 "srcl",
 "src/render/sink.c",
-"7367:gshcpu_stroke_cache_raise(cs->cache, offsetof(GSHCPU_Render_Counters, group_alpha_slots), G.ag_slots);",
+"7371:gshcpu_stroke_cache_raise(cs->cache, offsetof(GSHCPU_Render_Counters, group_alpha_slots), G.ag_slots);",
 ";",
 [
 "testRender_vectors",
@@ -103624,7 +103624,7 @@
 "rs-5688-del",
 "srcl",
 "src/render/sink.c",
-"7368:gshcpu_stroke_cache_raise(cs->cache, offsetof(GSHCPU_Render_Counters, group_shape_slots), G.fg_slots);",
+"7372:gshcpu_stroke_cache_raise(cs->cache, offsetof(GSHCPU_Render_Counters, group_shape_slots), G.fg_slots);",
 ";",
 [
 "testRender_vectors",
@@ -103656,7 +103656,7 @@
 "rs-5690-neg",
 "srcl",
 "src/render/sink.c",
-"7370:(run->masked)",
+"7374:(run->masked)",
 "(!(run->masked))",
 [
 "testRender_vectors",
@@ -103688,7 +103688,7 @@
 "rs-5694-del",
 "srcl",
 "src/render/sink.c",
-"7374:ms->window = L.region;",
+"7378:ms->window = L.region;",
 ";",
 [
 "testRender_vectors",
@@ -103720,7 +103720,7 @@
 "rs-5695-del",
 "srcl",
 "src/render/sink.c",
-"7375:ms->whole_window = L.whole;",
+"7379:ms->whole_window = L.whole;",
 ";",
 [
 "testRender_vectors",
@@ -103752,7 +103752,7 @@
 "rs-5696-del",
 "srcl",
 "src/render/sink.c",
-"7376:memset(&ms->P, 0, sizeof ms->P);",
+"7380:memset(&ms->P, 0, sizeof ms->P);",
 ";",
 [
 "testRender_vectors",
@@ -103784,7 +103784,7 @@
 "rs-5697-del",
 "srcl",
 "src/render/sink.c",
-"7379:ms->P.org_x = L.region.x0;",
+"7383:ms->P.org_x = L.region.x0;",
 ";",
 [
 "testRender_vectors",
@@ -103816,7 +103816,7 @@
 "rs-5698-del",
 "srcl",
 "src/render/sink.c",
-"7380:ms->P.org_y = L.region.y0;",
+"7384:ms->P.org_y = L.region.y0;",
 ";",
 [
 "testRender_vectors",
@@ -103848,7 +103848,7 @@
 "rs-5699-del",
 "srcl",
 "src/render/sink.c",
-"7381:ms->P.whole_cur = L.whole;",
+"7385:ms->P.whole_cur = L.whole;",
 ";",
 [
 "testRender_vectors",
@@ -103880,7 +103880,7 @@
 "rs-5700-del",
 "srcl",
 "src/render/sink.c",
-"7382:ms->P.pat_mem = base + M.at_pat;",
+"7386:ms->P.pat_mem = base + M.at_pat;",
 ";",
 [
 "testRender_vectors",
@@ -103912,7 +103912,7 @@
 "rs-5701-del",
 "srcl",
 "src/render/sink.c",
-"7383:ms->P.pat_levels = M.pat_levels;",
+"7387:ms->P.pat_levels = M.pat_levels;",
 ";",
 [
 "testRender_vectors",
@@ -103944,7 +103944,7 @@
 "rs-5702-del",
 "srcl",
 "src/render/sink.c",
-"7384:ms->P.pat_stride = M.pat_stride;",
+"7388:ms->P.pat_stride = M.pat_stride;",
 ";",
 [
 "testRender_vectors",
@@ -103976,7 +103976,7 @@
 "rs-5703-del",
 "srcl",
 "src/render/sink.c",
-"7385:ms->frames = (Mask_Frame *)(void *)(area + M.at_frames);",
+"7389:ms->frames = (Mask_Frame *)(void *)(area + M.at_frames);",
 ";",
 [
 "testRender_vectors",
@@ -104008,7 +104008,7 @@
 "rs-5704-del",
 "srcl",
 "src/render/sink.c",
-"7386:ms->chain = (size_t *)(void *)(area + M.at_chain);",
+"7390:ms->chain = (size_t *)(void *)(area + M.at_chain);",
 ";",
 [
 "testRender_vectors",
@@ -104040,7 +104040,7 @@
 "rs-5705-del",
 "srcl",
 "src/render/sink.c",
-"7387:ms->walk = area + M.at_walk;",
+"7391:ms->walk = area + M.at_walk;",
 ";",
 [
 "testRender_vectors",
@@ -104072,7 +104072,7 @@
 "rs-5706-del",
 "srcl",
 "src/render/sink.c",
-"7388:ms->walk_bytes = M.walk;",
+"7392:ms->walk_bytes = M.walk;",
 ";",
 [
 "testRender_vectors",
@@ -104104,7 +104104,7 @@
 "rs-5707-del",
 "srcl",
 "src/render/sink.c",
-"7389:ms->walk_used = 0;",
+"7393:ms->walk_used = 0;",
 ";",
 [
 "testRender_vectors",
@@ -104136,7 +104136,7 @@
 "rs-5710-neg",
 "srcl",
 "src/render/sink.c",
-"7392:(L.strokes)",
+"7396:(L.strokes)",
 "(!(L.strokes))",
 [
 "testRender_vectors",
@@ -104168,7 +104168,7 @@
 "rs-5712-del",
 "srcl",
 "src/render/sink.c",
-"7394:gshcpu_exact_init(&run->exact[0], base + L.at_exact, width, cs->max_exact, L.aligned ? 3 : 1);",
+"7398:gshcpu_exact_init(&run->exact[0], base + L.at_exact, width, cs->max_exact, L.aligned ? 3 : 1);",
 ";",
 [
 "testRender_vectors",
@@ -104200,7 +104200,7 @@
 "rs-5713-del",
 "srcl",
 "src/render/sink.c",
-"7395:run->exact[0].eps = GSHCPU_RENDER_EXACT_EPS;",
+"7399:run->exact[0].eps = GSHCPU_RENDER_EXACT_EPS;",
 ";",
 [
 "testRender_vectors",
@@ -104232,7 +104232,7 @@
 "rs-5714-del",
 "srcl",
 "src/render/sink.c",
-"7396:run->exact[0].max_crossings = cs->max_crossings;",
+"7400:run->exact[0].max_crossings = cs->max_crossings;",
 ";",
 [
 "testRender_vectors",
@@ -104264,7 +104264,7 @@
 "rs-5715-neg",
 "srcl",
 "src/render/sink.c",
-"7397:(L.aligned)",
+"7401:(L.aligned)",
 "(!(L.aligned))",
 [
 "testRender_vectors",
@@ -104296,7 +104296,7 @@
 "rs-5716-del",
 "srcl",
 "src/render/sink.c",
-"7398:gshcpu_exact_init(&run->exact[1], base + L.at_exact + L.exact_second, width, cs->max_exact, 0);",
+"7402:gshcpu_exact_init(&run->exact[1], base + L.at_exact + L.exact_second, width, cs->max_exact, 0);",
 ";",
 [
 "testRender_vectors",
@@ -104328,7 +104328,7 @@
 "rs-5717-del",
 "srcl",
 "src/render/sink.c",
-"7399:gshcpu_exact_init(&run->exact[2], base + L.at_exact + L.exact_third, width, cs->max_exact, 0);",
+"7403:gshcpu_exact_init(&run->exact[2], base + L.at_exact + L.exact_third, width, cs->max_exact, 0);",
 ";",
 [
 "testRender_vectors",
@@ -104360,7 +104360,7 @@
 "rs-5718-del",
 "srcl",
 "src/render/sink.c",
-"7400:run->exact[1].eps = GSHCPU_RENDER_EXACT_EPS;",
+"7404:run->exact[1].eps = GSHCPU_RENDER_EXACT_EPS;",
 ";",
 [
 "testRender_vectors",
@@ -104392,7 +104392,7 @@
 "rs-5735-del",
 "srcl",
 "src/render/sink.c",
-"7417:run->caller = caller;",
+"7421:run->caller = caller;",
 ";",
 [
 "testRender_vectors",
@@ -104424,7 +104424,7 @@
 "rs-5736-del",
 "srcl",
 "src/render/sink.c",
-"7418:run->resolved = (Resolved *)(void *)(base + L.at_table);",
+"7422:run->resolved = (Resolved *)(void *)(base + L.at_table);",
 ";",
 [
 "testRender_vectors",
@@ -104456,7 +104456,7 @@
 "rs-5737-del",
 "srcl",
 "src/render/sink.c",
-"7419:run->pool = (GSHCPU_Stop *)(void *)(base + L.at_pool);",
+"7423:run->pool = (GSHCPU_Stop *)(void *)(base + L.at_pool);",
 ";",
 [
 "testRender_vectors",
@@ -104488,7 +104488,7 @@
 "rs-5738-del",
 "srcl",
 "src/render/sink.c",
-"7420:run->tables = (double *)(void *)(base + L.at_tables);",
+"7424:run->tables = (double *)(void *)(base + L.at_tables);",
 ";",
 [
 "testRender_vectors",
@@ -104520,7 +104520,7 @@
 "rs-5740-neg",
 "srcl",
 "src/render/sink.c",
-"7422:(caller)",
+"7426:(caller)",
 "(!(caller))",
 [
 "testRender_vectors",
@@ -104552,7 +104552,7 @@
 "rs-5743-del",
 "srcl",
 "src/render/sink.c",
-"7425:run->item_alloc = &run->arena.self;",
+"7429:run->item_alloc = &run->arena.self;",
 ";",
 [
 "testRender_vectors",
@@ -104584,7 +104584,7 @@
 "rs-5745-del",
 "srcl",
 "src/render/sink.c",
-"7427:run->item_alloc = &cs->alloc;",
+"7431:run->item_alloc = &cs->alloc;",
 ";",
 [
 "testRender_vectors",
@@ -104616,7 +104616,7 @@
 "rs-5747-ne",
 "srcl",
 "src/render/sink.c",
-"7429:!=",
+"7433:!=",
 "==",
 [
 "testRender_vectors",
@@ -104648,7 +104648,7 @@
 "rs-5747-or",
 "srcl",
 "src/render/sink.c",
-"7429:||",
+"7433:||",
 "&&",
 [
 "testRender_vectors",
@@ -104680,7 +104680,7 @@
 "rs-5748-ne",
 "srcl",
 "src/render/sink.c",
-"7430:!=",
+"7434:!=",
 "==",
 [
 "testRender_vectors",
@@ -104712,7 +104712,7 @@
 "rs-5754-del",
 "srcl",
 "src/render/sink.c",
-"7436:run->palette = gshscene_list_palette(request->list);",
+"7440:run->palette = gshscene_list_palette(request->list);",
 ";",
 [
 "testRender_vectors",
@@ -104744,7 +104744,7 @@
 "rs-5757-del",
 "srcl",
 "src/render/sink.c",
-"7439:memset(root, 0, sizeof *root);",
+"7443:memset(root, 0, sizeof *root);",
 ";",
 [
 "testRender_vectors",
@@ -104776,7 +104776,7 @@
 "rs-5758-del",
 "srcl",
 "src/render/sink.c",
-"7440:root->layer = run->root;",
+"7444:root->layer = run->root;",
 ";",
 [
 "testRender_vectors",
@@ -104808,7 +104808,7 @@
 "rs-5760-and",
 "srcl",
 "src/render/sink.c",
-"7442:&&",
+"7446:&&",
 "||",
 [
 "testRender_vectors",
@@ -104840,7 +104840,7 @@
 "rs-5760-neg",
 "srcl",
 "src/render/sink.c",
-"7442:(run->general && (cs->tiers & GSHCPU_RENDER_FORCE_GENERAL))",
+"7446:(run->general && (cs->tiers & GSHCPU_RENDER_FORCE_GENERAL))",
 "(!(run->general && (cs->tiers & GSHCPU_RENDER_FORCE_GENERAL)))",
 [
 "testRender_vectors",
@@ -104872,7 +104872,7 @@
 "rs-5762-del",
 "srcl",
 "src/render/sink.c",
-"7444:root->general = 1;",
+"7448:root->general = 1;",
 ";",
 [
 "testRender_vectors",
@@ -104904,7 +104904,7 @@
 "rs-5767-del",
 "srcl",
 "src/render/sink.c",
-"7449:root->px8 = (unsigned char *)(void *)run->root;",
+"7453:root->px8 = (unsigned char *)(void *)run->root;",
 ";",
 [
 "testRender_vectors",
@@ -104936,7 +104936,7 @@
 "rs-5772-del",
 "srcl",
 "src/render/sink.c",
-"7454:root->px8 = run->pixels;",
+"7458:root->px8 = run->pixels;",
 ";",
 [
 "testRender_vectors",
@@ -104968,7 +104968,7 @@
 "rs-5777-del",
 "srcl",
 "src/render/sink.c",
-"7459:root->space = *gshscene_job_target_space(job);",
+"7463:root->space = *gshscene_job_target_space(job);",
 ";",
 [
 "testRender_vectors",
@@ -105000,7 +105000,7 @@
 "rs-5782-neg",
 "srcl",
 "src/render/sink.c",
-"7464:(gshscene_expansion_next(&run->walk, &item, &chain, &count))",
+"7468:(gshscene_expansion_next(&run->walk, &item, &chain, &count))",
 "(!(gshscene_expansion_next(&run->walk, &item, &chain, &count)))",
 [
 "testRender_vectors",
@@ -105032,7 +105032,7 @@
 "rs-5783-del",
 "srcl",
 "src/render/sink.c",
-"7465:run->work = 0;",
+"7469:run->work = 0;",
 ";",
 [
 "testRender_vectors",
@@ -105064,7 +105064,7 @@
 "rs-5785-del",
 "srcl",
 "src/render/sink.c",
-"7467:gshscene_job_work(job, run->work);",
+"7471:gshscene_job_work(job, run->work);",
 ";",
 [
 "testRender_vectors",
@@ -105096,7 +105096,7 @@
 "rs-5786-ne",
 "srcl",
 "src/render/sink.c",
-"7468:!=",
+"7472:!=",
 "==",
 [
 "testRender_vectors",
@@ -105128,7 +105128,7 @@
 "rs-5786-neg",
 "srcl",
 "src/render/sink.c",
-"7468:(r != GSHSCENE_OK)",
+"7472:(r != GSHSCENE_OK)",
 "(!(r != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -105160,7 +105160,7 @@
 "rs-5787-eq",
 "srcl",
 "src/render/sink.c",
-"7469:==",
+"7473:==",
 "!=",
 [
 "testRender_vectors",
@@ -105192,7 +105192,7 @@
 "rs-5787-ne",
 "srcl",
 "src/render/sink.c",
-"7469:!=",
+"7473:!=",
 "==",
 [
 "testRender_vectors",
@@ -105224,7 +105224,7 @@
 "rs-5787-neg",
 "srcl",
 "src/render/sink.c",
-"7469:(run->stop_count == 0 && r != GSHSCENE_ERR_REFUSED)",
+"7473:(run->stop_count == 0 && r != GSHSCENE_ERR_REFUSED)",
 "(!(run->stop_count == 0 && r != GSHSCENE_ERR_REFUSED))",
 [
 "testRender_vectors",
@@ -105256,7 +105256,7 @@
 "rs-5788-del",
 "srcl",
 "src/render/sink.c",
-"7470:memcpy(run->stop, chain, count * sizeof *chain);",
+"7474:memcpy(run->stop, chain, count * sizeof *chain);",
 ";",
 [
 "testRender_vectors",
@@ -105288,7 +105288,7 @@
 "rs-5789-del",
 "srcl",
 "src/render/sink.c",
-"7471:run->stop_count = count;",
+"7475:run->stop_count = count;",
 ";",
 [
 "testRender_vectors",
@@ -105320,7 +105320,7 @@
 "rs-5791-del",
 "srcl",
 "src/render/sink.c",
-"7473:finish(run, r, memory);",
+"7477:finish(run, r, memory);",
 ";",
 [
 "testRender_vectors",
@@ -105352,7 +105352,7 @@
 "rs-5794-del",
 "srcl",
 "src/render/sink.c",
-"7476:run->processed++;",
+"7480:run->processed++;",
 ";",
 [
 "testRender_vectors",
@@ -105384,7 +105384,7 @@
 "rs-5795-eq",
 "srcl",
 "src/render/sink.c",
-"7477:==",
+"7481:==",
 "!=",
 [
 "testRender_vectors",
@@ -105416,7 +105416,7 @@
 "rs-5795-neg",
 "srcl",
 "src/render/sink.c",
-"7477:(run->groups_open == 0)",
+"7481:(run->groups_open == 0)",
 "(!(run->groups_open == 0))",
 [
 "testRender_vectors",
@@ -105448,7 +105448,7 @@
 "rs-5796-del",
 "srcl",
 "src/render/sink.c",
-"7478:run->done = run->processed;",
+"7482:run->done = run->processed;",
 ";",
 [
 "testRender_vectors",
@@ -105480,7 +105480,7 @@
 "rs-5798-neg",
 "srcl",
 "src/render/sink.c",
-"7480:(gshscene_job_unit(job, run->processed, run->done))",
+"7484:(gshscene_job_unit(job, run->processed, run->done))",
 "(!(gshscene_job_unit(job, run->processed, run->done)))",
 [
 "testRender_vectors",
@@ -105512,7 +105512,7 @@
 "rs-5799-del",
 "srcl",
 "src/render/sink.c",
-"7481:finish(run, GSHSCENE_ERR_CANCELLED, memory);",
+"7485:finish(run, GSHSCENE_ERR_CANCELLED, memory);",
 ";",
 [
 "testRender_vectors",
@@ -105544,7 +105544,7 @@
 "rs-5803-del",
 "srcl",
 "src/render/sink.c",
-"7485:finish(run, GSHSCENE_OK, memory);",
+"7489:finish(run, GSHSCENE_OK, memory);",
 ";",
 [
 "testRender_vectors",
@@ -105576,7 +105576,7 @@
 "rs-5817-lt",
 "srcl",
 "src/render/sink.c",
-"7499:<",
+"7503:<",
 "<=",
 [
 "testRender_vectors",
@@ -105608,7 +105608,7 @@
 "rs-5838-del",
 "srcl",
 "src/render/sink.c",
-"7520:gshcpu_stroke_cache_destroy(cs->cache);",
+"7524:gshcpu_stroke_cache_destroy(cs->cache);",
 ";",
 [
 "testRender_vectors",
@@ -105640,7 +105640,7 @@
 "rs-5847-eq",
 "srcl",
 "src/render/sink.c",
-"7529:==",
+"7533:==",
 "!=",
 [
 "testRender_vectors",
@@ -105672,7 +105672,7 @@
 "rs-5847-str",
 "srcl",
 "src/render/sink.c",
-"7529:, \"shap",
+"7533:, \"shap",
 ", \"Zhap",
 [
 "testRender_vectors",
@@ -105704,7 +105704,7 @@
 "rs-5853-neg",
 "srcl",
 "src/render/sink.c",
-"7535:(!out)",
+"7539:(!out)",
 "(!(!out))",
 [
 "testRender_vectors",
@@ -105736,7 +105736,7 @@
 "rs-5854-ret",
 "srcl",
 "src/render/sink.c",
-"7536:GSHCPU_ERR_INVALID",
+"7540:GSHCPU_ERR_INVALID",
 "GSHCPU_ERR_LIMIT",
 [
 "testRender_vectors",
@@ -105768,7 +105768,7 @@
 "rs-5856-and",
 "srcl",
 "src/render/sink.c",
-"7538:&&",
+"7542:&&",
 "||",
 [
 "testRender_vectors",
@@ -105800,7 +105800,7 @@
 "rs-5856-neg",
 "srcl",
 "src/render/sink.c",
-"7538:(executor && executor->threads > GSHCPU_EXECUTOR_MAX_THREADS)",
+"7542:(executor && executor->threads > GSHCPU_EXECUTOR_MAX_THREADS)",
 "(!(executor && executor->threads > GSHCPU_EXECUTOR_MAX_THREADS))",
 [
 "testRender_vectors",
@@ -105832,7 +105832,7 @@
 "rs-5859-and",
 "srcl",
 "src/render/sink.c",
-"7541:&&",
+"7545:&&",
 "||",
 [
 "testRender_vectors",
@@ -105864,7 +105864,7 @@
 "rs-5859-gt",
 "srcl",
 "src/render/sink.c",
-"7541:ts > GS",
+"7545:ts > GS",
 "ts >= GS",
 [
 "testRender_vectors",
@@ -105896,7 +105896,7 @@
 "rs-5859-neg",
 "srcl",
 "src/render/sink.c",
-"7541:(limits && limits->max_exact_fragments > GSHCPU_LIMITS_MAX_EXACT_FRAGMENTS)",
+"7545:(limits && limits->max_exact_fragments > GSHCPU_LIMITS_MAX_EXACT_FRAGMENTS)",
 "(!(limits && limits->max_exact_fragments > GSHCPU_LIMITS_MAX_EXACT_FRAGMENTS))",
 [
 "testRender_vectors",
@@ -105928,7 +105928,7 @@
 "rs-5860-ret",
 "srcl",
 "src/render/sink.c",
-"7542:GSHCPU_ERR_INVALID",
+"7546:GSHCPU_ERR_INVALID",
 "GSHCPU_ERR_LIMIT",
 [
 "testRender_vectors",
@@ -105960,7 +105960,7 @@
 "rs-5862-and",
 "srcl",
 "src/render/sink.c",
-"7544:&&",
+"7548:&&",
 "||",
 [
 "testRender_vectors",
@@ -105992,7 +105992,7 @@
 "rs-5862-neg",
 "srcl",
 "src/render/sink.c",
-"7544:(limits && limits->max_union_pieces > GSHCPU_LIMITS_MAX_UNION_PIECES)",
+"7548:(limits && limits->max_union_pieces > GSHCPU_LIMITS_MAX_UNION_PIECES)",
 "(!(limits && limits->max_union_pieces > GSHCPU_LIMITS_MAX_UNION_PIECES))",
 [
 "testRender_vectors",
@@ -106024,7 +106024,7 @@
 "rs-5865-and",
 "srcl",
 "src/render/sink.c",
-"7547:&&",
+"7551:&&",
 "||",
 [
 "testRender_vectors",
@@ -106056,7 +106056,7 @@
 "rs-5865-gt",
 "srcl",
 "src/render/sink.c",
-"7547:gs > GS",
+"7551:gs > GS",
 "gs >= GS",
 [
 "testRender_vectors",
@@ -106088,7 +106088,7 @@
 "rs-5865-neg",
 "srcl",
 "src/render/sink.c",
-"7547:(limits && limits->max_exact_crossings > GSHCPU_LIMITS_MAX_EXACT_CROSSINGS)",
+"7551:(limits && limits->max_exact_crossings > GSHCPU_LIMITS_MAX_EXACT_CROSSINGS)",
 "(!(limits && limits->max_exact_crossings > GSHCPU_LIMITS_MAX_EXACT_CROSSINGS))",
 [
 "testRender_vectors",
@@ -106120,7 +106120,7 @@
 "rs-5866-ret",
 "srcl",
 "src/render/sink.c",
-"7548:GSHCPU_ERR_INVALID",
+"7552:GSHCPU_ERR_INVALID",
 "GSHCPU_ERR_LIMIT",
 [
 "testRender_vectors",
@@ -106152,7 +106152,7 @@
 "rs-5868-and",
 "srcl",
 "src/render/sink.c",
-"7550:&&",
+"7554:&&",
 "||",
 [
 "testRender_vectors",
@@ -106184,7 +106184,7 @@
 "rs-5868-gt",
 "srcl",
 "src/render/sink.c",
-"7550:ge > GS",
+"7554:ge > GS",
 "ge >= GS",
 [
 "testRender_vectors",
@@ -106216,7 +106216,7 @@
 "rs-5868-neg",
 "srcl",
 "src/render/sink.c",
-"7550:(limits && limits->stroke_coverage > GSHCPU_STROKE_COVERAGE_FAST)",
+"7554:(limits && limits->stroke_coverage > GSHCPU_STROKE_COVERAGE_FAST)",
 "(!(limits && limits->stroke_coverage > GSHCPU_STROKE_COVERAGE_FAST))",
 [
 "testRender_vectors",
@@ -106248,7 +106248,7 @@
 "rs-5871-and",
 "srcl",
 "src/render/sink.c",
-"7553:&&",
+"7557:&&",
 "||",
 [
 "testRender_vectors",
@@ -106280,7 +106280,7 @@
 "rs-5871-gt",
 "srcl",
 "src/render/sink.c",
-"7553:ge > GS",
+"7557:ge > GS",
 "ge >= GS",
 [
 "testRender_vectors",
@@ -106312,7 +106312,7 @@
 "rs-5871-neg",
 "srcl",
 "src/render/sink.c",
-"7553:(limits && limits->fill_coverage > GSHCPU_FILL_COVERAGE_FAST)",
+"7557:(limits && limits->fill_coverage > GSHCPU_FILL_COVERAGE_FAST)",
 "(!(limits && limits->fill_coverage > GSHCPU_FILL_COVERAGE_FAST))",
 [
 "testRender_vectors",
@@ -106344,7 +106344,7 @@
 "rs-5874-neg",
 "srcl",
 "src/render/sink.c",
-"7556:(!alloc)",
+"7560:(!alloc)",
 "(!(!alloc))",
 [
 "testRender_vectors",
@@ -106376,7 +106376,7 @@
 "rs-5875-del",
 "srcl",
 "src/render/sink.c",
-"7557:alloc = gshgeom_allocator_default();",
+"7561:alloc = gshgeom_allocator_default();",
 ";",
 [
 "testRender_vectors",
@@ -106408,7 +106408,7 @@
 "rs-5878-neg",
 "srcl",
 "src/render/sink.c",
-"7560:(!cs)",
+"7564:(!cs)",
 "(!(!cs))",
 [
 "testRender_vectors",
@@ -106440,7 +106440,7 @@
 "rs-5879-ret",
 "srcl",
 "src/render/sink.c",
-"7561:GSHCPU_ERR_OOM",
+"7565:GSHCPU_ERR_OOM",
 "GSHCPU_ERR_LIMIT",
 [
 "testRender_vectors",
@@ -106472,7 +106472,7 @@
 "rs-5881-del",
 "srcl",
 "src/render/sink.c",
-"7563:cs->alloc = *alloc;",
+"7567:cs->alloc = *alloc;",
 ";",
 [
 "testRender_vectors",
@@ -106504,7 +106504,7 @@
 "rs-5885-and",
 "srcl",
 "src/render/sink.c",
-"7567:&&",
+"7571:&&",
 "||",
 [
 "testRender_vectors",
@@ -106536,7 +106536,7 @@
 "rs-5885-eq",
 "srcl",
 "src/render/sink.c",
-"7567:==",
+"7571:==",
 "!=",
 [
 "testRender_vectors",
@@ -106568,7 +106568,7 @@
 "rs-5886-and",
 "srcl",
 "src/render/sink.c",
-"7568:&&",
+"7572:&&",
 "||",
 [
 "testRender_vectors",
@@ -106600,7 +106600,7 @@
 "rs-5886-eq",
 "srcl",
 "src/render/sink.c",
-"7568:==",
+"7572:==",
 "!=",
 [
 "testRender_vectors",
@@ -106632,7 +106632,7 @@
 "rs-5887-neg",
 "srcl",
 "src/render/sink.c",
-"7569:(executor && executor->start && executor->wait && executor->threads > 1u)",
+"7573:(executor && executor->start && executor->wait && executor->threads > 1u)",
 "(!(executor && executor->start && executor->wait && executor->threads > 1u))",
 [
 "testRender_vectors",
@@ -106664,7 +106664,7 @@
 "rs-5892-and",
 "srcl",
 "src/render/sink.c",
-"7574:&&",
+"7578:&&",
 "||",
 [
 "testRender_vectors",
@@ -106696,7 +106696,7 @@
 "rs-5894-and",
 "srcl",
 "src/render/sink.c",
-"7576:&&",
+"7580:&&",
 "||",
 [
 "testRender_vectors",
@@ -106728,7 +106728,7 @@
 "rs-5894-del",
 "srcl",
 "src/render/sink.c",
-"7576:cs->max_dimension = limits && limits->max_dimension ? limits->max_dimension : GSHCPU_LIMITS_DEFAULT_MAX_DIMENSION;",
+"7580:cs->max_dimension = limits && limits->max_dimension ? limits->max_dimension : GSHCPU_LIMITS_DEFAULT_MAX_DIMENSION;",
 ";",
 [
 "testRender_vectors",
@@ -106760,7 +106760,7 @@
 "rs-5895-neg",
 "srcl",
 "src/render/sink.c",
-"7577:(cs->max_dimension > GSHCPU_MAX_DIMENSION_CEILING)",
+"7581:(cs->max_dimension > GSHCPU_MAX_DIMENSION_CEILING)",
 "(!(cs->max_dimension > GSHCPU_MAX_DIMENSION_CEILING))",
 [
 "testRender_vectors",
@@ -106792,7 +106792,7 @@
 "rs-5898-and",
 "srcl",
 "src/render/sink.c",
-"7580:&&",
+"7584:&&",
 "||",
 [
 "testRender_vectors",
@@ -106824,7 +106824,7 @@
 "rs-5898-del",
 "srcl",
 "src/render/sink.c",
-"7580:cs->max_bytes = limits && limits->max_bytes ? limits->max_bytes : GSHCPU_LIMITS_DEFAULT_MAX_BYTES;",
+"7584:cs->max_bytes = limits && limits->max_bytes ? limits->max_bytes : GSHCPU_LIMITS_DEFAULT_MAX_BYTES;",
 ";",
 [
 "testRender_vectors",
@@ -106856,7 +106856,7 @@
 "rs-5899-and",
 "srcl",
 "src/render/sink.c",
-"7581:&&",
+"7585:&&",
 "||",
 [
 "testRender_vectors",
@@ -106888,7 +106888,7 @@
 "rs-5899-del",
 "srcl",
 "src/render/sink.c",
-"7581:cs->max_deposits = limits && limits->max_deposits ? limits->max_deposits : GSHCPU_LIMITS_DEFAULT_MAX_DEPOSITS;",
+"7585:cs->max_deposits = limits && limits->max_deposits ? limits->max_deposits : GSHCPU_LIMITS_DEFAULT_MAX_DEPOSITS;",
 ";",
 [
 "testRender_vectors",
@@ -106920,7 +106920,7 @@
 "rs-5900-and",
 "srcl",
 "src/render/sink.c",
-"7582:&&",
+"7586:&&",
 "||",
 [
 "testRender_vectors",
@@ -106952,7 +106952,7 @@
 "rs-5902-and",
 "srcl",
 "src/render/sink.c",
-"7584:&&",
+"7588:&&",
 "||",
 [
 "testRender_vectors",
@@ -106984,7 +106984,7 @@
 "rs-5904-and",
 "srcl",
 "src/render/sink.c",
-"7586:&&",
+"7590:&&",
 "||",
 [
 "testRender_vectors",
@@ -107016,7 +107016,7 @@
 "rs-5906-and",
 "srcl",
 "src/render/sink.c",
-"7588:&&",
+"7592:&&",
 "||",
 [
 "testRender_vectors",
@@ -107048,7 +107048,7 @@
 "rs-5906-del",
 "srcl",
 "src/render/sink.c",
-"7588:cs->max_image_work = limits && limits->max_image_work ? limits->max_image_work : GSHCPU_LIMITS_DEFAULT_MAX_IMAGE_WORK;",
+"7592:cs->max_image_work = limits && limits->max_image_work ? limits->max_image_work : GSHCPU_LIMITS_DEFAULT_MAX_IMAGE_WORK;",
 ";",
 [
 "testRender_vectors",
@@ -107080,7 +107080,7 @@
 "rs-5907-and",
 "srcl",
 "src/render/sink.c",
-"7589:&&",
+"7593:&&",
 "||",
 [
 "testRender_vectors",
@@ -107112,7 +107112,7 @@
 "rs-5907-del",
 "srcl",
 "src/render/sink.c",
-"7589:cs->max_pattern_cells = limits && limits->max_pattern_cells ? limits->max_pattern_cells : GSHCPU_LIMITS_DEFAULT_MAX_PATTERN_CELLS;",
+"7593:cs->max_pattern_cells = limits && limits->max_pattern_cells ? limits->max_pattern_cells : GSHCPU_LIMITS_DEFAULT_MAX_PATTERN_CELLS;",
 ";",
 [
 "testRender_vectors",
@@ -107144,7 +107144,7 @@
 "rs-5908-and",
 "srcl",
 "src/render/sink.c",
-"7590:&&",
+"7594:&&",
 "||",
 [
 "testRender_vectors",
@@ -107176,7 +107176,7 @@
 "rs-5908-del",
 "srcl",
 "src/render/sink.c",
-"7590:cs->max_hatch_lines = limits && limits->max_hatch_lines ? limits->max_hatch_lines : GSHCPU_LIMITS_DEFAULT_MAX_HATCH_LINES;",
+"7594:cs->max_hatch_lines = limits && limits->max_hatch_lines ? limits->max_hatch_lines : GSHCPU_LIMITS_DEFAULT_MAX_HATCH_LINES;",
 ";",
 [
 "testRender_vectors",
@@ -107208,7 +107208,7 @@
 "rs-5909-and",
 "srcl",
 "src/render/sink.c",
-"7591:&&",
+"7595:&&",
 "||",
 [
 "testRender_vectors",
@@ -107240,7 +107240,7 @@
 "rs-5909-del",
 "srcl",
 "src/render/sink.c",
-"7591:cs->max_union_tests = limits && limits->max_union_tests ? limits->max_union_tests : GSHCPU_LIMITS_DEFAULT_MAX_UNION_TESTS;",
+"7595:cs->max_union_tests = limits && limits->max_union_tests ? limits->max_union_tests : GSHCPU_LIMITS_DEFAULT_MAX_UNION_TESTS;",
 ";",
 [
 "testRender_vectors",
@@ -107272,7 +107272,7 @@
 "rs-5910-and",
 "srcl",
 "src/render/sink.c",
-"7592:&&",
+"7596:&&",
 "||",
 [
 "testRender_vectors",
@@ -107304,7 +107304,7 @@
 "rs-5910-del",
 "srcl",
 "src/render/sink.c",
-"7592:cs->max_union_pieces = limits && limits->max_union_pieces ? limits->max_union_pieces : GSHCPU_LIMITS_DEFAULT_MAX_UNION_PIECES;",
+"7596:cs->max_union_pieces = limits && limits->max_union_pieces ? limits->max_union_pieces : GSHCPU_LIMITS_DEFAULT_MAX_UNION_PIECES;",
 ";",
 [
 "testRender_vectors",
@@ -107336,7 +107336,7 @@
 "rs-5911-and",
 "srcl",
 "src/render/sink.c",
-"7593:&&",
+"7597:&&",
 "||",
 [
 "testRender_vectors",
@@ -107368,7 +107368,7 @@
 "rs-5911-del",
 "srcl",
 "src/render/sink.c",
-"7593:cs->union_members = scene_limits && scene_limits->max_clip_members ? scene_limits->max_clip_members : GSHSCENE_LIMITS_DEFAULT_MAX_CLIP_MEMBERS;",
+"7597:cs->union_members = scene_limits && scene_limits->max_clip_members ? scene_limits->max_clip_members : GSHSCENE_LIMITS_DEFAULT_MAX_CLIP_MEMBERS;",
 ";",
 [
 "testRender_vectors",
@@ -107400,7 +107400,7 @@
 "rs-5912-del",
 "srcl",
 "src/render/sink.c",
-"7594:gshgeom_limits_default(&cs->geometry);",
+"7598:gshgeom_limits_default(&cs->geometry);",
 ";",
 [
 "testRender_vectors",
@@ -107432,7 +107432,7 @@
 "rs-5913-and",
 "srcl",
 "src/render/sink.c",
-"7595:&&",
+"7599:&&",
 "||",
 [
 "testRender_vectors",
@@ -107464,7 +107464,7 @@
 "rs-5913-neg",
 "srcl",
 "src/render/sink.c",
-"7595:(limits && limits->max_points)",
+"7599:(limits && limits->max_points)",
 "(!(limits && limits->max_points))",
 [
 "testRender_vectors",
@@ -107496,7 +107496,7 @@
 "rs-5914-del",
 "srcl",
 "src/render/sink.c",
-"7596:cs->geometry.max_points = limits->max_points;",
+"7600:cs->geometry.max_points = limits->max_points;",
 ";",
 [
 "testRender_vectors",
@@ -107528,7 +107528,7 @@
 "rs-5916-neg",
 "srcl",
 "src/render/sink.c",
-"7598:(limits)",
+"7602:(limits)",
 "(!(limits))",
 [
 "testRender_vectors",
@@ -107560,7 +107560,7 @@
 "rs-5917-del",
 "srcl",
 "src/render/sink.c",
-"7599:cs->geometry.max_dash_steps = limits->max_dash_steps;",
+"7603:cs->geometry.max_dash_steps = limits->max_dash_steps;",
 ";",
 [
 "testRender_vectors",
@@ -135688,7 +135688,7 @@
 "rs-4782-neg",
 "srcl",
 "src/render/sink.c",
-"5158:(gshscene_filter_axis_aligned(composed))",
+"5162:(gshscene_filter_axis_aligned(composed))",
 "(!(gshscene_filter_axis_aligned(composed)))",
 [
 "testRender_vectors",
@@ -135720,7 +135720,7 @@
 "rs-4788-eq",
 "srcl",
 "src/render/sink.c",
-"5164:==",
+"5168:==",
 "!=",
 [
 "testRender_vectors",
@@ -135752,7 +135752,7 @@
 "rs-4788-neg",
 "srcl",
 "src/render/sink.c",
-"5164:(!(sx > 0.0) || !(sy > 0.0) || det == 0.0)",
+"5168:(!(sx > 0.0) || !(sy > 0.0) || det == 0.0)",
 "(!(!(sx > 0.0) || !(sy > 0.0) || det == 0.0))",
 [
 "testRender_vectors",
@@ -135784,7 +135784,7 @@
 "rs-4791-del",
 "srcl",
 "src/render/sink.c",
-"5167:k->on = 1;",
+"5171:k->on = 1;",
 ";",
 [
 "testRender_vectors",
@@ -135816,7 +135816,7 @@
 "rs-4792-deln",
 "srcl",
 "src/render/sink.c",
-"5168:k->n[0] = a / sx;",
+"5172:k->n[0] = a / sx;",
 ";",
 [
 "testRender_vectors",
@@ -135848,7 +135848,7 @@
 "rs-4793-del",
 "srcl",
 "src/render/sink.c",
-"5169:k->n[1] = b / sy;",
+"5173:k->n[1] = b / sy;",
 ";",
 [
 "testRender_vectors",
@@ -135880,7 +135880,7 @@
 "rs-4794-del",
 "srcl",
 "src/render/sink.c",
-"5170:k->n[2] = c / sx;",
+"5174:k->n[2] = c / sx;",
 ";",
 [
 "testRender_vectors",
@@ -135912,7 +135912,7 @@
 "rs-4795-del",
 "srcl",
 "src/render/sink.c",
-"5171:k->n[3] = d / sy;",
+"5175:k->n[3] = d / sy;",
 ";",
 [
 "testRender_vectors",
@@ -135944,7 +135944,7 @@
 "rs-4797-del",
 "srcl",
 "src/render/sink.c",
-"5173:k->ninv[0] = k->n[3] / ndet;",
+"5177:k->ninv[0] = k->n[3] / ndet;",
 ";",
 [
 "testRender_vectors",
@@ -135976,7 +135976,7 @@
 "rs-4798-del",
 "srcl",
 "src/render/sink.c",
-"5174:k->ninv[1] = -k->n[1] / ndet;",
+"5178:k->ninv[1] = -k->n[1] / ndet;",
 ";",
 [
 "testRender_vectors",
@@ -136008,7 +136008,7 @@
 "rs-4799-del",
 "srcl",
 "src/render/sink.c",
-"5175:k->ninv[2] = -k->n[2] / ndet;",
+"5179:k->ninv[2] = -k->n[2] / ndet;",
 ";",
 [
 "testRender_vectors",
@@ -136040,7 +136040,7 @@
 "rs-4800-del",
 "srcl",
 "src/render/sink.c",
-"5176:k->ninv[3] = k->n[0] / ndet;",
+"5180:k->ninv[3] = k->n[0] / ndet;",
 ";",
 [
 "testRender_vectors",
@@ -136072,7 +136072,7 @@
 "rs-4801-del",
 "srcl",
 "src/render/sink.c",
-"5177:k->c[0] = (gshcpu_render_i2d(region.x0) + gshcpu_render_i2d(region.x1)) / 2.0;",
+"5181:k->c[0] = (gshcpu_render_i2d(region.x0) + gshcpu_render_i2d(region.x1)) / 2.0;",
 ";",
 [
 "testRender_vectors",
@@ -136104,7 +136104,7 @@
 "rs-4802-del",
 "srcl",
 "src/render/sink.c",
-"5178:k->c[1] = (gshcpu_render_i2d(region.y0) + gshcpu_render_i2d(region.y1)) / 2.0;",
+"5182:k->c[1] = (gshcpu_render_i2d(region.y0) + gshcpu_render_i2d(region.y1)) / 2.0;",
 ";",
 [
 "testRender_vectors",
@@ -136136,7 +136136,7 @@
 "rs-4810-del",
 "srcl",
 "src/render/sink.c",
-"5186:lo[0] = qx < lo[0] ? qx : lo[0];",
+"5190:lo[0] = qx < lo[0] ? qx : lo[0];",
 ";",
 [
 "testRender_vectors",
@@ -136168,7 +136168,7 @@
 "rs-4811-del",
 "srcl",
 "src/render/sink.c",
-"5187:hi[0] = qx > hi[0] ? qx : hi[0];",
+"5191:hi[0] = qx > hi[0] ? qx : hi[0];",
 ";",
 [
 "testRender_vectors",
@@ -136200,7 +136200,7 @@
 "rs-4812-del",
 "srcl",
 "src/render/sink.c",
-"5188:lo[1] = qy < lo[1] ? qy : lo[1];",
+"5192:lo[1] = qy < lo[1] ? qy : lo[1];",
 ";",
 [
 "testRender_vectors",
@@ -136232,7 +136232,7 @@
 "rs-4813-del",
 "srcl",
 "src/render/sink.c",
-"5189:hi[1] = qy > hi[1] ? qy : hi[1];",
+"5193:hi[1] = qy > hi[1] ? qy : hi[1];",
 ";",
 [
 "testRender_vectors",
@@ -136264,7 +136264,7 @@
 "rs-4815-neg",
 "srcl",
 "src/render/sink.c",
-"5191:(!(hi[0] - lo[0] < 1e7) || !(hi[1] - lo[1] < 1e7))",
+"5195:(!(hi[0] - lo[0] < 1e7) || !(hi[1] - lo[1] < 1e7))",
 "(!(!(hi[0] - lo[0] < 1e7) || !(hi[1] - lo[1] < 1e7)))",
 [
 "testRender_vectors",
@@ -136296,7 +136296,7 @@
 "rs-4818-del",
 "srcl",
 "src/render/sink.c",
-"5194:k->q.x0 = gshcpu_render_d2i(gmath_floor(lo[0])) - 1;",
+"5198:k->q.x0 = gshcpu_render_d2i(gmath_floor(lo[0])) - 1;",
 ";",
 [
 "testRender_vectors",
@@ -136328,7 +136328,7 @@
 "rs-4819-del",
 "srcl",
 "src/render/sink.c",
-"5195:k->q.y0 = gshcpu_render_d2i(gmath_floor(lo[1])) - 1;",
+"5199:k->q.y0 = gshcpu_render_d2i(gmath_floor(lo[1])) - 1;",
 ";",
 [
 "testRender_vectors",
@@ -136360,7 +136360,7 @@
 "rs-4820-del",
 "srcl",
 "src/render/sink.c",
-"5196:k->q.x1 = gshcpu_render_d2i(gmath_ceil(hi[0])) + 1;",
+"5200:k->q.x1 = gshcpu_render_d2i(gmath_ceil(hi[0])) + 1;",
 ";",
 [
 "testRender_vectors",
@@ -136392,7 +136392,7 @@
 "rs-4821-del",
 "srcl",
 "src/render/sink.c",
-"5197:k->q.y1 = gshcpu_render_d2i(gmath_ceil(hi[1])) + 1;",
+"5201:k->q.y1 = gshcpu_render_d2i(gmath_ceil(hi[1])) + 1;",
 ";",
 [
 "testRender_vectors",
@@ -136424,7 +136424,7 @@
 "rs-4824-del",
 "srcl",
 "src/render/sink.c",
-"5200:gshgeom_map_identity(2, &k->map);",
+"5204:gshgeom_map_identity(2, &k->map);",
 ";",
 [
 "testRender_vectors",
@@ -136456,7 +136456,7 @@
 "rs-4825-del",
 "srcl",
 "src/render/sink.c",
-"5201:k->map.m[0][0] = sx;",
+"5205:k->map.m[0][0] = sx;",
 ";",
 [
 "testRender_vectors",
@@ -136488,7 +136488,7 @@
 "rs-4826-del",
 "srcl",
 "src/render/sink.c",
-"5202:k->map.m[1][1] = sy;",
+"5206:k->map.m[1][1] = sy;",
 ";",
 [
 "testRender_vectors",
@@ -136520,7 +136520,7 @@
 "rs-4827-del",
 "srcl",
 "src/render/sink.c",
-"5203:k->map.t[0] = k->ninv[0] * tx + k->ninv[1] * ty;",
+"5207:k->map.t[0] = k->ninv[0] * tx + k->ninv[1] * ty;",
 ";",
 [
 "testRender_vectors",
@@ -136552,7 +136552,7 @@
 "rs-4828-del",
 "srcl",
 "src/render/sink.c",
-"5204:k->map.t[1] = k->ninv[2] * tx + k->ninv[3] * ty;",
+"5208:k->map.t[1] = k->ninv[2] * tx + k->ninv[3] * ty;",
 ";",
 [
 "testRender_vectors",
@@ -136584,7 +136584,7 @@
 "rs-4838-deln",
 "srcl",
 "src/render/sink.c",
-"5214:out[0] = out[1] = out[2] = out[3] = 0.0;",
+"5218:out[0] = out[1] = out[2] = out[3] = 0.0;",
 ";",
 [
 "testRender_vectors",
@@ -136616,7 +136616,7 @@
 "rs-4839-lt",
 "srcl",
 "src/render/sink.c",
-"5215:<",
+"5219:<",
 "<=",
 [
 "testRender_vectors",
@@ -136648,7 +136648,7 @@
 "rs-4840-lt",
 "srcl",
 "src/render/sink.c",
-"5216:<",
+"5220:<",
 "<=",
 [
 "testRender_vectors",
@@ -136680,7 +136680,7 @@
 "rs-4842-ge2",
 "srcl",
 "src/render/sink.c",
-"5218:py >= r.",
+"5222:py >= r.",
 "py > r.",
 [
 "testRender_vectors",
@@ -136712,7 +136712,7 @@
 "rs-4842-neg",
 "srcl",
 "src/render/sink.c",
-"5218:(px < r.x0 || px >= r.x1 || py < r.y0 || py >= r.y1)",
+"5222:(px < r.x0 || px >= r.x1 || py < r.y0 || py >= r.y1)",
 "(!(px < r.x0 || px >= r.x1 || py < r.y0 || py >= r.y1))",
 [
 "testRender_vectors",
@@ -136744,7 +136744,7 @@
 "rs-4847-lt",
 "srcl",
 "src/render/sink.c",
-"5223:<",
+"5227:<",
 "<=",
 [
 "testRender_vectors",
@@ -136776,7 +136776,7 @@
 "rs-4858-neg",
 "srcl",
 "src/render/sink.c",
-"5234:(!canon_plan(composed, region, &k))",
+"5238:(!canon_plan(composed, region, &k))",
 "(!(!canon_plan(composed, region, &k)))",
 [
 "testRender_vectors",
@@ -136808,7 +136808,7 @@
 "rs-4861-neg",
 "srcl",
 "src/render/sink.c",
-"5237:(!k.on)",
+"5241:(!k.on)",
 "(!(!k.on))",
 [
 "testRender_vectors",
@@ -136840,7 +136840,7 @@
 "rs-4866-eq",
 "srcl",
 "src/render/sink.c",
-"5242:wq == 0 ",
+"5246:wq == 0 ",
 "wq != 0 ",
 [
 "testRender_vectors",
@@ -136872,7 +136872,7 @@
 "rs-4866-eq2",
 "srcl",
 "src/render/sink.c",
-"5242:hq == 0 ",
+"5246:hq == 0 ",
 "hq != 0 ",
 [
 "testRender_vectors",
@@ -136904,7 +136904,7 @@
 "rs-4866-neg",
 "srcl",
 "src/render/sink.c",
-"5242:(wq == 0 || hq == 0 || wq > SIZE_MAX / hq || wq * hq > 16u * (rw * rh + 64u))",
+"5246:(wq == 0 || hq == 0 || wq > SIZE_MAX / hq || wq * hq > 16u * (rw * rh + 64u))",
 "(!(wq == 0 || hq == 0 || wq > SIZE_MAX / hq || wq * hq > 16u * (rw * rh + 64u)))",
 [
 "testRender_vectors",
@@ -136936,7 +136936,7 @@
 "rs-4871-eq",
 "srcl",
 "src/render/sink.c",
-"5247:==",
+"5251:==",
 "!=",
 [
 "testRender_vectors",
@@ -136968,7 +136968,7 @@
 "rs-4871-deln",
 "srcl",
 "src/render/sink.c",
-"5247:slots += fl->primitives[i].kind == GSHSCENE_FILTER_IMAGE && fl->primitives[i].use_picture;",
+"5251:slots += fl->primitives[i].kind == GSHSCENE_FILTER_IMAGE && fl->primitives[i].use_picture;",
 ";",
 [
 "testRender_vectors",
@@ -137000,7 +137000,7 @@
 "rs-4873-neg",
 "srcl",
 "src/render/sink.c",
-"5249:(!gcu_safe_mul_size(wq * hq * 4u, 1u + slots, canon_doubles))",
+"5253:(!gcu_safe_mul_size(wq * hq * 4u, 1u + slots, canon_doubles))",
 "(!(!gcu_safe_mul_size(wq * hq * 4u, 1u + slots, canon_doubles)))",
 [
 "testRender_vectors",
@@ -137032,7 +137032,7 @@
 "rs-4877-eq",
 "srcl",
 "src/render/sink.c",
-"5253:==",
+"5257:==",
 "!=",
 [
 "testRender_vectors",
@@ -137064,7 +137064,7 @@
 "rs-4889-ne",
 "srcl",
 "src/render/sink.c",
-"5303:!=",
+"5307:!=",
 "==",
 [
 "testRender_vectors",
@@ -137096,7 +137096,7 @@
 "rs-4889-neg",
 "srcl",
 "src/render/sink.c",
-"5303:(gshscene_resource_filter(filter, &fl) != GSHSCENE_OK)",
+"5307:(gshscene_resource_filter(filter, &fl) != GSHSCENE_OK)",
 "(!(gshscene_resource_filter(filter, &fl) != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -137128,7 +137128,7 @@
 "rs-4899-eq",
 "srcl",
 "src/render/sink.c",
-"5318:==",
+"5322:==",
 "!=",
 [
 "testRender_vectors",
@@ -137160,7 +137160,7 @@
 "rs-4899-negn",
 "srcl",
 "src/render/sink.c",
-"5318:(need == SIZE_MAX || need > SIZE_MAX / sizeof(double))",
+"5322:(need == SIZE_MAX || need > SIZE_MAX / sizeof(double))",
 "(!(need == SIZE_MAX || need > SIZE_MAX / sizeof(double)))",
 [
 "testRender_vectors",
@@ -137192,7 +137192,7 @@
 "rs-4903-deln",
 "srcl",
 "src/render/sink.c",
-"5322:canon_plan(&composed, canvas, &k);",
+"5326:canon_plan(&composed, canvas, &k);",
 ";",
 [
 "testRender_vectors",
@@ -137224,7 +137224,7 @@
 "rs-4907-del",
 "srcl",
 "src/render/sink.c",
-"5326:memset(slot_dev, 0, sizeof slot_dev);",
+"5330:memset(slot_dev, 0, sizeof slot_dev);",
 ";",
 [
 "testRender_vectors",
@@ -137256,7 +137256,7 @@
 "rs-4911-neg",
 "srcl",
 "src/render/sink.c",
-"5330:(fl.picture)",
+"5334:(fl.picture)",
 "(!(fl.picture))",
 [
 "testRender_vectors",
@@ -137288,7 +137288,7 @@
 "rs-4914-ne",
 "srcl",
 "src/render/sink.c",
-"5333:!=",
+"5337:!=",
 "==",
 [
 "testRender_vectors",
@@ -137320,7 +137320,7 @@
 "rs-4914-neg",
 "srcl",
 "src/render/sink.c",
-"5333:(fl.primitives[i].kind != GSHSCENE_FILTER_IMAGE || !fl.primitives[i].use_picture)",
+"5337:(fl.primitives[i].kind != GSHSCENE_FILTER_IMAGE || !fl.primitives[i].use_picture)",
 "(!(fl.primitives[i].kind != GSHSCENE_FILTER_IMAGE || !fl.primitives[i].use_picture))",
 [
 "testRender_vectors",
@@ -137352,7 +137352,7 @@
 "rs-4918-eq",
 "srcl",
 "src/render/sink.c",
-"5337:==",
+"5341:==",
 "!=",
 [
 "testRender_vectors",
@@ -137384,7 +137384,7 @@
 "rs-4918-neg",
 "srcl",
 "src/render/sink.c",
-"5337:(sr == GSHSCENE_OK)",
+"5341:(sr == GSHSCENE_OK)",
 "(!(sr == GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -137416,7 +137416,7 @@
 "rs-4919-del",
 "srcl",
 "src/render/sink.c",
-"5338:drawn++;",
+"5342:drawn++;",
 ";",
 [
 "testRender_vectors",
@@ -137448,7 +137448,7 @@
 "rs-4921-del",
 "srcl",
 "src/render/sink.c",
-"5340:slot_dev[i] = run->frames[run->top].layer;",
+"5344:slot_dev[i] = run->frames[run->top].layer;",
 ";",
 [
 "testRender_vectors",
@@ -137480,7 +137480,7 @@
 "rs-4932-neg",
 "srcl",
 "src/render/sink.c",
-"5356:(!scratch)",
+"5360:(!scratch)",
 "(!(!scratch))",
 [
 "testRender_vectors",
@@ -137512,7 +137512,7 @@
 "rs-4938-neg",
 "srcl",
 "src/render/sink.c",
-"5362:(!k.on)",
+"5366:(!k.on)",
 "(!(!k.on))",
 [
 "testRender_vectors",
@@ -137544,7 +137544,7 @@
 "rs-4957-neg",
 "srcl",
 "src/render/sink.c",
-"5381:(!slot_dev[p])",
+"5385:(!slot_dev[p])",
 "(!(!slot_dev[p]))",
 [
 "testRender_vectors",
@@ -137576,7 +137576,7 @@
 "rs-4969-del",
 "srcl",
 "src/render/sink.c",
-"5393:slot_q[p] = dst;",
+"5397:slot_q[p] = dst;",
 ";",
 [
 "testRender_vectors",
@@ -137608,7 +137608,7 @@
 "rs-4973-eq",
 "srcl",
 "src/render/sink.c",
-"5397:==",
+"5401:==",
 "!=",
 [
 "testRender_vectors",
@@ -137640,7 +137640,7 @@
 "rs-4973-neg",
 "srcl",
 "src/render/sink.c",
-"5397:(r == GSHCPU_OK)",
+"5401:(r == GSHCPU_OK)",
 "(!(r == GSHCPU_OK))",
 [
 "testRender_vectors",
@@ -137672,7 +137672,7 @@
 "rs-4976-lt",
 "srcl",
 "src/render/sink.c",
-"5400:<",
+"5404:<",
 "<=",
 [
 "testRender_vectors",
@@ -137704,7 +137704,7 @@
 "rs-4988-ne",
 "srcl",
 "src/render/sink.c",
-"5412:!=",
+"5416:!=",
 "==",
 [
 "testRender_vectors",
@@ -137736,7 +137736,7 @@
 "rs-4988-neg",
 "srcl",
 "src/render/sink.c",
-"5412:(r != GSHCPU_OK)",
+"5416:(r != GSHCPU_OK)",
 "(!(r != GSHCPU_OK))",
 [
 "testRender_vectors",
@@ -137768,7 +137768,7 @@
 "rs-4991-eqn",
 "srcl",
 "src/render/sink.c",
-"5415:==",
+"5419:==",
 "!=",
 [
 "testRender_vectors",
@@ -137800,7 +137800,7 @@
 "rs-4991-negn",
 "srcl",
 "src/render/sink.c",
-"5415:(gshcpu_render_pixel_bytes(run->format) == 4u)",
+"5419:(gshcpu_render_pixel_bytes(run->format) == 4u)",
 "(!(gshcpu_render_pixel_bytes(run->format) == 4u))",
 [
 "testRender_vectors",
@@ -137832,7 +137832,7 @@
 "rs-4995-lt",
 "srcl",
 "src/render/sink.c",
-"5419:<",
+"5423:<",
 "<=",
 [
 "testRender_vectors",
@@ -137864,7 +137864,7 @@
 "rs-4997-neg",
 "srcl",
 "src/render/sink.c",
-"5421:(v[3] * 255.0 < 0.5)",
+"5425:(v[3] * 255.0 < 0.5)",
 "(!(v[3] * 255.0 < 0.5))",
 [
 "testRender_vectors",
@@ -137896,7 +137896,7 @@
 "rs-4998-del",
 "srcl",
 "src/render/sink.c",
-"5422:v[0] = v[1] = v[2] = v[3] = 0.0;",
+"5426:v[0] = v[1] = v[2] = v[3] = 0.0;",
 ";",
 [
 "testRender_vectors",
@@ -137928,7 +137928,7 @@
 "rs-5038-ne",
 "srcl",
 "src/render/sink.c",
-"5468:!=",
+"5472:!=",
 "==",
 [
 "testRender_vectors",
@@ -137960,7 +137960,7 @@
 "rs-5040-lt",
 "srcl",
 "src/render/sink.c",
-"5470:<",
+"5474:<",
 "<=",
 [
 "testRender_vectors",
@@ -137992,7 +137992,7 @@
 "rs-5041-lt",
 "srcl",
 "src/render/sink.c",
-"5471:<",
+"5475:<",
 "<=",
 [
 "testRender_vectors",
@@ -138024,7 +138024,7 @@
 "rs-5045-lt",
 "srcl",
 "src/render/sink.c",
-"5475:<",
+"5479:<",
 "<=",
 [
 "testRender_vectors",
@@ -138056,7 +138056,7 @@
 "rs-5047-ne",
 "srcl",
 "src/render/sink.c",
-"5477:!=",
+"5481:!=",
 "==",
 [
 "testRender_vectors",
@@ -138088,7 +138088,7 @@
 "rs-5047-neg",
 "srcl",
 "src/render/sink.c",
-"5477:(m8 != 255u)",
+"5481:(m8 != 255u)",
 "(!(m8 != 255u))",
 [
 "testRender_vectors",
@@ -138120,7 +138120,7 @@
 "rs-5055-ne",
 "srcl",
 "src/render/sink.c",
-"5485:!=",
+"5489:!=",
 "==",
 [
 "testRender_vectors",
@@ -138152,7 +138152,7 @@
 "rs-5055-neg",
 "srcl",
 "src/render/sink.c",
-"5485:(r != GSHSCENE_OK)",
+"5489:(r != GSHSCENE_OK)",
 "(!(r != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -138184,7 +138184,7 @@
 "rs-5067-ne",
 "srcl",
 "src/render/sink.c",
-"5497:!=",
+"5501:!=",
 "==",
 [
 "testRender_vectors",
@@ -138216,7 +138216,7 @@
 "rs-5069-neg",
 "srcl",
 "src/render/sink.c",
-"5499:(masked)",
+"5503:(masked)",
 "(!(masked))",
 [
 "testRender_vectors",
@@ -138248,7 +138248,7 @@
 "rs-5079-lt",
 "srcl",
 "src/render/sink.c",
-"5509:<",
+"5513:<",
 "<=",
 [
 "testRender_vectors",
@@ -138280,7 +138280,7 @@
 "rs-5080-lt",
 "srcl",
 "src/render/sink.c",
-"5510:<",
+"5514:<",
 "<=",
 [
 "testRender_vectors",
@@ -138312,7 +138312,7 @@
 "rs-5082-eq",
 "srcl",
 "src/render/sink.c",
-"5512:==",
+"5516:==",
 "!=",
 [
 "testRender_vectors",
@@ -138344,7 +138344,7 @@
 "rs-5082-neg",
 "srcl",
 "src/render/sink.c",
-"5512:(m8 == 0)",
+"5516:(m8 == 0)",
 "(!(m8 == 0))",
 [
 "testRender_vectors",
@@ -138376,7 +138376,7 @@
 "rs-5087-neg",
 "srcl",
 "src/render/sink.c",
-"5517:(masked)",
+"5521:(masked)",
 "(!(masked))",
 [
 "testRender_vectors",
@@ -138408,7 +138408,7 @@
 "rs-5093-lt",
 "srcl",
 "src/render/sink.c",
-"5523:<",
+"5527:<",
 "<=",
 [
 "testRender_vectors",
@@ -138440,7 +138440,7 @@
 "rs-5104-neg",
 "srcl",
 "src/render/sink.c",
-"5534:(masked)",
+"5538:(masked)",
 "(!(masked))",
 [
 "testRender_vectors",
@@ -138472,7 +138472,7 @@
 "rs-5111-and",
 "srcl",
 "src/render/sink.c",
-"5541:&&",
+"5545:&&",
 "||",
 [
 "testRender_vectors",
@@ -138504,7 +138504,7 @@
 "rs-5111-eq",
 "srcl",
 "src/render/sink.c",
-"5541:==",
+"5545:==",
 "!=",
 [
 "testRender_vectors",
@@ -138536,7 +138536,7 @@
 "rs-5111-neg",
 "srcl",
 "src/render/sink.c",
-"5541:(run->frames[run->top].group.filter && run->frames[run->top].group.filter_mode == (uint32_t)GSHSCENE_FILTER_MODE_OWN)",
+"5545:(run->frames[run->top].group.filter && run->frames[run->top].group.filter_mode == (uint32_t)GSHSCENE_FILTER_MODE_OWN)",
 "(!(run->frames[run->top].group.filter && run->frames[run->top].group.filter_mode == (uint32_t)GSHSCENE_FILTER_MODE_OWN))",
 [
 "testRender_vectors",
@@ -138568,7 +138568,7 @@
 "rs-5113-ne",
 "srcl",
 "src/render/sink.c",
-"5543:!=",
+"5547:!=",
 "==",
 [
 "testRender_vectors",
@@ -138600,7 +138600,7 @@
 "rs-5113-neg",
 "srcl",
 "src/render/sink.c",
-"5543:(r != GSHSCENE_OK)",
+"5547:(r != GSHSCENE_OK)",
 "(!(r != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -138632,7 +138632,7 @@
 "rs-5476-ne",
 "srcl",
 "src/render/sink.c",
-"5969:!=",
+"5973:!=",
 "==",
 [
 "testRender_vectors",
@@ -138664,7 +138664,7 @@
 "rs-5738-eq",
 "srcl",
 "src/render/sink.c",
-"6231:==",
+"6235:==",
 "!=",
 [
 "testRender_vectors",
@@ -138696,7 +138696,7 @@
 "rs-5738-neg",
 "srcl",
 "src/render/sink.c",
-"6231:(each == 0)",
+"6235:(each == 0)",
 "(!(each == 0))",
 [
 "testRender_vectors",
@@ -138728,7 +138728,7 @@
 "rs-5743-neg",
 "srcl",
 "src/render/sink.c",
-"6236:(L->n_copies > room / each)",
+"6240:(L->n_copies > room / each)",
 "(!(L->n_copies > room / each))",
 [
 "testRender_vectors",
@@ -138760,7 +138760,7 @@
 "rs-5758-or",
 "srcl",
 "src/render/sink.c",
-"6251:||",
+"6255:||",
 "&&",
 [
 "testRender_vectors",
@@ -138792,7 +138792,7 @@
 "rs-5758-eq2",
 "srcl",
 "src/render/sink.c",
-"6251: kind == GSHSC",
+"6255: kind == GSHSC",
 " kind != GSHSC",
 [
 "testRender_vectors",
@@ -138824,7 +138824,7 @@
 "rs-5758-neg",
 "srcl",
 "src/render/sink.c",
-"6251:(kind == GSHSCENE_RESOURCE_PLANE || kind == GSHSCENE_RESOURCE_CLIP_UNION)",
+"6255:(kind == GSHSCENE_RESOURCE_PLANE || kind == GSHSCENE_RESOURCE_CLIP_UNION)",
 "(!(kind == GSHSCENE_RESOURCE_PLANE || kind == GSHSCENE_RESOURCE_CLIP_UNION))",
 [
 "testRender_vectors",
@@ -138856,7 +138856,7 @@
 "rs-5768-del",
 "srcl",
 "src/render/sink.c",
-"6261:gshcpu_render_geometry_release(&g, run->item_alloc);",
+"6265:gshcpu_render_geometry_release(&g, run->item_alloc);",
 ";",
 [
 "testRender_vectors",
@@ -138888,7 +138888,7 @@
 "rs-5769-ne",
 "srcl",
 "src/render/sink.c",
-"6262:!=",
+"6266:!=",
 "==",
 [
 "testRender_vectors",
@@ -138920,7 +138920,7 @@
 "rs-5769-neg",
 "srcl",
 "src/render/sink.c",
-"6262:(r != GSHCPU_OK)",
+"6266:(r != GSHCPU_OK)",
 "(!(r != GSHCPU_OK))",
 [
 "testRender_vectors",
@@ -138952,7 +138952,7 @@
 "rs-5770-eq",
 "srcl",
 "src/render/sink.c",
-"6263:==",
+"6267:==",
 "!=",
 [
 "testRender_vectors",
@@ -138984,7 +138984,7 @@
 "rs-5779-lt",
 "srcl",
 "src/render/sink.c",
-"6272:<",
+"6276:<",
 "<=",
 [
 "testRender_vectors",
@@ -139016,7 +139016,7 @@
 "rs-5817-eq",
 "srcl",
 "src/render/sink.c",
-"6310:==",
+"6314:==",
 "!=",
 [
 "testRender_vectors",
@@ -139048,7 +139048,7 @@
 "rs-5817-neg",
 "srcl",
 "src/render/sink.c",
-"6310:(weighed == GSHSCENE_OK)",
+"6314:(weighed == GSHSCENE_OK)",
 "(!(weighed == GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -139080,7 +139080,7 @@
 "rs-5821-eq",
 "srcl",
 "src/render/sink.c",
-"6314:==",
+"6318:==",
 "!=",
 [
 "testRender_vectors",
@@ -139112,7 +139112,7 @@
 "rs-5821-neg",
 "srcl",
 "src/render/sink.c",
-"6314:(weighed == GSHSCENE_OK)",
+"6318:(weighed == GSHSCENE_OK)",
 "(!(weighed == GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -139144,7 +139144,7 @@
 "rs-5824-ne",
 "srcl",
 "src/render/sink.c",
-"6317:!=",
+"6321:!=",
 "==",
 [
 "testRender_vectors",
@@ -139176,7 +139176,7 @@
 "rs-5824-neg",
 "srcl",
 "src/render/sink.c",
-"6317:(weighed != GSHSCENE_OK)",
+"6321:(weighed != GSHSCENE_OK)",
 "(!(weighed != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -139208,7 +139208,7 @@
 "rs-5889-le",
 "srcl",
 "src/render/sink.c",
-"6382:<=",
+"6386:<=",
 "<",
 [
 "testRender_vectors",
@@ -139240,7 +139240,7 @@
 "rs-5889-neg",
 "srcl",
 "src/render/sink.c",
-"6382:(L->walks <= 1)",
+"6386:(L->walks <= 1)",
 "(!(L->walks <= 1))",
 [
 "testRender_vectors",
@@ -139272,7 +139272,7 @@
 "rs-5892-eq",
 "srcl",
 "src/render/sink.c",
-"6385:==",
+"6389:==",
 "!=",
 [
 "testRender_vectors",
@@ -139304,7 +139304,7 @@
 "rs-5892-neg",
 "srcl",
 "src/render/sink.c",
-"6385:(weighed == GSHSCENE_OK)",
+"6389:(weighed == GSHSCENE_OK)",
 "(!(weighed == GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -139336,7 +139336,7 @@
 "rs-5896-ne",
 "srcl",
 "src/render/sink.c",
-"6389:!=",
+"6393:!=",
 "==",
 [
 "testRender_vectors",
@@ -139368,7 +139368,7 @@
 "rs-5896-neg",
 "srcl",
 "src/render/sink.c",
-"6389:(weighed != GSHSCENE_OK)",
+"6393:(weighed != GSHSCENE_OK)",
 "(!(weighed != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -139400,7 +139400,7 @@
 "rs-5942-del",
 "srcl",
 "src/render/sink.c",
-"6435:run->maps[u->count - 1] = u->item->map;",
+"6439:run->maps[u->count - 1] = u->item->map;",
 ";",
 [
 "testRender_vectors",
@@ -139432,7 +139432,7 @@
 "rs-5943-ne",
 "srcl",
 "src/render/sink.c",
-"6436:!=",
+"6440:!=",
 "==",
 [
 "testRender_vectors",
@@ -139464,7 +139464,7 @@
 "rs-5943-neg",
 "srcl",
 "src/render/sink.c",
-"6436:(gshgeom_map_compose_chain(run->maps, u->count, &L->base0, &composed) != GSHGEOM_OK)",
+"6440:(gshgeom_map_compose_chain(run->maps, u->count, &L->base0, &composed) != GSHGEOM_OK)",
 "(!(gshgeom_map_compose_chain(run->maps, u->count, &L->base0, &composed) != GSHGEOM_OK))",
 [
 "testRender_vectors",
@@ -139496,7 +139496,7 @@
 "rs-5949-and",
 "srcl",
 "src/render/sink.c",
-"6442:&&",
+"6446:&&",
 "||",
 [
 "testRender_vectors",
@@ -139528,7 +139528,7 @@
 "rs-5953-ne",
 "srcl",
 "src/render/sink.c",
-"6446:!=",
+"6450:!=",
 "==",
 [
 "testRender_vectors",
@@ -139560,7 +139560,7 @@
 "rs-5953-neg",
 "srcl",
 "src/render/sink.c",
-"6446:(opened != GSHCPU_OK)",
+"6450:(opened != GSHCPU_OK)",
 "(!(opened != GSHCPU_OK))",
 [
 "testRender_vectors",
@@ -139592,7 +139592,7 @@
 "rs-5954-eq",
 "srcl",
 "src/render/sink.c",
-"6447:==",
+"6451:==",
 "!=",
 [
 "testRender_vectors",
@@ -139624,7 +139624,7 @@
 "rs-6012-ne",
 "srcl",
 "src/render/sink.c",
-"6505:!=",
+"6509:!=",
 "==",
 [
 "testRender_vectors",
@@ -139656,7 +139656,7 @@
 "rs-6067-eq",
 "srcl",
 "src/render/sink.c",
-"6560:==",
+"6564:==",
 "!=",
 [
 "testRender_vectors",
@@ -139688,7 +139688,7 @@
 "rs-6067-neg",
 "srcl",
 "src/render/sink.c",
-"6560:(weighed == GSHSCENE_OK)",
+"6564:(weighed == GSHSCENE_OK)",
 "(!(weighed == GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -139720,7 +139720,7 @@
 "rs-6070-ne",
 "srcl",
 "src/render/sink.c",
-"6563:!=",
+"6567:!=",
 "==",
 [
 "testRender_vectors",
@@ -139752,7 +139752,7 @@
 "rs-6070-neg",
 "srcl",
 "src/render/sink.c",
-"6563:(weighed != GSHSCENE_OK)",
+"6567:(weighed != GSHSCENE_OK)",
 "(!(weighed != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -139784,7 +139784,7 @@
 "rs-6328-neg",
 "srcl",
 "src/render/sink.c",
-"6872:(pt.overflow)",
+"6876:(pt.overflow)",
 "(!(pt.overflow))",
 [
 "testRender_vectors",
@@ -139816,7 +139816,7 @@
 "rs-6333-eq",
 "srcl",
 "src/render/sink.c",
-"6877:==",
+"6881:==",
 "!=",
 [
 "testRender_vectors",
@@ -139848,7 +139848,7 @@
 "rs-6333-neg",
 "srcl",
 "src/render/sink.c",
-"6877:(gshscene_pattern_extent(item->paint.resource, ext) == GSHSCENE_OK)",
+"6881:(gshscene_pattern_extent(item->paint.resource, ext) == GSHSCENE_OK)",
 "(!(gshscene_pattern_extent(item->paint.resource, ext) == GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -139880,7 +139880,7 @@
 "rs-6334-del",
 "srcl",
 "src/render/sink.c",
-"6878:L->lat.x = ext[0];",
+"6882:L->lat.x = ext[0];",
 ";",
 [
 "testRender_vectors",
@@ -139912,7 +139912,7 @@
 "rs-6335-del",
 "srcl",
 "src/render/sink.c",
-"6879:L->lat.y = ext[1];",
+"6883:L->lat.y = ext[1];",
 ";",
 [
 "testRender_vectors",
@@ -139944,7 +139944,7 @@
 "rs-6336-del",
 "srcl",
 "src/render/sink.c",
-"6880:L->lat.w = ext[2] - ext[0];",
+"6884:L->lat.w = ext[2] - ext[0];",
 ";",
 [
 "testRender_vectors",
@@ -139976,7 +139976,7 @@
 "rs-6337-del",
 "srcl",
 "src/render/sink.c",
-"6881:L->lat.h = ext[3] - ext[1];",
+"6885:L->lat.h = ext[3] - ext[1];",
 ";",
 [
 "testRender_vectors",
@@ -140008,7 +140008,7 @@
 "rs-6363-del",
 "srcl",
 "src/render/sink.c",
-"6908:L->n_copies = n;",
+"6912:L->n_copies = n;",
 ";",
 [
 "testRender_vectors",
@@ -140040,7 +140040,7 @@
 "rs-6364-del",
 "srcl",
 "src/render/sink.c",
-"6909:L->weight = 0;",
+"6913:L->weight = 0;",
 ";",
 [
 "testRender_vectors",
@@ -140072,7 +140072,7 @@
 "rs-6473-neg",
 "srcl",
 "src/render/sink.c",
-"7018:(gshcpu_period_cache_acquire_weighted(pcache, &pkey, &entry, &raster, &kept_weight))",
+"7022:(gshcpu_period_cache_acquire_weighted(pcache, &pkey, &entry, &raster, &kept_weight))",
 "(!(gshcpu_period_cache_acquire_weighted(pcache, &pkey, &entry, &raster, &kept_weight)))",
 [
 "testRender_vectors",
@@ -140104,7 +140104,7 @@
 "rs-6476-eq",
 "srcl",
 "src/render/sink.c",
-"7021:==",
+"7025:==",
 "!=",
 [
 "testRender_vectors",
@@ -140136,7 +140136,7 @@
 "rs-6476-neg",
 "srcl",
 "src/render/sink.c",
-"7021:(result == GSHSCENE_OK)",
+"7025:(result == GSHSCENE_OK)",
 "(!(result == GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -140168,7 +140168,7 @@
 "rs-6477-del",
 "srcl",
 "src/render/sink.c",
-"7022:widen(run, f, prect);",
+"7026:widen(run, f, prect);",
 ";",
 [
 "testRender_vectors",
@@ -140200,7 +140200,7 @@
 "rs-6478-del",
 "srcl",
 "src/render/sink.c",
-"7023:period_copy(run, L, f, (double *)(void *)raster, 0);",
+"7027:period_copy(run, L, f, (double *)(void *)raster, 0);",
 ";",
 [
 "testRender_vectors",
@@ -140232,7 +140232,7 @@
 "rs-6758-eq",
 "srcl",
 "src/render/sink.c",
-"7305:==",
+"7309:==",
 "!=",
 [
 "testRender_vectors",
@@ -140264,7 +140264,7 @@
 "rs-6758-neg",
 "srcl",
 "src/render/sink.c",
-"7305:((request->flags & GSHSCENE_RENDER_CALLER_MEMORY) == 0)",
+"7309:((request->flags & GSHSCENE_RENDER_CALLER_MEMORY) == 0)",
 "(!((request->flags & GSHSCENE_RENDER_CALLER_MEMORY) == 0))",
 [
 "testRender_vectors",
@@ -146248,7 +146248,7 @@
 "rs-4842-ge",
 "srcl",
 "src/render/sink.c",
-"5218:px >= r.",
+"5222:px >= r.",
 "px > r.",
 [
 "testRender_vectors",
@@ -146280,7 +146280,7 @@
 "rs-4928-eq",
 "srcl",
 "src/render/sink.c",
-"5347:==",
+"5351:==",
 "!=",
 [
 "testRender_vectors",
@@ -146312,7 +146312,7 @@
 "rs-4928-neg",
 "srcl",
 "src/render/sink.c",
-"5347:(run->item_alloc == &run->arena.self)",
+"5351:(run->item_alloc == &run->arena.self)",
 "(!(run->item_alloc == &run->arena.self))",
 [
 "testRender_vectors",
@@ -146344,7 +146344,7 @@
 "rs-5016-ne",
 "srcl",
 "src/render/sink.c",
-"5442:!=",
+"5446:!=",
 "==",
 [
 "testRender_vectors",
@@ -146376,7 +146376,7 @@
 "rs-5016-neg",
 "srcl",
 "src/render/sink.c",
-"5442:(r != GSHSCENE_OK)",
+"5446:(r != GSHSCENE_OK)",
 "(!(r != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -146408,7 +146408,7 @@
 "rs-5037-del",
 "srcl",
 "src/render/sink.c",
-"5467:widen(run, parent, canvas);",
+"5471:widen(run, parent, canvas);",
 ";",
 [
 "testRender_vectors",
@@ -146440,7 +146440,7 @@
 "rs-5060-neg",
 "srcl",
 "src/render/sink.c",
-"5490:(run->masked)",
+"5494:(run->masked)",
 "(!(run->masked))",
 [
 "testRender_vectors",
@@ -146472,7 +146472,7 @@
 "rs-5062-del",
 "srcl",
 "src/render/sink.c",
-"5492:whole = gshcpu_render_rect_meet(ms_of(run)->whole_window, whole_reach_of(run, parent->clip_base, f->clip_base));",
+"5496:whole = gshcpu_render_rect_meet(ms_of(run)->whole_window, whole_reach_of(run, parent->clip_base, f->clip_base));",
 ";",
 [
 "testRender_vectors",
@@ -146504,7 +146504,7 @@
 "rs-5063-neg",
 "srcl",
 "src/render/sink.c",
-"5493:(!gshcpu_render_rect_empty(whole))",
+"5497:(!gshcpu_render_rect_empty(whole))",
 "(!(!gshcpu_render_rect_empty(whole)))",
 [
 "testRender_vectors",
@@ -146536,7 +146536,7 @@
 "rs-5070-neg",
 "srcl",
 "src/render/sink.c",
-"5500:(gshcpu_render_rect_empty(whole))",
+"5504:(gshcpu_render_rect_empty(whole))",
 "(!(gshcpu_render_rect_empty(whole)))",
 [
 "testRender_vectors",
@@ -146568,7 +146568,7 @@
 "rs-5073-del",
 "srcl",
 "src/render/sink.c",
-"5503:r = mask_pop_begin(run, &mp, chain, count, reach, whole);",
+"5507:r = mask_pop_begin(run, &mp, chain, count, reach, whole);",
 ";",
 [
 "testRender_vectors",
@@ -146600,7 +146600,7 @@
 "rs-5074-ne",
 "srcl",
 "src/render/sink.c",
-"5504:!=",
+"5508:!=",
 "==",
 [
 "testRender_vectors",
@@ -146632,7 +146632,7 @@
 "rs-5074-neg",
 "srcl",
 "src/render/sink.c",
-"5504:(r != GSHSCENE_OK)",
+"5508:(r != GSHSCENE_OK)",
 "(!(r != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -146664,7 +146664,7 @@
 "rs-5088-del",
 "srcl",
 "src/render/sink.c",
-"5518:v = mask_pop_value(run, &mp, x, y, p);",
+"5522:v = mask_pop_value(run, &mp, x, y, p);",
 ";",
 [
 "testRender_vectors",
@@ -146696,7 +146696,7 @@
 "rs-5096-eq",
 "srcl",
 "src/render/sink.c",
-"5526:==",
+"5530:==",
 "!=",
 [
 "testRender_vectors",
@@ -146728,7 +146728,7 @@
 "rs-5096-neg",
 "srcl",
 "src/render/sink.c",
-"5526:(run->top == 1u)",
+"5530:(run->top == 1u)",
 "(!(run->top == 1u))",
 [
 "testRender_vectors",
@@ -146760,7 +146760,7 @@
 "rs-5097-del",
 "srcl",
 "src/render/sink.c",
-"5527:run->touched[p] = 1;",
+"5531:run->touched[p] = 1;",
 ";",
 [
 "testRender_vectors",
@@ -146792,7 +146792,7 @@
 "rs-5554-eq",
 "srcl",
 "src/render/sink.c",
-"6047:==",
+"6051:==",
 "!=",
 [
 "testRender_vectors",
@@ -146824,7 +146824,7 @@
 "rs-5732-eq",
 "srcl",
 "src/render/sink.c",
-"6225:==",
+"6229:==",
 "!=",
 [
 "testRender_vectors",
@@ -146856,7 +146856,7 @@
 "rs-5743-gt",
 "srcl",
 "src/render/sink.c",
-"6236:es > ro",
+"6240:es > ro",
 "es >= ro",
 [
 "testRender_vectors",
@@ -146888,7 +146888,7 @@
 "rs-5744-ret",
 "srcl",
 "src/render/sink.c",
-"6237:GSHSCENE_ERR_LIMIT",
+"6241:GSHSCENE_ERR_LIMIT",
 "GSHSCENE_ERR_INVALID",
 [
 "testRender_vectors",
@@ -146920,7 +146920,7 @@
 "rs-5746-del",
 "srcl",
 "src/render/sink.c",
-"6239:pr(run)->pat_total += L->n_copies * each;",
+"6243:pr(run)->pat_total += L->n_copies * each;",
 ";",
 [
 "testRender_vectors",
@@ -146952,7 +146952,7 @@
 "rs-5758-eq",
 "srcl",
 "src/render/sink.c",
-"6251:(kind == GSHSC",
+"6255:(kind == GSHSC",
 "(kind != GSHSC",
 [
 "testRender_vectors",
@@ -146984,7 +146984,7 @@
 "rs-5813-le",
 "srcl",
 "src/render/sink.c",
-"6306:<=",
+"6310:<=",
 "<",
 [
 "testRender_vectors",
@@ -147016,7 +147016,7 @@
 "rs-5813-neg",
 "srcl",
 "src/render/sink.c",
-"6306:(L->walks <= 1)",
+"6310:(L->walks <= 1)",
 "(!(L->walks <= 1))",
 [
 "testRender_vectors",
@@ -147048,7 +147048,7 @@
 "rs-5819-del",
 "srcl",
 "src/render/sink.c",
-"6312:weighed = pat_charge(run, L, each);",
+"6316:weighed = pat_charge(run, L, each);",
 ";",
 [
 "testRender_vectors",
@@ -147080,7 +147080,7 @@
 "rs-5894-deln",
 "srcl",
 "src/render/sink.c",
-"6387:weighed = pat_charge(run, L, pc->weight);",
+"6391:weighed = pat_charge(run, L, pc->weight);",
 ";",
 [
 "testRender_vectors",
@@ -147112,7 +147112,7 @@
 "rs-5957-neg",
 "srcl",
 "src/render/sink.c",
-"6450:(s.drawn)",
+"6454:(s.drawn)",
 "(!(s.drawn))",
 [
 "testRender_vectors",
@@ -147144,7 +147144,7 @@
 "rs-5959-del",
 "srcl",
 "src/render/sink.c",
-"6452:points += s.meta.present[p] ? s.meta.points[p] : 0u;",
+"6456:points += s.meta.present[p] ? s.meta.points[p] : 0u;",
 ";",
 [
 "testRender_vectors",
@@ -147176,7 +147176,7 @@
 "rs-5962-del",
 "srcl",
 "src/render/sink.c",
-"6455:gshcpu_render_stroke_close(cache, &s);",
+"6459:gshcpu_render_stroke_close(cache, &s);",
 ";",
 [
 "testRender_vectors",
@@ -147208,7 +147208,7 @@
 "rs-6033-eq",
 "srcl",
 "src/render/sink.c",
-"6526:==",
+"6530:==",
 "!=",
 [
 "testRender_vectors",
@@ -147240,7 +147240,7 @@
 "rs-6064-le",
 "srcl",
 "src/render/sink.c",
-"6557:<=",
+"6561:<=",
 "<",
 [
 "testRender_vectors",
@@ -147272,7 +147272,7 @@
 "rs-6064-neg",
 "srcl",
 "src/render/sink.c",
-"6557:(L->walks <= 1)",
+"6561:(L->walks <= 1)",
 "(!(L->walks <= 1))",
 [
 "testRender_vectors",
@@ -147304,7 +147304,7 @@
 "rs-6173-eq",
 "srcl",
 "src/render/sink.c",
-"6666:==",
+"6670:==",
 "!=",
 [
 "testRender_vectors",
@@ -147336,7 +147336,7 @@
 "rs-6173-and",
 "srcl",
 "src/render/sink.c",
-"6666:&&",
+"6670:&&",
 "||",
 [
 "testRender_vectors",
@@ -147368,7 +147368,7 @@
 "rs-6173-neg",
 "srcl",
 "src/render/sink.c",
-"6666:(item->kind == GSHSCENE_ITEM_GROUP_PUSH && group_picture(item, NULL))",
+"6670:(item->kind == GSHSCENE_ITEM_GROUP_PUSH && group_picture(item, NULL))",
 "(!(item->kind == GSHSCENE_ITEM_GROUP_PUSH && group_picture(item, NULL)))",
 [
 "testRender_vectors",
@@ -147400,7 +147400,7 @@
 "rs-6365-del",
 "srcl",
 "src/render/sink.c",
-"6910:L->total0 = pr(run)->pat_total;",
+"6914:L->total0 = pr(run)->pat_total;",
 ";",
 [
 "testRender_vectors",
@@ -151624,7 +151624,7 @@
 "rs-4736-ne",
 "srcl",
 "src/render/sink.c",
-"4736:!=",
+"4739:!=",
 "==",
 [
 "testRender_vectors",
@@ -151656,7 +151656,7 @@
 "rs-4736-neg",
 "srcl",
 "src/render/sink.c",
-"4736:(r != GSHSCENE_OK)",
+"4739:(r != GSHSCENE_OK)",
 "(!(r != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -151688,7 +151688,7 @@
 "rs-4739-del",
 "srcl",
 "src/render/sink.c",
-"4739:tex.base = run->frames[run->top].layer + 4u * at(run, grid.x0, grid.y0);",
+"4743:tex.base = run->frames[run->top].layer + 4u * at(run, grid.x0, grid.y0);",
 ";",
 [
 "testRender_vectors",
@@ -151720,7 +151720,7 @@
 "rs-4743-eq",
 "srcl",
 "src/render/sink.c",
-"4743:==",
+"4747:==",
 "!=",
 [
 "testRender_vectors",
@@ -151752,7 +151752,7 @@
 "rs-4743-neg",
 "srcl",
 "src/render/sink.c",
-"4743:(run->item_alloc == &run->arena.self)",
+"4747:(run->item_alloc == &run->arena.self)",
 "(!(run->item_alloc == &run->arena.self))",
 [
 "testRender_vectors",
@@ -151784,7 +151784,7 @@
 "rs-4744-del",
 "srcl",
 "src/render/sink.c",
-"4744:gshcpu_render_arena_reset(&run->arena);",
+"4748:gshcpu_render_arena_reset(&run->arena);",
 ";",
 [
 "testRender_vectors",
@@ -151816,7 +151816,7 @@
 "rs-4746-del",
 "srcl",
 "src/render/sink.c",
-"4746:gr = projective_geometry(item, run->maps, count - 1u, target_map(run), run->item_alloc, &g);",
+"4750:gr = projective_geometry(item, run->maps, count - 1u, target_map(run), run->item_alloc, &g);",
 ";",
 [
 "testRender_vectors",
@@ -151848,7 +151848,7 @@
 "rs-4747-ne",
 "srcl",
 "src/render/sink.c",
-"4747:!=",
+"4751:!=",
 "==",
 [
 "testRender_vectors",
@@ -151880,7 +151880,7 @@
 "rs-4747-neg",
 "srcl",
 "src/render/sink.c",
-"4747:(gr != GSHCPU_OK)",
+"4751:(gr != GSHCPU_OK)",
 "(!(gr != GSHCPU_OK))",
 [
 "testRender_vectors",
@@ -151912,7 +151912,7 @@
 "rs-4759-ne",
 "srcl",
 "src/render/sink.c",
-"4759:!=",
+"4763:!=",
 "==",
 [
 "testRender_vectors",
@@ -151944,7 +151944,7 @@
 "rs-4759-neg",
 "srcl",
 "src/render/sink.c",
-"4759:(gr != GSHCPU_OK)",
+"4763:(gr != GSHCPU_OK)",
 "(!(gr != GSHCPU_OK))",
 [
 "testRender_vectors",
@@ -151976,7 +151976,7 @@
 "rs-4764-neg",
 "srcl",
 "src/render/sink.c",
-"4764:(draws)",
+"4768:(draws)",
 "(!(draws))",
 [
 "testRender_vectors",
@@ -152008,7 +152008,7 @@
 "rs-4767-del",
 "srcl",
 "src/render/sink.c",
-"4767:widen_w(run, frame, reach, whole);",
+"4771:widen_w(run, frame, reach, whole);",
 ";",
 [
 "testRender_vectors",
@@ -152040,7 +152040,7 @@
 "rs-4774-eq",
 "srcl",
 "src/render/sink.c",
-"4774:==",
+"4778:==",
 "!=",
 [
 "testRender_vectors",
@@ -152072,7 +152072,7 @@
 "rs-4774-neg",
 "srcl",
 "src/render/sink.c",
-"4774:(m == 0)",
+"4778:(m == 0)",
 "(!(m == 0))",
 [
 "testRender_vectors",
@@ -152104,7 +152104,7 @@
 "rs-4777-neg",
 "srcl",
 "src/render/sink.c",
-"4777:(clipped)",
+"4781:(clipped)",
 "(!(clipped))",
 [
 "testRender_vectors",
@@ -152136,7 +152136,7 @@
 "rs-4778-del",
 "srcl",
 "src/render/sink.c",
-"4778:m = weigh_clips(run, frame->clip_base, run->clip_count, m, x, y);",
+"4782:m = weigh_clips(run, frame->clip_base, run->clip_count, m, x, y);",
 ";",
 [
 "testRender_vectors",
@@ -152168,7 +152168,7 @@
 "rs-4779-eq",
 "srcl",
 "src/render/sink.c",
-"4779:==",
+"4783:==",
 "!=",
 [
 "testRender_vectors",
@@ -152200,7 +152200,7 @@
 "rs-4779-neg",
 "srcl",
 "src/render/sink.c",
-"4779:(m == 0)",
+"4783:(m == 0)",
 "(!(m == 0))",
 [
 "testRender_vectors",
@@ -152232,7 +152232,7 @@
 "rs-4786-eq",
 "srcl",
 "src/render/sink.c",
-"4786:==",
+"4790:==",
 "!=",
 [
 "testRender_vectors",
@@ -152264,7 +152264,7 @@
 "rs-4788-del",
 "srcl",
 "src/render/sink.c",
-"4788:painter_pixel(run, frame, x, y, m, s);",
+"4792:painter_pixel(run, frame, x, y, m, s);",
 ";",
 [
 "testRender_vectors",
@@ -152296,7 +152296,7 @@
 "rs-5262-neg",
 "srcl",
 "src/render/sink.c",
-"5262:(run->masked)",
+"5266:(run->masked)",
 "(!(run->masked))",
 [
 "testRender_vectors",
@@ -152328,7 +152328,7 @@
 "rs-5264-del",
 "srcl",
 "src/render/sink.c",
-"5264:r.x0 += dx;",
+"5268:r.x0 += dx;",
 ";",
 [
 "testRender_vectors",
@@ -152360,7 +152360,7 @@
 "rs-5265-del",
 "srcl",
 "src/render/sink.c",
-"5265:r.x1 += dx;",
+"5269:r.x1 += dx;",
 ";",
 [
 "testRender_vectors",
@@ -152392,7 +152392,7 @@
 "rs-5280-neg",
 "srcl",
 "src/render/sink.c",
-"5280:(!L || !L->filtered || !L->single || ms_of(run)->tex)",
+"5284:(!L || !L->filtered || !L->single || ms_of(run)->tex)",
 "(!(!L || !L->filtered || !L->single || ms_of(run)->tex))",
 [
 "testRender_vectors",
@@ -152424,7 +152424,7 @@
 "rs-5285-ne",
 "srcl",
 "src/render/sink.c",
-"5285:!=",
+"5289:!=",
 "==",
 [
 "testRender_vectors",
@@ -152456,7 +152456,7 @@
 "rs-5285-neg",
 "srcl",
 "src/render/sink.c",
-"5285:(gshgeom_lattice_canonical(&L->C, &L->lat, L->ci, L->cj, storage, &sx, &sy) != GSHGEOM_OK)",
+"5289:(gshgeom_lattice_canonical(&L->C, &L->lat, L->ci, L->cj, storage, &sx, &sy) != GSHGEOM_OK)",
 "(!(gshgeom_lattice_canonical(&L->C, &L->lat, L->ci, L->cj, storage, &sx, &sy) != GSHGEOM_OK))",
 [
 "testRender_vectors",
@@ -152488,7 +152488,7 @@
 "rs-5288-del",
 "srcl",
 "src/render/sink.c",
-"5288:storage->t[0] += gshcpu_render_i64_to_double(sx);",
+"5292:storage->t[0] += gshcpu_render_i64_to_double(sx);",
 ";",
 [
 "testRender_vectors",
@@ -152520,7 +152520,7 @@
 "rs-5289-del",
 "srcl",
 "src/render/sink.c",
-"5289:storage->t[1] += gshcpu_render_i64_to_double(sy);",
+"5293:storage->t[1] += gshcpu_render_i64_to_double(sy);",
 ";",
 [
 "testRender_vectors",
@@ -152552,7 +152552,7 @@
 "rs-5312-ne",
 "srcl",
 "src/render/sink.c",
-"5312:!=",
+"5316:!=",
 "==",
 [
 "testRender_vectors",
@@ -152584,7 +152584,7 @@
 "rs-5312-neg",
 "srcl",
 "src/render/sink.c",
-"5312:(gshgeom_map_compose_chain(run->maps, count - 1u, target, &composed) != GSHGEOM_OK)",
+"5316:(gshgeom_map_compose_chain(run->maps, count - 1u, target, &composed) != GSHGEOM_OK)",
 "(!(gshgeom_map_compose_chain(run->maps, count - 1u, target, &composed) != GSHGEOM_OK))",
 [
 "testRender_vectors",
@@ -152616,7 +152616,7 @@
 "rs-5349-neg",
 "srcl",
 "src/render/sink.c",
-"5349:(cur_pat(run))",
+"5353:(cur_pat(run))",
 "(!(cur_pat(run)))",
 [
 "testRender_vectors",
@@ -152648,7 +152648,7 @@
 "rs-5350-del",
 "srcl",
 "src/render/sink.c",
-"5350:gshcpu_render_arena_rewind(&run->arena, cur_pat(run)->arena_mark);",
+"5354:gshcpu_render_arena_rewind(&run->arena, cur_pat(run)->arena_mark);",
 ";",
 [
 "testRender_vectors",
@@ -152680,7 +152680,7 @@
 "rs-5352-del",
 "srcl",
 "src/render/sink.c",
-"5352:gshcpu_render_arena_reset(&run->arena);",
+"5356:gshcpu_render_arena_reset(&run->arena);",
 ";",
 [
 "testRender_vectors",
@@ -152712,7 +152712,7 @@
 "rs-5439-del",
 "srcl",
 "src/render/sink.c",
-"5439:widen(run, f, canvas_of(run));",
+"5443:widen(run, f, canvas_of(run));",
 ";",
 [
 "testRender_vectors",
@@ -152744,7 +152744,7 @@
 "rs-5447-neg",
 "srcl",
 "src/render/sink.c",
-"5447:(L && L->filtered && L->clipped && L->single)",
+"5451:(L && L->filtered && L->clipped && L->single)",
 "(!(L && L->filtered && L->clipped && L->single))",
 [
 "testRender_vectors",
@@ -152776,7 +152776,7 @@
 "rs-5565-and",
 "srcl",
 "src/render/sink.c",
-"5565:&&",
+"5569:&&",
 "||",
 [
 "testRender_vectors",
@@ -152808,7 +152808,7 @@
 "rs-5565-neg",
 "srcl",
 "src/render/sink.c",
-"5565:(run->masked && ms_of(run)->tex)",
+"5569:(run->masked && ms_of(run)->tex)",
 "(!(run->masked && ms_of(run)->tex))",
 [
 "testRender_vectors",
@@ -152840,7 +152840,7 @@
 "rs-5821-neg-n",
 "srcl",
 "src/render/sink.c",
-"5821:(gshcpu_render_rect_empty(d))",
+"5825:(gshcpu_render_rect_empty(d))",
 "(!(gshcpu_render_rect_empty(d)))",
 [
 "testRender_vectors",
@@ -152872,7 +152872,7 @@
 "rs-5824-eq",
 "srcl",
 "src/render/sink.c",
-"5824:==",
+"5828:==",
 "!=",
 [
 "testRender_vectors",
@@ -152904,7 +152904,7 @@
 "rs-5824-neg-n",
 "srcl",
 "src/render/sink.c",
-"5824:(run->item_alloc == &run->arena.self)",
+"5828:(run->item_alloc == &run->arena.self)",
 "(!(run->item_alloc == &run->arena.self))",
 [
 "testRender_vectors",
@@ -152936,7 +152936,7 @@
 "rs-5825-del",
 "srcl",
 "src/render/sink.c",
-"5825:gshcpu_render_arena_rewind(&run->arena, L->arena_mark);",
+"5829:gshcpu_render_arena_rewind(&run->arena, L->arena_mark);",
 ";",
 [
 "testRender_vectors",
@@ -152968,7 +152968,7 @@
 "rs-5830-ne",
 "srcl",
 "src/render/sink.c",
-"5830:!=",
+"5834:!=",
 "==",
 [
 "testRender_vectors",
@@ -153000,7 +153000,7 @@
 "rs-5830-neg",
 "srcl",
 "src/render/sink.c",
-"5830:(result != GSHSCENE_OK)",
+"5834:(result != GSHSCENE_OK)",
 "(!(result != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -153032,7 +153032,7 @@
 "rs-5835-neg",
 "srcl",
 "src/render/sink.c",
-"5835:(!gshcpu_render_rect_empty(rc))",
+"5839:(!gshcpu_render_rect_empty(rc))",
 "(!(!gshcpu_render_rect_empty(rc)))",
 [
 "testRender_vectors",
@@ -153064,7 +153064,7 @@
 "rs-5836-neg",
 "srcl",
 "src/render/sink.c",
-"5836:(!rect_in_range(rc))",
+"5840:(!rect_in_range(rc))",
 "(!(!rect_in_range(rc)))",
 [
 "testRender_vectors",
@@ -153096,7 +153096,7 @@
 "rs-5840-del",
 "srcl",
 "src/render/sink.c",
-"5840:result = quad_path(run, &c, &plane);",
+"5844:result = quad_path(run, &c, &plane);",
 ";",
 [
 "testRender_vectors",
@@ -153128,7 +153128,7 @@
 "rs-5841-ne",
 "srcl",
 "src/render/sink.c",
-"5841:!=",
+"5845:!=",
 "==",
 [
 "testRender_vectors",
@@ -153160,7 +153160,7 @@
 "rs-5841-neg",
 "srcl",
 "src/render/sink.c",
-"5841:(result != GSHSCENE_OK)",
+"5845:(result != GSHSCENE_OK)",
 "(!(result != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -153192,7 +153192,7 @@
 "rs-5850-ne",
 "srcl",
 "src/render/sink.c",
-"5850:!=",
+"5854:!=",
 "==",
 [
 "testRender_vectors",
@@ -153224,7 +153224,7 @@
 "rs-5850-neg",
 "srcl",
 "src/render/sink.c",
-"5850:(r != GSHCPU_OK)",
+"5854:(r != GSHCPU_OK)",
 "(!(r != GSHCPU_OK))",
 [
 "testRender_vectors",
@@ -153256,7 +153256,7 @@
 "rs-5855-lt",
 "srcl",
 "src/render/sink.c",
-"5855:<",
+"5859:<",
 "<=",
 [
 "testRender_vectors",
@@ -153288,7 +153288,7 @@
 "rs-5858-ge",
 "srcl",
 "src/render/sink.c",
-"5858:(u >= rc",
+"5862:(u >= rc",
 "(u > rc",
 [
 "testRender_vectors",
@@ -153320,7 +153320,7 @@
 "rs-5858-lt",
 "srcl",
 "src/render/sink.c",
-"5858: u < rc",
+"5862: u < rc",
 " u <= rc",
 [
 "testRender_vectors",
@@ -153352,7 +153352,7 @@
 "rs-5858-ge2",
 "srcl",
 "src/render/sink.c",
-"5858: v >= rc",
+"5862: v >= rc",
 " v > rc",
 [
 "testRender_vectors",
@@ -153384,7 +153384,7 @@
 "rs-5858-lt2",
 "srcl",
 "src/render/sink.c",
-"5858: v < rc",
+"5862: v < rc",
 " v <= rc",
 [
 "testRender_vectors",
@@ -153416,7 +153416,7 @@
 "rs-5859-eq",
 "srcl",
 "src/render/sink.c",
-"5859:==",
+"5863:==",
 "!=",
 [
 "testRender_vectors",
@@ -153448,7 +153448,7 @@
 "rs-5859-neg-n",
 "srcl",
 "src/render/sink.c",
-"5859:(m == 255u)",
+"5863:(m == 255u)",
 "(!(m == 255u))",
 [
 "testRender_vectors",
@@ -153480,7 +153480,7 @@
 "rs-5864-lt",
 "srcl",
 "src/render/sink.c",
-"5864:<",
+"5868:<",
 "<=",
 [
 "testRender_vectors",
@@ -153512,7 +153512,7 @@
 "rs-5865-eq",
 "srcl",
 "src/render/sink.c",
-"5865:==",
+"5869:==",
 "!=",
 [
 "testRender_vectors",
@@ -153544,7 +153544,7 @@
 "rs-6679-neg",
 "srcl",
 "src/render/sink.c",
-"6679:(depth > TILE_FACTS_DEPTH)",
+"6683:(depth > TILE_FACTS_DEPTH)",
 "(!(depth > TILE_FACTS_DEPTH))",
 [
 "testRender_vectors",
@@ -153576,7 +153576,7 @@
 "rs-6683-lt",
 "srcl",
 "src/render/sink.c",
-"6683:<",
+"6687:<",
 "<=",
 [
 "testRender_vectors",
@@ -153608,7 +153608,7 @@
 "rs-6685-ne",
 "srcl",
 "src/render/sink.c",
-"6685:!=",
+"6689:!=",
 "==",
 [
 "testRender_vectors",
@@ -153640,7 +153640,7 @@
 "rs-6685-neg",
 "srcl",
 "src/render/sink.c",
-"6685:(gshscene_list_item(list, i, &item) != GSHSCENE_OK)",
+"6689:(gshscene_list_item(list, i, &item) != GSHSCENE_OK)",
 "(!(gshscene_list_item(list, i, &item) != GSHSCENE_OK))",
 [
 "testRender_vectors",
@@ -153672,7 +153672,7 @@
 "rs-6688-eq",
 "srcl",
 "src/render/sink.c",
-"6688:==",
+"6692:==",
 "!=",
 [
 "testRender_vectors",
@@ -153704,7 +153704,7 @@
 "rs-6688-neg",
 "srcl",
 "src/render/sink.c",
-"6688:(item->kind == GSHSCENE_ITEM_GROUP_PUSH)",
+"6692:(item->kind == GSHSCENE_ITEM_GROUP_PUSH)",
 "(!(item->kind == GSHSCENE_ITEM_GROUP_PUSH))",
 [
 "testRender_vectors",
@@ -153736,7 +153736,7 @@
 "rs-6690-neg",
 "srcl",
 "src/render/sink.c",
-"6690:(item->group.filter)",
+"6694:(item->group.filter)",
 "(!(item->group.filter))",
 [
 "testRender_vectors",
@@ -153768,7 +153768,7 @@
 "rs-6693-and",
 "srcl",
 "src/render/sink.c",
-"6693:&&",
+"6697:&&",
 "||",
 [
 "testRender_vectors",
@@ -153800,7 +153800,7 @@
 "rs-6694-or",
 "srcl",
 "src/render/sink.c",
-"6694:||",
+"6698:||",
 "&&",
 [
 "testRender_vectors",
@@ -153832,7 +153832,7 @@
 "rs-6698-eq",
 "srcl",
 "src/render/sink.c",
-"6698:==",
+"6702:==",
 "!=",
 [
 "testRender_vectors",
@@ -153864,7 +153864,7 @@
 "rs-6698-neg",
 "srcl",
 "src/render/sink.c",
-"6698:(item->kind == GSHSCENE_ITEM_INSTANCE)",
+"6702:(item->kind == GSHSCENE_ITEM_INSTANCE)",
 "(!(item->kind == GSHSCENE_ITEM_INSTANCE))",
 [
 "testRender_vectors",
@@ -153896,7 +153896,7 @@
 "rs-6699-neg",
 "srcl",
 "src/render/sink.c",
-"6699:(tile_holds_filter(gshscene_resource_picture(item->resource), depth + 1u))",
+"6703:(tile_holds_filter(gshscene_resource_picture(item->resource), depth + 1u))",
 "(!(tile_holds_filter(gshscene_resource_picture(item->resource), depth + 1u)))",
 [
 "testRender_vectors",
@@ -153928,7 +153928,7 @@
 "rs-6702-eq",
 "srcl",
 "src/render/sink.c",
-"6702:(item->kind == GSHSCENE_IT",
+"6706:(item->kind == GSHSCENE_IT",
 "(item->kind != GSHSCENE_IT",
 [
 "testRender_vectors",
@@ -153960,7 +153960,7 @@
 "rs-6702-or",
 "srcl",
 "src/render/sink.c",
-"6702:||",
+"6706:||",
 "&&",
 [
 "testRender_vectors",
@@ -153992,7 +153992,7 @@
 "rs-6702-eq3",
 "srcl",
 "src/render/sink.c",
-"6702:.kind == GSHSC",
+"6706:.kind == GSHSC",
 ".kind != GSHSC",
 [
 "testRender_vectors",
@@ -154024,7 +154024,7 @@
 "rs-6705-ne",
 "srcl",
 "src/render/sink.c",
-"6705:!=",
+"6709:!=",
 "==",
 [
 "testRender_vectors",
@@ -154056,7 +154056,7 @@
 "rs-6705-or",
 "srcl",
 "src/render/sink.c",
-"6705:||",
+"6709:||",
 "&&",
 [
 "testRender_vectors",
@@ -154088,7 +154088,7 @@
 "rs-6723-or",
 "srcl",
 "src/render/sink.c",
-"6723:||",
+"6727:||",
 "&&",
 [
 "testRender_vectors",
@@ -154120,7 +154120,7 @@
 "rs-6723-neg",
 "srcl",
 "src/render/sink.c",
-"6723:(!(run->cs->tiers & GSHCPU_RENDER_TIER_PERIOD) || L->filtered)",
+"6727:(!(run->cs->tiers & GSHCPU_RENDER_TIER_PERIOD) || L->filtered)",
 "(!(!(run->cs->tiers & GSHCPU_RENDER_TIER_PERIOD) || L->filtered))",
 [
 "testRender_vectors",
@@ -154152,7 +154152,7 @@
 "rs-6861-del",
 "srcl",
 "src/render/sink.c",
-"6861:L->clipped = 1;",
+"6865:L->clipped = 1;",
 ";",
 [
 "testRender_vectors",
@@ -154184,7 +154184,7 @@
 "rs-6862-del",
 "srcl",
 "src/render/sink.c",
-"6862:L->filtered = tile_holds_filter(gshscene_resource_picture(pt.tile), 0);",
+"6866:L->filtered = tile_holds_filter(gshscene_resource_picture(pt.tile), 0);",
 ";",
 [
 "testRender_vectors",
@@ -154216,7 +154216,7 @@
 "rs-6868-neg",
 "srcl",
 "src/render/sink.c",
-"6868:(L->filtered)",
+"6872:(L->filtered)",
 "(!(L->filtered))",
 [
 "testRender_vectors",
@@ -154248,7 +154248,7 @@
 "rs-6869-del",
 "srcl",
 "src/render/sink.c",
-"6869:rect = rect_moved(window_of(run), -pr(run)->pshx, -pr(run)->pshy);",
+"6873:rect = rect_moved(window_of(run), -pr(run)->pshx, -pr(run)->pshy);",
 ";",
 [
 "testRender_vectors",
@@ -154280,7 +154280,7 @@
 "rs-6870-del",
 "srcl",
 "src/render/sink.c",
-"6870:whole = rect_moved(whole_reach_of(run, 0, 0), -pr(run)->pshx, -pr(run)->pshy);",
+"6874:whole = rect_moved(whole_reach_of(run, 0, 0), -pr(run)->pshx, -pr(run)->pshy);",
 ";",
 [
 "testRender_vectors",
@@ -154312,7 +154312,7 @@
 "rs-6882-del",
 "srcl",
 "src/render/sink.c",
-"6882:L->clipped = 0;",
+"6886:L->clipped = 0;",
 ";",
 [
 "testRender_vectors",
@@ -154344,7 +154344,7 @@
 "rs-6933-and",
 "srcl",
 "src/render/sink.c",
-"6933:_x && pt",
+"6937:_x && pt",
 "_x || pt",
 [
 "testRender_vectors",
@@ -154376,7 +154376,7 @@
 "rs-6933-lt",
 "srcl",
 "src/render/sink.c",
-"6933:t.x_step < L->lat.w",
+"6937:t.x_step < L->lat.w",
 "t.x_step <= L->lat.w",
 [
 "testRender_vectors",
@@ -154408,7 +154408,7 @@
 "rs-6933-and2",
 "srcl",
 "src/render/sink.c",
-"6933:_y && pt",
+"6937:_y && pt",
 "_y || pt",
 [
 "testRender_vectors",
@@ -154440,7 +154440,7 @@
 "rs-6933-lt2",
 "srcl",
 "src/render/sink.c",
-"6933:t.y_step < L->lat.h",
+"6937:t.y_step < L->lat.h",
 "t.y_step <= L->lat.h",
 [
 "testRender_vectors",
@@ -154472,7 +154472,7 @@
 "rs-7127-del",
 "srcl",
 "src/render/sink.c",
-"7127:run->work += (uint64_t)(rect_fill.x1 - rect_fill.x0) * (uint64_t)(rect_fill.y1 - rect_fill.y0);",
+"7131:run->work += (uint64_t)(rect_fill.x1 - rect_fill.x0) * (uint64_t)(rect_fill.y1 - rect_fill.y0);",
 ";",
 [
 "testRender_vectors",
@@ -154504,7 +154504,7 @@
 "rs-7377-del",
 "srcl",
 "src/render/sink.c",
-"7377:ms->tex = NULL;",
+"7381:ms->tex = NULL;",
 ";",
 [
 "testRender_vectors",
@@ -154536,7 +154536,7 @@
 "rs-7378-del",
 "srcl",
 "src/render/sink.c",
-"7378:ms->tex_saved = 0;",
+"7382:ms->tex_saved = 0;",
 ";",
 [
 "testRender_vectors",
@@ -156232,7 +156232,7 @@
 "rs-4740-del",
 "srcl",
 "src/render/sink.c",
-"4740:tex.row = 4u * (size_t)(run->layout.region.x1 - run->layout.region.x0);",
+"4744:tex.row = 4u * (size_t)(run->layout.region.x1 - run->layout.region.x0);",
 ";",
 [
 "testRender_vectors",
@@ -156264,7 +156264,7 @@
 "rs-4749-eq",
 "srcl",
 "src/render/sink.c",
-"4749:==",
+"4753:==",
 "!=",
 [
 "testRender_vectors",
@@ -156296,7 +156296,7 @@
 "rs-4755-del",
 "srcl",
 "src/render/sink.c",
-"4755:run->acc_zero = 0;",
+"4759:run->acc_zero = 0;",
 ";",
 [
 "testRender_vectors",
@@ -156328,7 +156328,7 @@
 "rs-4756-del",
 "srcl",
 "src/render/sink.c",
-"4756:run->work += cells;",
+"4760:run->work += cells;",
 ";",
 [
 "testRender_vectors",
@@ -156360,7 +156360,7 @@
 "rs-4758-del",
 "srcl",
 "src/render/sink.c",
-"4758:proj_release(&g);",
+"4762:proj_release(&g);",
 ";",
 [
 "testRender_vectors",
@@ -156392,7 +156392,7 @@
 "rs-4761-eq",
 "srcl",
 "src/render/sink.c",
-"4761:==",
+"4765:==",
 "!=",
 [
 "testRender_vectors",
@@ -156424,7 +156424,7 @@
 "rs-4766-del",
 "srcl",
 "src/render/sink.c",
-"4766:count_general_fill(run, frame);",
+"4770:count_general_fill(run, frame);",
 ";",
 [
 "testRender_vectors",
@@ -156456,7 +156456,7 @@
 "rs-4787-del",
 "srcl",
 "src/render/sink.c",
-"4787:visited += px_cells;",
+"4791:visited += px_cells;",
 ";",
 [
 "testRender_vectors",
@@ -156488,7 +156488,7 @@
 "rs-5821-neg-n2",
 "srcl",
 "src/render/sink.c",
-"5821:(gshcpu_render_rect_empty(d))",
+"5825:(gshcpu_render_rect_empty(d))",
 "(!(gshcpu_render_rect_empty(d)))",
 [
 "testRender_vectors",
@@ -156520,7 +156520,7 @@
 "rs-5824-neg-n2",
 "srcl",
 "src/render/sink.c",
-"5824:(run->item_alloc == &run->arena.self)",
+"5828:(run->item_alloc == &run->arena.self)",
 "(!(run->item_alloc == &run->arena.self))",
 [
 "testRender_vectors",
@@ -156552,7 +156552,7 @@
 "rs-5847-del",
 "srcl",
 "src/render/sink.c",
-"5847:gshgeom_flat_path_destroy(plane);",
+"5851:gshgeom_flat_path_destroy(plane);",
 ";",
 [
 "testRender_vectors",
@@ -156584,7 +156584,7 @@
 "rs-5859-neg-n2",
 "srcl",
 "src/render/sink.c",
-"5859:(m == 255u)",
+"5863:(m == 255u)",
 "(!(m == 255u))",
 [
 "testRender_vectors",
@@ -157064,7 +157064,7 @@
 "rs-6679-gt",
 "srcl",
 "src/render/sink.c",
-"6679:>",
+"6683:>",
 ">=",
 [
 "testRender_vectors",
@@ -157226,6 +157226,806 @@
 "src/render/sink.c",
 "811:>",
 ">=",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-595-del",
+"srcl",
+"src/render/sink.c",
+"595:out->xdepth = sub.xdepth_max;",
+";",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-803-and",
+"srcl",
+"src/render/sink.c",
+"803:&&",
+"||",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-1789-ret",
+"srcl",
+"src/render/sink.c",
+"1789:GSHCPU_ERR_LIMIT",
+"GSHCPU_ERR_INVALID",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-4631-lt",
+"srcl",
+"src/render/sink.c",
+"4631:<",
+"<=",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-4708-del",
+"srcl",
+"src/render/sink.c",
+"4708:run->work += g.n;",
+";",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-4723-del-n",
+"srcl",
+"src/render/sink.c",
+"4723:reach.y1 = reach.y0;",
+";",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-4731-del",
+"srcl",
+"src/render/sink.c",
+"4731:run->work += (uint64_t)(whole.x1 - whole.x0) * (uint64_t)(whole.y1 - whole.y0);",
+";",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-4760-del",
+"srcl",
+"src/render/sink.c",
+"4764:run->top -= (size_t)draws;",
+";",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-4771-lt",
+"srcl",
+"src/render/sink.c",
+"4775:<",
+"<=",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-4772-lt",
+"srcl",
+"src/render/sink.c",
+"4776:<",
+"<=",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-5266-del",
+"srcl",
+"src/render/sink.c",
+"5270:r.y0 += dy;",
+";",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-5267-del",
+"srcl",
+"src/render/sink.c",
+"5271:r.y1 += dy;",
+";",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-5286-ret",
+"srcl",
+"src/render/sink.c",
+"5290:GSHSCENE_ERR_LIMIT",
+"GSHSCENE_ERR_INVALID",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-5837-ret",
+"srcl",
+"src/render/sink.c",
+"5841:GSHSCENE_ERR_LIMIT",
+"GSHSCENE_ERR_INVALID",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-5849-del",
+"srcl",
+"src/render/sink.c",
+"5853:run->work += cells;",
+";",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-5856-lt",
+"srcl",
+"src/render/sink.c",
+"5860:<",
+"<=",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-5869-del",
+"srcl",
+"src/render/sink.c",
+"5873:run->work += (uint64_t)(d.x1 - d.x0) * (uint64_t)(d.y1 - d.y0);",
+";",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-6694-ne",
+"srcl",
+"src/render/sink.c",
+"6698:!=",
+"==",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-6702-eq2",
+"srcl",
+"src/render/sink.c",
+"6706: item->kind == GSHSCENE_IT",
+" item->kind != GSHSCENE_IT",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-1833-gt",
+"srcl",
+"src/render/sink.c",
+"1833:ed > M-",
+"ed >= M-",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-4667-lt",
+"srcl",
+"src/render/sink.c",
+"4667:<",
+"<=",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-4722-del-n",
+"srcl",
+"src/render/sink.c",
+"4722:reach.x1 = reach.x0;",
+";",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-4748-del",
+"srcl",
+"src/render/sink.c",
+"4752:run->top -= (size_t)draws;",
+";",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-4768-lt",
+"srcl",
+"src/render/sink.c",
+"4772:<",
+"<=",
+[
+"testRender_vectors",
+"testRender_mask_vectors",
+"testRender_mask",
+"testRender_group",
+"testRender_parts",
+"testRender_gradient",
+"testRender",
+"testRender_limits",
+"testRender_conformance",
+"testRender_plane",
+"testRender_placeholder",
+"testGlyph_render",
+"testCore",
+"testCoverage",
+"testCoverage_limits",
+"testCoverage_report",
+"testRender_stroke",
+"testRender_stroke_text",
+"testRender_stroke_bracket",
+"testRender_exact",
+"testRender_dual",
+"testRender_dense",
+"probe"
+]
+],
+[
+"rs-5848-del",
+"srcl",
+"src/render/sink.c",
+"5852:run->acc_zero = 0;",
+";",
 [
 "testRender_vectors",
 "testRender_mask_vectors",

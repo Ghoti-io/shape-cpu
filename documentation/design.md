@@ -221,6 +221,12 @@ rounding with it (exact rational arithmetic, `tools/gen-projective-vectors.py`).
 **The limits are met before anything is drawn.** An `AREA` pixel's cells are counted from the preimage's box over the whole render's
 rectangle, ahead of the texel pass, so the damage, the caller's memory and the thread change nothing about which items are refused.
 
+**The work is the item's own unit's.** The item counts the points of its image, for `AREA` the pixels of the pass that bounds the cells, the
+cells of its cover, the pixels of its rectangle and the cells its pixels visit (render.h's PX6). The texel pass runs the picture's units
+through `picture_pass`, which reports each unit's work and clears the counter, so the item keeps what it had counted across that pass and
+reports it with the rest at its own unit's end: a unit's work then does not depend on whether a damage or a mask's region let a grid be
+drawn, and the cancel bound's two passes over the pixels (the bound's pass and the item's rectangle) and its image work are what they say.
+
 ### Images (masks-images-patterns story I3)
 
 An image paint is drawn by `src/render/image.c` (the sampler: decode, edge maps, the point filters, the conversions, the tiers)

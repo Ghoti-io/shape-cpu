@@ -689,8 +689,10 @@
  *   is refused).  A window past the extent is not drawn in tiles: this sink holds the texels in one grid, and the limit says so.
  * - **PX5 Memory.**  One layer for the grid and the frames and maps its picture needs; the geometry is a path of the item allocator
  *   (the caller's arena, measured, with CALLER_MEMORY).  Nothing else is allocated.
- * - **PX6 Work.**  The pixels of the item's rectangle, the cells of the polygon's cover, and the cells an `AREA` pixel visits are added
- *   to the work of the unit; the cancel bound already holds `max_image_work` and two passes over the pixels.
+ * - **PX6 Work.**  The points of the image, the pixels of the whole part of the item (for `AREA`, the pass that bounds the cells), the cells
+ *   of the polygon's cover, the pixels of the item's rectangle and the cells an `AREA` pixel visits are added to the work of the item's own unit,
+ *   whether or not a texel grid is drawn (the units of the item's picture report their own); the cancel bound already holds `max_image_work`
+ *   and two passes over the pixels.
  * - **PX7 Tolerance.**  The pixel equals the oracle within `1e-12 max(1, |v|)`.
  *
  * ### Masks (MC1 to MC10; shape-scene's MK1 to MK14)

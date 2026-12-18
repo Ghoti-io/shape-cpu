@@ -2275,7 +2275,7 @@
 "rs-4274-lt",
 "srcl",
 "src/render/sink.c",
-"5625:<",
+"5629:<",
 "<=",
 [
 "testRender_vectors",
@@ -2307,7 +2307,7 @@
 "rs-5326-del",
 "srcl",
 "src/render/sink.c",
-"6994:f->group.composite = GSHSCENE_COMPOSITE_SRC_OVER;",
+"6998:f->group.composite = GSHSCENE_COMPOSITE_SRC_OVER;",
 ";",
 [
 "testRender_vectors",
@@ -2339,7 +2339,7 @@
 "rs-5327-del",
 "srcl",
 "src/render/sink.c",
-"6995:f->group.isolation = GSHSCENE_ISOLATION_ISOLATED;",
+"6999:f->group.isolation = GSHSCENE_ISOLATION_ISOLATED;",
 ";",
 [
 "testRender_vectors",
@@ -2371,7 +2371,7 @@
 "rs-5895-gt",
 "srcl",
 "src/render/sink.c",
-"7577:on > GS",
+"7581:on > GS",
 "on >= GS",
 [
 "testRender_vectors",
@@ -2403,7 +2403,7 @@
 "rs-5927-del",
 "srcl",
 "src/render/sink.c",
-"7612:ops.thread_affine = 0;",
+"7616:ops.thread_affine = 0;",
 ";",
 [
 "testRender_vectors",

@@ -4732,10 +4732,14 @@ static GSHSCENE_Result projective(Run * run, const GSHSCENE_Item * item, const s
   }
   const int draws = !gshcpu_render_rect_empty(reach); /* a damage that misses the image draws nothing: no grid is made, and the limits are still met */
   if (draws) {
+    /* The texel pass's units each report their own work and clear the counter, and what was counted above (the points of the image and, for
+     * `AREA`, the pixels of the bound's pass) is the item's own unit's, as it is when nothing is drawn: it is kept across the pass. */
+    const uint64_t counted = run->work;
     const GSHSCENE_Result r = texel_pass(run, item, chain, count, grid);
     if (r != GSHSCENE_OK) {
       return r;
     }
+    run->work = counted;
     tex.base = run->frames[run->top].layer + 4u * at(run, grid.x0, grid.y0);
     tex.row = 4u * (size_t)(run->layout.region.x1 - run->layout.region.x0);
   }

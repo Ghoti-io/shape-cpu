@@ -438,12 +438,20 @@ is not the greatest or the least, the origin, the last vertex), the work an item
 the fill of the same image), the limits of `AREA` met exactly through either filter, the memory of the item in the picture of a mask, of a mask
 in a mask, of a stroke painted with a pattern and of a list of items one after another, an allocation that fails at each point, the maps a
 texel pass sets aside and gives back, the general-layer count, the accumulator an item leaves, the deposit limit, and the offset of a filter
-inside a tile that is inside a tile.  Another 20 are argued equivalent in SURVIVORS.  The other 25 are held in no table and stay to be
-written (``python3 tools/gen-render-plants.py --since e30c2a6~1`` writes them again): the pre-work of an item that draws nothing (its
-points and, for `AREA`, the pixels of its whole part, which the maximum of work between two checks never shows when the item is in a soft mask's
-picture, where the pop's own work is greater), the normalization of the empty rectangle, the loops over the pixels of the item, the filter
-window of a clipped tile (the offset and the cell's cut), the return codes of the pattern pass at the sink's range, the tile scan's mask
-and pattern-stroke arms, the measure of a mask group's depth, and the walk's room of an item's picture.  The two held plants of the texture's
+inside a tile that is inside a tile.  Another 20 are argued equivalent in SURVIVORS.  The other 25 are held too now (the 100 that
+``python3 tools/gen-render-plants.py --since e30c2a6~1`` still writes are the candidates that were not held before this): 19 are caught, by the
+exact work of an item (its points, the pixels of its whole part for `AREA`, its cells, its texels and its pixels, which holds because the item
+keeps what it counted across the texel pass, render.h PX6); the deposit limit met exactly over the whole part of an item that draws nothing, and
+by an item refused after its texels are drawn, with a fill after it that must still be drawn; the limits of `AREA` met exactly by an image
+that passes the render's right and bottom edges; the row and the column past the box of an image, which a coverage buffer left full by a fill
+would paint; one picture that is a tile and a soft mask's picture and holds the item (the tile's use first); an allocation that fails in the
+sizing of a picture with a non-isolated group; a skew that spreads the canvas of a filtered tile past sixteen times the region (the sizing's
+limit, not an invalid request); a filtered pass moved along y by a copy of the tile around it; a flood cut to its cell in the last column of a
+row, and the work of that cut; the copies of a use counted over the fill, or over the window when the tile holds a filter (a soft mask's
+picture and a nested pattern's tile are scanned for one); and a copy whose cell is past the range the sink draws.  The 6 left are argued
+equivalent in SURVIVORS: a test of the walk's room, the slot the loop of the maps neutralizes past the enclosing ones, the first of the two
+statements that make an empty reach empty, the stack of a render that ends out of memory, the clip arm of the draw loop with no clip, and the
+accumulator's mark inside a pass.  One held plant of c4cd635's sweep, ``rs-808-gt-n`` (a maximum taken with ``>=`` and not ``>``), was listed as caught by the lean build in tools/extra-catchers.json and is not by any test tried; it is argued the same way as its neighbour.  The two held plants of the texture's
 measure that stopped being caught (``rs-1457-ne``, ``rs-1457-neg``: the loop returned after its first unit) are caught by a test of the item
 that builds a picture of a small unit and a unit of six hundred points in both orders.
 """
@@ -3120,7 +3128,13 @@ SURVIVORS = {
     'rs-1484-ret': 'equivalent: the same, for an image of no vertices',
     'rs-1495-ret': 'equivalent: the same, for a vertex past the sink\'s range',
     'rs-4658-ret': 'equivalent, and not reached: the translation onto the grid is of two differences of 32-bit integers, which is always finite',
-    'rs-1479-del': 'equivalent in what the sink does: a homography that is not invertible is refused by the scene at record, and a chain that makes the product singular is skipped by the expansion; with the flag clear the image of the polygon is collinear, its box has no area, and the item counts no work and draws nothing, as a test of the item under an instance that flattens the plane shows with and without the flag',
+    'rs-1479-del': 'equivalent: `projective_geometry` clears the record first, and a homography that is not opened returns before the image is made, so the record has no vertices and an empty box; the caller then adds the vertices it counts (none) and finds the whole part empty, which is the same silent return that the flag takes one test earlier (PJ6 names the case, PJ7 is what the code reaches without the flag), with nothing counted and no path to release',
+    'rs-1833-gt': 'equivalent: `used >= walk` is a walk with no room left, and every walk takes at least one level (`gshscene_expansion_bytes` is the size of a list pointer and a chain index at the least), so the test after it, `bytes > walk - used` with nothing left, refuses it with the same internal error',
+    'rs-4667-lt': 'equivalent: run once more, the loop that neutralizes the enclosing maps sets the slot after them to the identity, which `picture_pass` sets to its placement (the identity too) before any unit of the picture reads it, and the restore does not copy it back: the slot holds the identity afterwards whichever way the loop ends',
+    'rs-4722-del-n': 'equivalent: an empty reach is made empty on both axes, and the second statement alone does what the sweep needs: a rectangle with no rows runs no band and counts the rows of the walk whatever its width (`cover_run`), so the width the first statement would have made zero is read by nothing',
+    'rs-4748-del': 'equivalent: the second geometry of the item is the same call as the first, which succeeded, so it fails only for memory, and out of memory ends the render; what `finish` writes comes from the target\'s own frame, not from the top of the stack, so a stack left one layer high after it is not seen',
+    'rs-4768-lt': 'equivalent: with no clip in force (`clip_base == clip_count`) `weigh_clips` has an empty range and returns the weight it was given, so the clipped arm draws the same pixel as the plain one',
+    'rs-5848-del': 'equivalent: `acc_zero` is read only by `acc_clean`, which only the fills and strokes of the target call, and the units of a tile are the tile\'s own (`pat_fill`, `pat_stroke`), which sweep the accumulator densely and clean nothing; the pass sets it to zero when it ends, so what the cut leaves written is read by no one',
     'rs-1526-del': 'equivalent: the arena\'s peak is read as a maximum (`*peak = max`) and, for an item of this kind, not as the base of anything, so a larger peak left by an earlier item changes no figure',
     'rs-1788-gt': 'equivalent: the two tests differ only at a figure of exactly 2^61 - 1 doubles, which a sum of products of a canvas\'s sides, the primitives and the slots (the canvas is held to sixteen times the region) does not take',
     'rs-1788-or': 'equivalent: a need of the largest size is also past the largest size over eight, so the second test alone gives the same answer',
@@ -3129,6 +3143,7 @@ SURVIVORS = {
     'rs-4661-or': 'equivalent: both comparisons are false in every state the layout allows (the check guards the copy below it against a layout that is short)',
     'rs-6679-gt': 'equivalent: a tile 64 pictures deep is refused by the render\'s own chain bound before anything is drawn, with nothing drawn and one refusal, whichever way the scan answers at 64; the tile of 63 is scanned to its end, and a test pins both',
     'rs-807-gt': 'equivalent: a maximum taken with `>` or `>=` is the same number',
+    'rs-808-gt-n': 'equivalent: a maximum taken as `a > b ? a : b` or as `a >= b ? a : b` is the same number (the two sides are one value when they are equal), and the operands are pure sums; no test catches it with every test tried',
     'rs-808-gt-n2': 'equivalent: a maximum taken with `>` or `>=` is the same number',
     'rs-809-gt': 'equivalent: a maximum taken with `>` or `>=` is the same number',
     'rs-810-gt': 'equivalent: a maximum taken with `>` or `>=` is the same number',

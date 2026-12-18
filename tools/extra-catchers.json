@@ -813,9 +813,6 @@
  "rs-807-del": [
   "testRender_projective"
  ],
- "rs-808-gt-n": [
-  "testRender_lean"
- ],
  "rs-808-del": [
   "testRender_projective"
  ],
@@ -1438,6 +1435,63 @@
   "testRender_pattern_overflow"
  ],
  "rs-5859-neg-n2": [
+  "testRender_pattern_overflow"
+ ],
+ "rs-595-del": [
+  "testRender_projective"
+ ],
+ "rs-803-and": [
+  "testRender_projective"
+ ],
+ "rs-1789-ret": [
+  "testRender_pattern_overflow"
+ ],
+ "rs-4631-lt": [
+  "testRender_projective"
+ ],
+ "rs-4708-del": [
+  "testRender_projective"
+ ],
+ "rs-4723-del-n": [
+  "testRender_projective"
+ ],
+ "rs-4731-del": [
+  "testRender_projective"
+ ],
+ "rs-4760-del": [
+  "testRender_projective"
+ ],
+ "rs-4771-lt": [
+  "testRender_projective"
+ ],
+ "rs-4772-lt": [
+  "testRender_projective"
+ ],
+ "rs-5266-del": [
+  "testRender_pattern_overflow"
+ ],
+ "rs-5267-del": [
+  "testRender_pattern_overflow"
+ ],
+ "rs-5286-ret": [
+  "testRender_pattern_overflow"
+ ],
+ "rs-5837-ret": [
+  "testRender_pattern_overflow"
+ ],
+ "rs-5849-del": [
+  "testRender_pattern_overflow"
+ ],
+ "rs-5856-lt": [
+  "testRender_pattern_overflow"
+ ],
+ "rs-5869-del": [
+  "testRender_pattern_overflow"
+ ],
+ "rs-6694-ne": [
+  "testRender_pattern_overflow"
+ ],
+ "rs-6702-eq2": [
   "testRender_pattern_overflow"
  ]
 }
