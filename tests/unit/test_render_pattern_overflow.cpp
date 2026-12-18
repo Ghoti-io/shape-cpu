@@ -31,6 +31,7 @@
 
 #include <cmath>
 #include <cstdlib>
+#include <cstring>
 #include <vector>
 
 using namespace cuh;
@@ -247,6 +248,80 @@ TEST(RenderPatternOverflow, ASinkThatDrawsItReportsNothingAndAnUnknownExtentIsRe
   ASSERT_EQ(gshscene_list_fill(l0, s2.rect(0, 0, 8, 8), nullptr, GSHGEOM_FILL_NONZERO, &use, 0, 0.0), GSHSCENE_OK);
   ASSERT_EQ(gshscene_list_close(l0), GSHSCENE_OK);
   Draw f = draw(l0, 8, 8);
+  EXPECT_EQ(e.bytes, f.bytes) << "the approximation is the clipped pattern, byte for byte";
+}
+
+namespace {
+
+/**
+ * A list that fills a 16 x 8 target with a pattern (cell and steps of 4, `overflow` @p overflow) whose tile is the rectangle [0, 2)^2 in a
+ * group with a filter of one OFFSET primitive: 5 to the left, over the region @p region_mode / @p region.
+ */
+GSHSCENE_List * filtered_list(Scene & s, uint32_t overflow, uint32_t region_mode, const double region[4]) {
+  static const GSHSCENE_Filter_Input previous = {GSHSCENE_FILTER_INPUT_PREVIOUS, 0};
+  GSHSCENE_Filter_Primitive prim;
+  std::memset(&prim, 0, sizeof prim);
+  prim.kind = GSHSCENE_FILTER_OFFSET;
+  prim.input_count = 1;
+  prim.inputs = &previous;
+  prim.dx = -5.0;
+  GSHSCENE_Filter f;
+  std::memset(&f, 0, sizeof f);
+  f.region_mode = region_mode;
+  std::memcpy(f.region, region, sizeof f.region);
+  f.color_space = GSHSCENE_FILTER_SPACE_SRGB;
+  f.primitive_count = 1;
+  f.primitives = &prim;
+  const GSHSCENE_Resource * filter = nullptr;
+  EXPECT_EQ(gshscene_store_intern_filter(s.store, &f, &filter), GSHSCENE_OK);
+  s.held.push_back(filter);
+  GSHSCENE_List * t = s.open();
+  GSHSCENE_Group g;
+  std::memset(&g, 0, sizeof g);
+  g.opacity = 1.0;
+  g.filter = filter;
+  EXPECT_EQ(gshscene_list_group_push(t, &g, 0, 0.0), GSHSCENE_OK);
+  GSHSCENE_Paint ink = rh::solid(0.9, 0.2, 0.1, kTileAlpha);
+  EXPECT_EQ(gshscene_list_fill(t, s.rect(0, 0, 2, 2), nullptr, GSHGEOM_FILL_NONZERO, &ink, 0, 0.0), GSHSCENE_OK);
+  EXPECT_EQ(gshscene_list_group_pop(t), GSHSCENE_OK);
+  GSHSCENE_Pattern pt;
+  gshscene_pattern_init(&pt);
+  pt.tile = s.picture(t);
+  pt.w = pt.h = pt.x_step = pt.y_step = 4;
+  pt.overflow = overflow;
+  const GSHSCENE_Resource * r = nullptr;
+  EXPECT_EQ(gshscene_store_intern_pattern(s.store, &pt, &r), GSHSCENE_OK);
+  s.held.push_back(r);
+  GSHSCENE_List * l = s.open();
+  GSHSCENE_Paint use = rh::solid(0, 0, 0, 1.0);
+  use.kind = GSHSCENE_PAINT_PATTERN;
+  use.resource = r;
+  EXPECT_EQ(gshscene_list_fill(l, s.rect(0, 0, 16, 8), nullptr, GSHGEOM_FILL_NONZERO, &use, 0, 0.0), GSHSCENE_OK);
+  EXPECT_EQ(gshscene_list_close(l), GSHSCENE_OK);
+  return l;
+}
+
+}  // namespace
+
+TEST(RenderPatternOverflow, AFilterWithAnExplicitRegionLeavesTheExtentKnownAndNothingIsReported) {
+  // The extent holds the filter's region (shape-scene PT15), so the use is not reported as clipped.  (Where the filter's result falls
+  // past the cell is the sink's to draw; the extent's own values are asserted by shape-scene's tests of `gshscene_pattern_extent`.)
+  const double region[4] = {-6, -1, 16, 10};
+  Scene s;
+  Draw d = draw(filtered_list(s, 1, GSHSCENE_FILTER_REGION_EXPLICIT, region), 16, 8);
+  ASSERT_EQ(d.result, GSHSCENE_OK);
+  EXPECT_EQ(d.count(GSHSCENE_ENTRY_APPROXIMATED, GSHSCENE_REASON_PATTERN_OVERFLOW), 0u) << "the extent is known";
+}
+
+TEST(RenderPatternOverflow, AFilterWhoseRegionIsAutoIsReportedAndDrawnClipped) {
+  const double none[4] = {0, 0, 0, 0};
+  Scene s;
+  Draw e = draw(filtered_list(s, 1, GSHSCENE_FILTER_REGION_AUTO, none), 16, 8);
+  ASSERT_EQ(e.result, GSHSCENE_OK);
+  EXPECT_EQ(e.count(GSHSCENE_ENTRY_APPROXIMATED, GSHSCENE_REASON_PATTERN_OVERFLOW), 1u) << "the sink derives the region: the extent is not known";
+  Scene s0;
+  Draw f = draw(filtered_list(s0, 0, GSHSCENE_FILTER_REGION_AUTO, none), 16, 8);
+  ASSERT_EQ(f.result, GSHSCENE_OK);
   EXPECT_EQ(e.bytes, f.bytes) << "the approximation is the clipped pattern, byte for byte";
 }
 

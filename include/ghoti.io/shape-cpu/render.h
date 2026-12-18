@@ -916,7 +916,7 @@
  *   (`gshscene_pattern_extent`: the cell widened to the box of what the tile paints), so a copy is cut to its extent and not to its cell, the copies a
  *   pixel is looked for in are those whose extent meets it, and the copies are drawn one at a time in lattice order (PC6) whenever the extent is wider
  *   than a step, so a later copy is over an earlier one where they spill into each other.  The sink has `GSHSCENE_CAP_PATTERN_OVERFLOW`.  A tile whose
- *   extent is not known (a stroke with a device width, a hatch) is clipped to its cell as before, and the planning pass has reported it
+ *   extent is not known (a stroke with a device width, a hatch, a filter whose region is `AUTO`) is clipped to its cell as before, and the planning pass has reported it
  *   `APPROXIMATED`, `PATTERN_OVERFLOW`.  A pattern whose `overflow` is 0 is drawn exactly as it was.
  * - **PC7 Colored, uncolored, alpha.**  The tint is resolved and converted once; the lattice layer is drawn with the tile's own colors and only its
  *   alpha is read.

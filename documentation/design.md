@@ -473,7 +473,7 @@ multiplied in again: the outlines were cut to the cell by the clip, and multiply
 
 **A tile that draws past its cell (PC6a, shape-scene PT15).** SVG 2's `overflow="visible"` on a pattern is a lattice whose clip is wider than its
 cell. The sink does not clip the copies to the cell: it gives the lattice the pattern's extent, the cell widened to the box of everything the tile
-paints (found once when the pattern is interned, conservative, clips and masks ignored), so a copy is cut to its extent, the copies that reach a
+paints (found once when the pattern is interned, conservative, clips and masks ignored; a filtered group adds its filter region, and a filter whose region is `AUTO` leaves the extent unknown), so a copy is cut to its extent, the copies that reach a
 pixel are those whose extent meets it, and the overlap form above applies whenever the extent is wider than a step: the copies in lattice
 order, later over earlier. Nothing else changed, so the fast tiers, the period window, the cache key (a pattern with the flag is another
 resource) and the limits work as they did. No browser, resvg or Inkscape draws the attribute (they clip), so the references are hand-derived: a
