@@ -1788,7 +1788,7 @@ static GSHCPU_Result measure_tile(const Cpu_Sink * cs, const GSHSCENE_Target * t
       if (need == SIZE_MAX || need > SIZE_MAX / sizeof(double)) {
         return GSHCPU_ERR_LIMIT;
       }
-      const size_t scratch = sat_add(need * sizeof(double), base);
+      const size_t scratch = sat_add(gshcpu_render_arena_footprint(need * sizeof(double)), base); /* with the header and rounding of its block */
       *peak = scratch > *peak ? scratch : *peak;
     }
     if (item->kind == GSHSCENE_ITEM_GROUP_PUSH && group_picture(item, NULL)) {

@@ -1336,6 +1336,7 @@ PLANTS += [
     ('pf-tile-scan-skips-masks', 'src', RS, '      if (item->group.soft_mask &&\n          (gshscene_resource_mask(item->group.soft_mask, &m) != GSHSCENE_OK ||\n              tile_holds_filter(', '      if (0 && item->group.soft_mask &&\n          (gshscene_resource_mask(item->group.soft_mask, &m) != GSHSCENE_OK ||\n              tile_holds_filter(', PFT),
     ('pf-tile-scan-skips-nested-patterns', 'src', RS, '        item->paint.resource) {\n      GSHSCENE_Pattern pt;\n      if (gshscene_resource_pattern(item->paint.resource, &pt) != GSHSCENE_OK ||\n          tile_holds_filter(', '        item->paint.resource && 0) {\n      GSHSCENE_Pattern pt;\n      if (gshscene_resource_pattern(item->paint.resource, &pt) != GSHSCENE_OK ||\n          tile_holds_filter(', PFT),
     ('pf-sizing-leaves-out-a-tile-filters-scratch', 'src', RS, '    if (item->kind == GSHSCENE_ITEM_GROUP_PUSH && item->group.filter) {\n      /* PC12: the pop of a filtered group in a copy', '    if (0 && item->kind == GSHSCENE_ITEM_GROUP_PUSH && item->group.filter) {\n      /* PC12: the pop of a filtered group in a copy', PFT),
+    ('pf-sizing-leaves-out-the-header-of-a-tile-filters-scratch', 'src', RS, 'sat_add(gshcpu_render_arena_footprint(need * sizeof(double)), base); /* with the header and rounding of its block */', 'sat_add(need * sizeof(double), base);', PFT),
 ]
 
 import json as _json

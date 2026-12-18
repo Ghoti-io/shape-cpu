@@ -274,6 +274,8 @@ struct Filtered {
   double mask_lo = -100.0, mask_hi = 100.0;
   double fill[4] = {0, 0, (double)16, (double)8};  // the rectangle the pattern is painted into (the target, but for the fill's case)
   double ty = 0.0;                 // the pattern's map: a translation along y (a lattice that is not on whole pixels)
+  bool stroke = false;             // the pattern paints the outline of the fill's rectangle (a stroke's geometry is the use's own, held while the pass runs)
+  size_t extra = 0;                // OFFSET primitives after the first that move nothing: each holds a result of the canvas's size while the filter runs
 };
 
 const double kStep = 4.0;
@@ -281,13 +283,16 @@ const uint32_t kW = 16, kH = 8;    // the target
 
 const GSHSCENE_Resource * filter_of(Scene & s, const Filtered & c) {
   static const GSHSCENE_Filter_Input previous = {GSHSCENE_FILTER_INPUT_PREVIOUS, 0};
-  GSHSCENE_Filter_Primitive prim;
-  std::memset(&prim, 0, sizeof prim);
-  prim.kind = GSHSCENE_FILTER_OFFSET;
-  prim.input_count = 1;
-  prim.inputs = &previous;
-  prim.dx = c.dx;
-  prim.dy = c.dy;
+  GSHSCENE_Filter_Primitive prim[GSHSCENE_FILTER_MAX_PRIMITIVES];
+  std::memset(prim, 0, sizeof prim);
+  EXPECT_LT(c.extra, (size_t)GSHSCENE_FILTER_MAX_PRIMITIVES);
+  for (size_t i = 0; i <= c.extra && i < (size_t)GSHSCENE_FILTER_MAX_PRIMITIVES; i++) {
+    prim[i].kind = GSHSCENE_FILTER_OFFSET;
+    prim[i].input_count = 1;
+    prim[i].inputs = &previous;
+    prim[i].dx = i == 0 ? c.dx : 0.0;
+    prim[i].dy = i == 0 ? c.dy : 0.0;
+  }
   GSHSCENE_Filter f;
   std::memset(&f, 0, sizeof f);
   f.region_mode = c.region_mode;
@@ -295,8 +300,8 @@ const GSHSCENE_Resource * filter_of(Scene & s, const Filtered & c) {
     std::memcpy(f.region, c.region, sizeof f.region);  // (the region of an AUTO filter is zero)
   }
   f.color_space = GSHSCENE_FILTER_SPACE_SRGB;
-  f.primitive_count = 1;
-  f.primitives = &prim;
+  f.primitive_count = c.extra + 1u;
+  f.primitives = prim;
   const GSHSCENE_Resource * filter = nullptr;
   EXPECT_EQ(gshscene_store_intern_filter(s.store, &f, &filter), GSHSCENE_OK);
   s.held.push_back(filter);
@@ -351,7 +356,17 @@ GSHSCENE_List * pattern_list(Scene & s, const Filtered & c) {
   GSHSCENE_Paint use = rh::solid(0, 0, 0, 1.0);
   use.kind = GSHSCENE_PAINT_PATTERN;
   use.resource = r;
-  EXPECT_EQ(gshscene_list_fill(l, s.rect(c.fill[0], c.fill[1], c.fill[2], c.fill[3]), nullptr, GSHGEOM_FILL_NONZERO, &use, 0, 0.0), GSHSCENE_OK);
+  if (c.stroke) {
+    GSHSCENE_Stroke_Style st;
+    gshscene_stroke_style_init(&st);
+    st.width = 3.0;
+    const GSHSCENE_Resource * style = nullptr;
+    EXPECT_EQ(gshscene_store_intern_stroke_style(s.store, &st, &style), GSHSCENE_OK);
+    s.held.push_back(style);
+    EXPECT_EQ(gshscene_list_stroke(l, s.rect(c.fill[0] + 1, c.fill[1] + 1, c.fill[2] - 1, c.fill[3] - 1), style, nullptr, &use, 0, 0.0), GSHSCENE_OK);
+  } else {
+    EXPECT_EQ(gshscene_list_fill(l, s.rect(c.fill[0], c.fill[1], c.fill[2], c.fill[3]), nullptr, GSHGEOM_FILL_NONZERO, &use, 0, 0.0), GSHSCENE_OK);
+  }
   EXPECT_EQ(gshscene_list_close(l), GSHSCENE_OK);
   return l;
 }
@@ -670,10 +685,12 @@ TEST(RenderPatternOverflow, AFilteredGroupInTheMaskOfATileIsDrawnAtEveryCopy) {
 
 TEST(RenderPatternOverflow, AFilteredTileIsDrawnInTheCallersMemoryAsInTheSinks) {
   // The filter's scratch comes from the caller's workspace, above the use's own geometry: the sizing counts it, and a pass does not reset the arena below it.
-  for (double d : {-5.0, 5.0}) {
+  for (double d : {-5.0, 5.0}) for (size_t extra : {(size_t)0, (size_t)6}) {
+    // (a filter of several primitives holds a result of the canvas's size for each: its scratch is what the size of the caller's memory is then decided by)
     Filtered c;
     c.dx = d;
     c.dy = -d / 5.0;
+    c.extra = extra;
     Options own;
     Options caller;
     caller.flags = GSHSCENE_RENDER_CALLER_MEMORY;
@@ -681,27 +698,59 @@ TEST(RenderPatternOverflow, AFilteredTileIsDrawnInTheCallersMemoryAsInTheSinks) 
     Draw a = draw(pattern_list(s0, c), kW, kH, own);
     Scene s1;
     Draw b = draw(pattern_list(s1, c), kW, kH, caller);
-    ASSERT_EQ(a.result, GSHSCENE_OK) << d;
-    ASSERT_EQ(b.result, GSHSCENE_OK) << d;
-    EXPECT_EQ(a.bytes, b.bytes) << d;
+    ASSERT_EQ(a.result, GSHSCENE_OK) << d << " " << extra;
+    ASSERT_EQ(b.result, GSHSCENE_OK) << d << " " << extra;
+    EXPECT_EQ(a.bytes, b.bytes) << d << " " << extra;
     Filtered n = c;
     n.overflow = 0;
     Scene s2;
     Draw e = draw(pattern_list(s2, n), kW, kH, own);
     Scene s3;
     Draw f = draw(pattern_list(s3, n), kW, kH, caller);
-    ASSERT_EQ(e.result, GSHSCENE_OK) << d;
-    ASSERT_EQ(f.result, GSHSCENE_OK) << d;
-    EXPECT_EQ(e.bytes, f.bytes) << d;
+    ASSERT_EQ(e.result, GSHSCENE_OK) << d << " " << extra;
+    ASSERT_EQ(f.result, GSHSCENE_OK) << d << " " << extra;
+    EXPECT_EQ(e.bytes, f.bytes) << d << " " << extra;
+  }
+}
+
+TEST(RenderPatternOverflow, AStrokePaintedWithAFilteredTileIsDrawnInTheCallersMemoryAsInTheSinks) {
+  // A stroke's outline is held in the arena while the pattern that paints it is drawn: the filter of the tile takes its scratch above that and
+  // does not reset the arena under it, and the render is the sink's own memory's, byte for byte.
+  for (double d : {-5.0, 5.0}) for (size_t extra : {(size_t)0, (size_t)6}) {
+    Filtered c;
+    c.dx = d;
+    c.dy = -d / 5.0;
+    c.extra = extra;
+    c.stroke = true;
+    Options caller;
+    caller.flags = GSHSCENE_RENDER_CALLER_MEMORY;
+    caller.workspace_fill = 0xA5;
+    Scene s0;
+    Draw a = draw(pattern_list(s0, c), kW, kH);
+    Scene s1;
+    Draw b = draw(pattern_list(s1, c), kW, kH, caller);
+    ASSERT_EQ(a.result, GSHSCENE_OK) << d << " " << extra;
+    ASSERT_EQ(b.result, GSHSCENE_OK) << d << " " << extra;
+    EXPECT_EQ(a.bytes, b.bytes) << d << " " << extra;
+    size_t painted = 0;
+    for (uint32_t y = 0; y < kH; y++) {
+      for (uint32_t x = 0; x < kW; x++) {
+        painted += a.at8(x, y, 3) != 0;
+      }
+    }
+    EXPECT_GT(painted, 0u) << d << " " << extra;
   }
 }
 
 TEST(RenderPatternOverflow, AFilteredGroupInATileThatIsInATileIsDrawnAtEveryCopyOfBoth) {
   // The outer pattern (cell 8) is a fill of the 8 x 8 square with the filtered pattern, which is the inner one's copies drawn into it.  The reference is
   // the outer copies as instances of a picture of the inner tile's instances under a clip to the square.
-  for (double d : {-5.0, -1.0, 1.0, 5.0}) {
+  // The outer fill is the whole target or a part of it: a filter that takes its source from outside the fill still has it (the pass's window is the
+  // render's, in the outer tile as in the inner one, which holds the filter only through the outer's tile), and what is painted is the fill's.
+  for (double d : {-5.0, -1.0, 1.0, 5.0}) for (double fx0 : {0.0, 4.0}) {
     Filtered c;
     c.dx = d;
+    const double fx1 = fx0 == 0.0 ? (double)kW : 12.0;
     Scene sp;
     GSHSCENE_Pattern inner;
     gshscene_pattern_init(&inner);
@@ -728,9 +777,12 @@ TEST(RenderPatternOverflow, AFilteredGroupInATileThatIsInATileIsDrawnAtEveryCopy
     ouse.kind = GSHSCENE_PAINT_PATTERN;
     ouse.resource = orr;
     GSHSCENE_List * l = sp.open();
-    ASSERT_EQ(gshscene_list_fill(l, sp.rect(0, 0, kW, kH), nullptr, GSHGEOM_FILL_NONZERO, &ouse, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_fill(l, sp.rect(fx0, 0, fx1, kH), nullptr, GSHGEOM_FILL_NONZERO, &ouse, 0, 0.0), GSHSCENE_OK);
     ASSERT_EQ(gshscene_list_close(l), GSHSCENE_OK);
     Draw p = draw(l, kW, kH);
+    Options caller;
+    caller.flags = GSHSCENE_RENDER_CALLER_MEMORY;
+    Draw pc = draw(l, kW, kH, caller);
 
     Scene si;
     const GSHSCENE_Resource * tile = si.picture(filtered_tile(si, c));
@@ -745,12 +797,14 @@ TEST(RenderPatternOverflow, AFilteredGroupInATileThatIsInATileIsDrawnAtEveryCopy
     ASSERT_EQ(gshscene_list_clip_pop(square), GSHSCENE_OK);
     const GSHSCENE_Resource * sq = si.picture(square);
     GSHSCENE_List * r = si.open();
+    ASSERT_EQ(gshscene_list_clip_push(r, si.rect(fx0, 0, fx1, kH), nullptr, GSHGEOM_FILL_NONZERO, 0, 0.0), GSHSCENE_OK);
     for (int j = -4; j <= 4; j++) {
       for (int i = -4; i <= 4; i++) {
         const GSHGEOM_Map m = translate(8.0 * i, 8.0 * j);
         ASSERT_EQ(gshscene_list_instance(r, sq, &m, 0, 0.0), GSHSCENE_OK);
       }
     }
+    ASSERT_EQ(gshscene_list_clip_pop(r), GSHSCENE_OK);
     ASSERT_EQ(gshscene_list_close(r), GSHSCENE_OK);
     Draw e = draw(r, kW, kH);
     ASSERT_EQ(p.result, GSHSCENE_OK) << d;
@@ -764,13 +818,15 @@ TEST(RenderPatternOverflow, AFilteredGroupInATileThatIsInATileIsDrawnAtEveryCopy
         const int sx = (int)x - (int)d;
         const int kx = sx >= 0 && sx < (int)kW && ((sx % 4) + 4) % 4 < 2 ? 1 : 0;
         const int ky = (y % 4u) < 2u ? 1 : 0;
-        const int k = kx * ky;
+        const int k = (double)x >= fx0 && (double)x < fx1 ? kx * ky : 0;
         painted += k > 0;
         EXPECT_NEAR(alpha_of(e, x, y), k ? expect_alpha(k) : 0, 1) << d << ": the instances at " << x << "," << y;
       }
     }
     EXPECT_GT(painted, 0u);
-    EXPECT_EQ(p.bytes, e.bytes) << "offset " << d << ": the nested pattern is the tile at every position of both";
+    EXPECT_EQ(p.bytes, e.bytes) << "offset " << d << " from " << fx0 << ": the nested pattern is the tile at every position of both";
+    ASSERT_EQ(pc.result, GSHSCENE_OK) << d << " " << fx0;
+    EXPECT_EQ(pc.bytes, p.bytes) << "offset " << d << " from " << fx0 << ": the same in the caller's memory";
   }
 }
 

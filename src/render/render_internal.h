@@ -774,6 +774,9 @@ void gshcpu_render_arena_reset(GSHCPU_Arena * arena);
  */
 int gshcpu_render_arena_charge(GSHCPU_Arena * arena, size_t bytes);
 
+/** What a block of @p bytes takes of an arena: its payload rounded up to 16 and the 16-byte header; SIZE_MAX where that overflows. */
+size_t gshcpu_render_arena_footprint(size_t bytes);
+
 /** Release everything allocated after the arena held @p mark bytes (its `used` then): what a pass of a pattern's tile does between copies, so that the item that is painted with the pattern keeps its own memory. */
 void gshcpu_render_arena_rewind(GSHCPU_Arena * arena, size_t mark);
 

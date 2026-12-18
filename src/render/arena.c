@@ -232,6 +232,10 @@ int gshcpu_render_arena_charge(GSHCPU_Arena * arena, size_t bytes) {
   return 1;
 }
 
+size_t gshcpu_render_arena_footprint(size_t bytes) {
+  return footprint(bytes);
+}
+
 void gshcpu_render_arena_reset(GSHCPU_Arena * arena) {
   arena->used = 0;
   arena->last = NULL;
