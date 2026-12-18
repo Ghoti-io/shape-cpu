@@ -548,6 +548,81 @@ TEST(RenderProjective, AnItemWhoseMapIsSingularOrWhoseImageMissesTheExtentDrawsN
 }
 
 
+/** The closed polygon of @p n points on a circle: a path of many points, which the geometry of a fill takes room for. */
+std::vector<double> ngon(size_t n, double cx, double cy, double r) {
+  std::vector<double> xy;
+  for (size_t i = 0; i < n; i++) {
+    const double a = 6.283185307179586 * (double)i / (double)n;
+    xy.push_back(cx + r * std::cos(a));
+    xy.push_back(cy + r * std::sin(a));
+  }
+  return xy;
+}
+
+TEST(RenderProjective, EveryUnitOfTheItemsPictureIsMeasuredAndNotOnlyTheFirst) {
+  Scene s;
+  const GSHSCENE_Paint red = rh::solid(1, 0, 0, 1);
+  const GSHSCENE_Resource * small = s.rect(0, 0, 2, 2);
+  const GSHSCENE_Resource * big = s.polygon(ngon(600, 8, 8, 7));
+  const int32_t window[4] = {0, 0, 16, 16};
+  const double id[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+  const double quad[8] = {0, 0, 16, 0, 16, 16, 0, 16};
+  /* the memory a render needs is the most that any unit's geometry takes, so it cannot depend on the order the units are in */
+  auto need_of = [&](const GSHSCENE_Resource * first, const GSHSCENE_Resource * second) {
+    GSHSCENE_List * pl = s.open();
+    EXPECT_EQ(gshscene_list_fill(pl, first, nullptr, GSHGEOM_FILL_NONZERO, &red, 0, 0.0), GSHSCENE_OK);
+    EXPECT_EQ(gshscene_list_fill(pl, second, nullptr, GSHGEOM_FILL_NONZERO, &red, 0, 0.0), GSHSCENE_OK);
+    const Draw d = draw(item_list(s, s.picture(pl), window, id, quad, 4, GSHSCENE_IMAGE_FILTER_NEAREST, GSHSCENE_IMAGE_FILTER_NEAREST), 16, 16);
+    EXPECT_EQ(d.result, GSHSCENE_OK);
+    return d.need;
+  };
+  const size_t small_only = need_of(small, small);
+  const size_t big_first = need_of(big, small);
+  const size_t big_last = need_of(small, big);
+  EXPECT_GT(big_first, small_only) << "the unit of many points takes more room than the unit of four";
+  EXPECT_EQ(big_last, big_first) << "a unit after the first is measured too";
+  EXPECT_EQ(need_of(big, big), big_first);
+}
+
+TEST(RenderProjective, TheRangeOfTheImagesCoordinatesIsClosedAndTheNextSixtyFourthOfAPixelIsTheSinksLimit) {
+  Scene s;
+  const GSHSCENE_Paint red = rh::solid(1, 0, 0, 1);
+  const GSHSCENE_Resource * pic = flat(s, 8, 8, red);
+  const int32_t window[4] = {0, 0, 8, 8};
+  const double poly[8] = {0, 0, 8, 0, 8, 8, 0, 8};
+  const double limit = 16777216.0; /* 2^24 pixels: the sink's range in 26.6 points is 2^30 */
+  const double step = 1.0 / 64.0;
+  /* how many times the item is refused for the sink's limit, for the homography [kx 0 tx; 0 ky ty; 0 0 1] on a 8 by 8 texel polygon */
+  auto refused = [&](double kx, double tx, double ky, double ty) {
+    const double h[9] = {kx, 0, tx, 0, ky, ty, 0, 0, 1};
+    const Draw d = draw(item_list(s, pic, window, h, poly, 4, GSHSCENE_IMAGE_FILTER_NEAREST, GSHSCENE_IMAGE_FILTER_NEAREST), 8, 8);
+    EXPECT_EQ(d.result, GSHSCENE_OK) << "a refusal is an entry of the report and not an error";
+    return d.count(GSHSCENE_ENTRY_REFUSED, GSHSCENE_REASON_RESOURCE_LIMIT);
+  };
+  EXPECT_EQ(refused(limit / 8, 0, 1, 0), 0u) << "x at exactly +2^24 pixels";
+  EXPECT_EQ(refused((limit + step) / 8, 0, 1, 0), 1u);
+  EXPECT_EQ(refused(1, -limit, 1, 0), 0u) << "x at exactly -2^24 pixels";
+  EXPECT_EQ(refused(1, -limit - step, 1, 0), 1u);
+  EXPECT_EQ(refused(1, 0, limit / 8, 0), 0u) << "y at exactly +2^24 pixels";
+  EXPECT_EQ(refused(1, 0, (limit + step) / 8, 0), 1u);
+  EXPECT_EQ(refused(1, 0, 1, -limit), 0u) << "y at exactly -2^24 pixels";
+  EXPECT_EQ(refused(1, 0, 1, -limit - step), 1u);
+}
+
+TEST(RenderProjective, AnImageThatLeavesTheRangeOfADoubleIsTheSinksLimitNotAnError) {
+  Scene s;
+  const GSHSCENE_Paint red = rh::solid(1, 0, 0, 1);
+  const GSHSCENE_Resource * pic = flat(s, 8, 8, red);
+  const int32_t window[4] = {0, 0, 8, 8};
+  const double poly[8] = {0, 0, 8, 0, 8, 8, 0, 8};
+  /* every vertex has a positive divisor, a tiny one, and the quotient of the others is past the largest double */
+  const double tiny[9] = {1e10, 0, 0, 0, 1e10, 0, 0, 0, 1e-300};
+  const Draw d = draw(item_list(s, pic, window, tiny, poly, 4, GSHSCENE_IMAGE_FILTER_NEAREST, GSHSCENE_IMAGE_FILTER_NEAREST), 8, 8);
+  EXPECT_EQ(d.result, GSHSCENE_OK);
+  EXPECT_EQ(d.count(GSHSCENE_ENTRY_REFUSED, GSHSCENE_REASON_RESOURCE_LIMIT), 1u);
+  EXPECT_EQ(d.bytes, std::string(8 * 8 * 4, '\0'));
+}
+
 TEST(RenderProjective, TheTexelsNoUnitReachedAreTransparentWhateverTheMemoryHeld) {
   /* the picture fills the left half of its window only; the right half of the grid is what no unit drew.  The caller's memory holds 0x40 bytes, which read as doubles are 32.5 */
   Scene s;
