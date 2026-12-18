@@ -68,7 +68,7 @@ static int64_t taps(uint32_t filter, double c, double w[4]) {
   }
   const double s = c - 0.5;
   const int64_t fi = gshcpu_render_floor_i64(s);
-  const double f = s - (double)fi;
+  const double f = s - gshcpu_render_i64_to_double(fi);
   if (filter == (uint32_t)GSHSCENE_IMAGE_FILTER_LINEAR) {
     w[0] = 1.0 - f;
     w[1] = f;
@@ -219,11 +219,11 @@ static int area_mean(const GSHCPU_Texture * t, const double * r, size_t n, uint6
     size_t m = n;
     double a[2u * MAX_POLY];
     if (j > 0) {
-      m = clip_axis(src, m, 1, (double)j, 1, a);
+      m = clip_axis(src, m, 1, gshcpu_render_i64_to_double(j), 1, a);
       src = a;
     }
     if (m && j < t->h - 1) {
-      m = clip_axis(src, m, 1, (double)(j + 1), 0, strip);
+      m = clip_axis(src, m, 1, gshcpu_render_i64_to_double(j + 1), 0, strip);
       src = strip;
     }
     if (m < 3) {
@@ -236,11 +236,11 @@ static int area_mean(const GSHCPU_Texture * t, const double * r, size_t n, uint6
       size_t k = m;
       const double * s2 = strip;
       if (i > 0) {
-        k = clip_axis(s2, k, 0, (double)i, 1, tmp);
+        k = clip_axis(s2, k, 0, gshcpu_render_i64_to_double(i), 1, tmp);
         s2 = tmp;
       }
       if (k && i < t->w - 1) {
-        k = clip_axis(s2, k, 0, (double)(i + 1), 0, cell);
+        k = clip_axis(s2, k, 0, gshcpu_render_i64_to_double(i + 1), 0, cell);
         s2 = cell;
       }
       if (k < 3) {
@@ -324,8 +324,8 @@ static int stretches(const GSHCPU_Projective * pj, double qx, double qy, double 
 int gshcpu_render_projective_pixel(const GSHCPU_Projective * pj, const GSHCPU_Texture * t, uint32_t magnify, uint32_t minify, int64_t x,
     int64_t y, const double * poly, size_t n, uint64_t limit, uint64_t * cells, double out[4]) {
   *cells = 0;
-  const double qx = (double)x + 0.5;
-  const double qy = (double)y + 0.5;
+  const double qx = gshcpu_render_i64_to_double(x) + 0.5;
+  const double qy = gshcpu_render_i64_to_double(y) + 0.5;
   double px;
   double py;
   double w;
@@ -345,15 +345,15 @@ int gshcpu_render_projective_pixel(const GSHCPU_Projective * pj, const GSHCPU_Te
   /* The image of the polygon cut by the pixel's square, then taken back through the inverse. */
   double a[2u * MAX_POLY];
   double b[2u * MAX_POLY];
-  size_t m = clip_axis(poly, n, 0, (double)x, 1, a);
+  size_t m = clip_axis(poly, n, 0, gshcpu_render_i64_to_double(x), 1, a);
   if (m) {
-    m = clip_axis(a, m, 0, (double)x + 1.0, 0, b);
+    m = clip_axis(a, m, 0, gshcpu_render_i64_to_double(x) + 1.0, 0, b);
   }
   if (m) {
-    m = clip_axis(b, m, 1, (double)y, 1, a);
+    m = clip_axis(b, m, 1, gshcpu_render_i64_to_double(y), 1, a);
   }
   if (m) {
-    m = clip_axis(a, m, 1, (double)y + 1.0, 0, b);
+    m = clip_axis(a, m, 1, gshcpu_render_i64_to_double(y) + 1.0, 0, b);
   }
   if (m < 3) {
     return 0; /* the square misses the image of the polygon */
