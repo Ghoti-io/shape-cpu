@@ -680,6 +680,869 @@ TEST(RenderProjective, AnItemInAPatternsTileIsTheSinksLimitForTheUseThatIsPainte
   EXPECT_EQ(d.bytes, std::string(16 * 16 * 4, '\0'));
 }
 
+
+/* --- the work and the memory of the item ------------------------------------------------------------------------- */
+
+struct Box {
+  int64_t x0, y0, x1, y1;
+};
+
+/** The whole pixels the image of @p poly under @p h touches: each vertex is rounded to a 64th of a pixel, the box is rounded outward. */
+Box image_box(const double * h, const double * poly, size_t n) {
+  GSHCPU_Projective pj;
+  EXPECT_EQ(gshcpu_render_projective_open(&pj, h), 1);
+  double image[2 * GSHSCENE_PROJECTIVE_MAX_VERTICES];
+  EXPECT_EQ(gshcpu_render_projective_image(&pj, poly, n, image), n);
+  Box b{INT64_MAX, INT64_MAX, INT64_MIN, INT64_MIN};
+  for (size_t i = 0; i < n; i++) {
+    const int64_t x = std::llround(image[2 * i] * 64.0);
+    const int64_t y = std::llround(image[2 * i + 1] * 64.0);
+    b.x0 = std::min(b.x0, x >> 6);
+    b.y0 = std::min(b.y0, y >> 6);
+    b.x1 = std::max(b.x1, -((-x) >> 6));
+    b.y1 = std::max(b.y1, -((-y) >> 6));
+  }
+  return b;
+}
+
+/** The unit circle's path, its centre at (@p cx, @p cy) and its radius @p r. */
+const GSHSCENE_Resource * circle(Scene & s, double cx, double cy, double r) {
+  GSHGEOM_Path * p = nullptr;
+  EXPECT_EQ(gshgeom_path_create(nullptr, nullptr, 2, &p), GSHGEOM_OK);
+  const double k = 0.5522847498307936 * r;
+  gshgeom_path_move_to(p, GSHGEOM_Point{cx + r, cy, 0});
+  gshgeom_path_cubic_to(p, GSHGEOM_Point{cx + r, cy + k, 0}, GSHGEOM_Point{cx + k, cy + r, 0}, GSHGEOM_Point{cx, cy + r, 0});
+  gshgeom_path_cubic_to(p, GSHGEOM_Point{cx - k, cy + r, 0}, GSHGEOM_Point{cx - r, cy + k, 0}, GSHGEOM_Point{cx - r, cy, 0});
+  gshgeom_path_cubic_to(p, GSHGEOM_Point{cx - r, cy - k, 0}, GSHGEOM_Point{cx - k, cy - r, 0}, GSHGEOM_Point{cx, cy - r, 0});
+  gshgeom_path_cubic_to(p, GSHGEOM_Point{cx + k, cy - r, 0}, GSHGEOM_Point{cx + r, cy - k, 0}, GSHGEOM_Point{cx + r, cy, 0});
+  gshgeom_path_close(p);
+  return s.path(p);
+}
+
+TEST(RenderProjective, TheWorkBetweenTwoChecksIsThePointsTheCellsTheTexelsAndThePixelsOfTheItem) {
+  /* The picture is one small fill, so that its own unit's work is far below the item's.  The item's work is what a fill of its image counts
+   * (the cells and the pixels of its box) and the texels its pass visits. */
+  const GSHSCENE_Paint red = rh::solid(1, 0, 0, 1);
+  const int32_t window[4] = {0, 0, 16, 12};
+  const Box box = image_box(kPerspective, kQuad, 4);
+  ASSERT_GE(box.x0, 0);
+  ASSERT_LE(box.x1, 32);
+  ASSERT_GE(box.y0, 0);
+  ASSERT_LE(box.y1, 32);
+  Options plain;
+  plain.backdrop = false;
+  const GSHSCENE_Image_Filter filters[] = {GSHSCENE_IMAGE_FILTER_NEAREST, GSHSCENE_IMAGE_FILTER_AREA};
+  for (GSHSCENE_Image_Filter f : filters) {
+    const bool area = f == GSHSCENE_IMAGE_FILTER_AREA;
+    Scene s;
+    const GSHSCENE_Resource * pic = s.picture_of(s.rect(0, 0, 2, 2), red);
+    GSHSCENE_List * l = item_list(s, pic, window, kPerspective, kQuad, 4, f, f);
+    const Draw whole = draw(l, 32, 32, plain);
+    const Draw fill = draw(image_fill(s, kPerspective, kQuad, 4, red), 32, 32, plain);
+    ASSERT_EQ(whole.result, GSHSCENE_OK);
+    ASSERT_EQ(fill.result, GSHSCENE_OK);
+    /* the texels AREA visits: the cells of each pixel the image covers (a uniform picture: the pixels of the fill that are not transparent) */
+    uint64_t visited = 0;
+    if (area) {
+      GSHCPU_Projective pj;
+      ASSERT_EQ(gshcpu_render_projective_open(&pj, kPerspective), 1);
+      double image[2 * GSHSCENE_PROJECTIVE_MAX_VERTICES];
+      ASSERT_EQ(gshcpu_render_projective_image(&pj, kQuad, 4, image), 4u);
+      std::vector<double> texels(4u * 16u * 12u, 0.0);
+      GSHCPU_Texture t{texels.data(), 4u * 16u, 16, 12, 0.0, 0.0};
+      for (uint32_t y = 0; y < 32; y++) {
+        for (uint32_t x = 0; x < 32; x++) {
+          uint64_t cells = 0;
+          if (fill.at8(x, y, 3) != 0 &&
+              gshcpu_render_projective_pixel(&pj, &t, f, f, x, y, image, 4, UINT64_MAX, &cells, nullptr) == 1) {
+            visited += cells;
+          }
+        }
+      }
+      EXPECT_GT(visited, 100u);
+    }
+    /* what the item counts after its picture (its pre-work is the picture unit's to reset) is a fill's cells and pixels, less the fill's four
+     * points, and the texels visited */
+    EXPECT_EQ(whole.summary.work_max + 4u, fill.summary.work_max + visited)
+        << "the item counts the cells and the box's pixels of a fill (not its four points) and the texels its pass visited";
+    EXPECT_GT(whole.summary.work_max, 4u);
+  }
+}
+
+TEST(RenderProjective, EveryAllocationOfAnItemIsGivenBackAndAFailingOneIsOutOfMemoryAndNotARefusal) {
+  const GSHSCENE_Paint red = rh::solid(1, 0, 0, 1);
+  const int32_t window[4] = {0, 0, 16, 12};
+  Scene s;
+  const GSHSCENE_Resource * pic = s.picture_of(s.rect(0, 0, 16, 12), red);
+  GSHSCENE_List * l = item_list(s, pic, window, kPerspective, kQuad, 4, GSHSCENE_IMAGE_FILTER_CUBIC, GSHSCENE_IMAGE_FILTER_AREA);
+  const Draw want = draw(l, 32, 32);
+  ASSERT_EQ(want.result, GSHSCENE_OK);
+  ASSERT_EQ(want.count(GSHSCENE_ENTRY_REFUSED), 0u);
+  long total = 0;
+  size_t oom = 0;
+  for (long fail = -1; fail < 600; fail++) {
+    tracker::Tracker t;
+    GSHSCENE_Allocator alloc = tracker::allocator_for(&t);
+    {
+      SinkRef sink(nullptr, &alloc);
+      ReportRef report(&alloc);
+      RasterRef r(blank(GSHCPU_FORMAT_RGBA8_PREMULTIPLIED, 32, 32));
+      GSHSCENE_Target target = target_of(r.raster);
+      GSHSCENE_Render_Request req = request_of(l, &target, report.report);
+      const long before = t.calls;
+      t.fail_from = fail < 0 ? -1 : before + fail;
+      /* the sizing allocates too (the measure takes the geometry from the sink's allocator): it is out of memory or it is the need */
+      size_t need = 0;
+      const GSHSCENE_Result sized = gshscene_sink_workspace_bytes(sink.sink, &req, &need);
+      EXPECT_TRUE(sized == GSHSCENE_OK || sized == GSHSCENE_ERR_OOM) << "allocation " << fail << " failing: sizing gave " << (int)sized;
+      if (sized == GSHSCENE_OK) {
+        EXPECT_EQ(need, want.need) << "allocation " << fail;
+      }
+      const GSHSCENE_Result got = gshscene_sink_render(sink.sink, &req);
+      EXPECT_TRUE(got == GSHSCENE_OK || got == GSHSCENE_ERR_OOM) << "allocation " << fail << " failing gave " << (int)got;
+      if (got == GSHSCENE_OK) {
+        EXPECT_EQ(r.bytes(), want.bytes) << "allocation " << fail;
+        EXPECT_EQ(gshscene_report_count(report.report), 0u) << "an allocation that fails is no refusal (allocation " << fail << ")";
+      }
+      oom += (sized == GSHSCENE_ERR_OOM || got == GSHSCENE_ERR_OOM) ? 1u : 0u;
+      if (fail < 0) {
+        total = t.calls - before;
+        ASSERT_GT(total, 0);
+        ASSERT_LT(total, 590);
+      } else if (!t.failed) {
+        EXPECT_GE(fail, total) << "an allocation that was made did not fail";
+      }
+    }
+    EXPECT_TRUE(t.live.empty()) << "allocation " << fail << " failing leaves " << t.live.size() << " blocks";
+    if (fail >= 0 && fail >= total) {
+      break;
+    }
+  }
+  EXPECT_GT(oom, 4u) << "failing each allocation in turn reaches the sink's out of memory";
+}
+
+/** The item of a picture of @p unit_list's resource, 24 by 24 on a 24 by 24 render. */
+GSHSCENE_List * grid_item(Scene & s, const GSHSCENE_Resource * pic) {
+  const int32_t window[4] = {0, 0, 24, 24};
+  const double ident[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+  const double quad[8] = {0, 0, 24, 0, 24, 24, 0, 24};
+  return item_list(s, pic, window, ident, quad, 4, GSHSCENE_IMAGE_FILTER_NEAREST, GSHSCENE_IMAGE_FILTER_NEAREST);
+}
+
+/** The render of @p l in the caller's memory, the exact amount, with a poisoned workspace; it must equal the render in the sink's own. */
+size_t exact_memory_draws(GSHSCENE_List * l, const char * what) {
+  const Draw ref = draw(l, 24, 24);
+  EXPECT_EQ(ref.result, GSHSCENE_OK) << what;
+  Options caller;
+  caller.flags = GSHSCENE_RENDER_CALLER_MEMORY;
+  caller.workspace_fill = 0xc5;
+  const Draw out = draw(l, 24, 24, caller);
+  EXPECT_EQ(out.result, GSHSCENE_OK) << what << ": the exact memory holds the picture's largest unit";
+  EXPECT_EQ(out.bytes, ref.bytes) << what;
+  EXPECT_EQ(out.need, ref.need) << what;
+  EXPECT_NE(ref.px(12, 12), std::string(4, '\0')) << what << ": something is drawn";
+  return ref.need;
+}
+
+TEST(RenderProjective, TheMemoryOfAnItemCoversTheLargestUnitOfEveryKindInItsPicture) {
+  const GSHSCENE_Paint red = rh::solid(1, 0, 0, 1), white = rh::solid(1, 1, 1, 1);
+  size_t small_need = 0;
+  {
+    Scene s;
+    small_need = exact_memory_draws(grid_item(s, s.picture_of(circle(s, 12, 12, 1.5), red)), "a small circle");
+  }
+  /* a unit's geometry in the instance of the picture: a circle of radius one, placed at the scale of eleven */
+  {
+    Scene s;
+    GSHSCENE_List * host = s.open();
+    GSHGEOM_Map at = scale(11, 11);
+    at.t[0] = 12;
+    at.t[1] = 12;
+    ASSERT_EQ(gshscene_list_instance(host, s.picture_of(circle(s, 0, 0, 1), red), &at, 0, 0.0), GSHSCENE_OK);
+    EXPECT_GT(exact_memory_draws(grid_item(s, s.picture(host)), "the instance in the picture"), small_need + 200u)
+        << "the circle is measured at the scale the instance places it at";
+  }
+  /* the mask's picture of a masked group in the picture */
+  {
+    Scene s;
+    GSHSCENE_List * host = s.open();
+    GSHSCENE_Group g = s.group(1.0, GSHSCENE_COMPOSITE_SRC_OVER, s.alpha_mask(s.picture_of(circle(s, 12, 12, 11), white)));
+    ASSERT_EQ(gshscene_list_group_push(host, &g, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_fill(host, s.rect(0, 0, 24, 24), nullptr, GSHGEOM_FILL_NONZERO, &red, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_group_pop(host), GSHSCENE_OK);
+    EXPECT_GT(exact_memory_draws(grid_item(s, s.picture(host)), "the mask in the picture"), small_need + 200u);
+  }
+  /* the tile of a pattern that paints a fill of the picture */
+  {
+    Scene s;
+    GSHSCENE_Pattern pt;
+    gshscene_pattern_init(&pt);
+    pt.tile = s.picture_of(circle(s, 16, 16, 15), red);
+    pt.x = 0;
+    pt.y = 0;
+    pt.w = 32;
+    pt.h = 32;
+    pt.x_step = 32;
+    pt.y_step = 32;
+    pt.repeat_x = 1;
+    pt.repeat_y = 1;
+    const GSHSCENE_Resource * pattern = nullptr;
+    ASSERT_EQ(gshscene_store_intern_pattern(s.store, &pt, &pattern), GSHSCENE_OK);
+    s.held.push_back(pattern);
+    GSHSCENE_Paint use{};
+    use.kind = GSHSCENE_PAINT_PATTERN;
+    use.resource = pattern;
+    use.rgba[3] = 1.0;
+    GSHSCENE_List * host = s.open();
+    ASSERT_EQ(gshscene_list_fill(host, s.rect(0, 0, 24, 24), nullptr, GSHGEOM_FILL_NONZERO, &use, 0, 0.0), GSHSCENE_OK);
+    EXPECT_GT(exact_memory_draws(grid_item(s, s.picture(host)), "the pattern in the picture"), small_need + 200u);
+  }
+  /* an item in the picture, whose own picture holds the geometry */
+  {
+    Scene s;
+    GSHSCENE_List * host = grid_item(s, s.picture_of(circle(s, 12, 12, 11), red));
+    EXPECT_GT(exact_memory_draws(grid_item(s, s.picture(host)), "the item in the picture"), small_need + 200u);
+  }
+  /* the largest unit is not the first: the need does not depend on the order of the units */
+  for (int order = 0; order < 2; order++) {
+    Scene s;
+    GSHSCENE_List * host = s.open();
+    const GSHSCENE_Resource * units[2] = {circle(s, 12, 12, 1.5), circle(s, 12, 12, 11)};
+    for (int i = 0; i < 2; i++) {
+      ASSERT_EQ(gshscene_list_fill(host, units[order ? 1 - i : i], nullptr, GSHGEOM_FILL_NONZERO, &red, 0, 0.0), GSHSCENE_OK);
+    }
+    EXPECT_GT(exact_memory_draws(grid_item(s, s.picture(host)), "two units"), small_need + 200u) << "order " << order;
+  }
+}
+
+
+/** A picture of the gradient fill of the whole grid, in four stops. */
+const GSHSCENE_Paint gradient_paint(Scene & s) {
+  GSHSCENE_Gradient_Stop stops[4] = {{0.0, rh::solid(1, 0, 0, 1)}, {0.3, rh::solid(0, 1, 0, 1)}, {0.6, rh::solid(0, 0, 1, 1)},
+      {1.0, rh::solid(1, 1, 1, 1)}};
+  GSHSCENE_Gradient grad{};
+  grad.kind = GSHSCENE_GRADIENT_LINEAR;
+  gshgeom_map_identity(2, &grad.map);
+  grad.p1[0] = 24;
+  grad.stop_count = 4;
+  grad.stops = stops;
+  const GSHSCENE_Resource * gradient = nullptr;
+  EXPECT_EQ(gshscene_store_intern_gradient(s.store, &grad, &gradient), GSHSCENE_OK);
+  s.held.push_back(gradient);
+  GSHSCENE_Paint gp{};
+  gp.kind = GSHSCENE_PAINT_GRADIENT;
+  gp.resource = gradient;
+  gp.rgba[3] = 1.0;
+  return gp;
+}
+
+TEST(RenderProjective, TheLayoutCountsEveryGroupClipPatternGradientAndMaskThePictureOfAnItemHolds) {
+  const GSHSCENE_Paint red = rh::solid(1, 0, 0, 1), white = rh::solid(1, 1, 1, 1);
+  const int kinds = 7;
+  size_t base = 0;
+  for (int kind = -1; kind < kinds; kind++) {
+    Scene s;
+    GSHSCENE_List * host = s.open();
+    const char * what = "nothing";
+    GSHSCENE_Group g = s.group(0.75);
+    switch (kind) {
+      case 0: /* groups open at once */
+        what = "six nested groups";
+        for (int i = 0; i < 6; i++) {
+          ASSERT_EQ(gshscene_list_group_push(host, &g, 0, 0.0), GSHSCENE_OK);
+        }
+        ASSERT_EQ(gshscene_list_fill(host, s.rect(0, 0, 24, 24), nullptr, GSHGEOM_FILL_NONZERO, &red, 0, 0.0), GSHSCENE_OK);
+        for (int i = 0; i < 6; i++) {
+          ASSERT_EQ(gshscene_list_group_pop(host), GSHSCENE_OK);
+        }
+        break;
+      case 1: /* clips open at once */
+        what = "six nested clips";
+        for (int i = 0; i < 6; i++) {
+          ASSERT_EQ(gshscene_list_clip_push(host, s.rect(0.5 * i, 0.5 * i, 24, 24), nullptr, GSHGEOM_FILL_NONZERO, 0, 0.0), GSHSCENE_OK);
+        }
+        ASSERT_EQ(gshscene_list_fill(host, s.rect(0, 0, 24, 24), nullptr, GSHGEOM_FILL_NONZERO, &red, 0, 0.0), GSHSCENE_OK);
+        for (int i = 0; i < 6; i++) {
+          ASSERT_EQ(gshscene_list_clip_pop(host), GSHSCENE_OK);
+        }
+        break;
+      case 2: /* non-isolated groups */
+        what = "non-isolated groups";
+        g.isolation = GSHSCENE_ISOLATION_NON_ISOLATED;
+        for (int i = 0; i < 3; i++) {
+          ASSERT_EQ(gshscene_list_group_push(host, &g, 0, 0.0), GSHSCENE_OK);
+        }
+        ASSERT_EQ(gshscene_list_fill(host, s.rect(0, 0, 24, 24), nullptr, GSHGEOM_FILL_NONZERO, &red, 0, 0.0), GSHSCENE_OK);
+        for (int i = 0; i < 3; i++) {
+          ASSERT_EQ(gshscene_list_group_pop(host), GSHSCENE_OK);
+        }
+        break;
+      case 3: /* a knockout group around groups */
+        what = "knockout";
+        g.knockout = 1;
+        ASSERT_EQ(gshscene_list_group_push(host, &g, 0, 0.0), GSHSCENE_OK);
+        g.knockout = 0;
+        for (int i = 0; i < 3; i++) {
+          ASSERT_EQ(gshscene_list_group_push(host, &g, 0, 0.0), GSHSCENE_OK);
+        }
+        ASSERT_EQ(gshscene_list_fill(host, s.rect(0, 0, 24, 24), nullptr, GSHGEOM_FILL_NONZERO, &red, 0, 0.0), GSHSCENE_OK);
+        for (int i = 0; i < 4; i++) {
+          ASSERT_EQ(gshscene_list_group_pop(host), GSHSCENE_OK);
+        }
+        break;
+      case 4: { /* gradients and their stops */
+        what = "gradient fills";
+        const GSHSCENE_Paint gp = gradient_paint(s);
+        for (int i = 0; i < 3; i++) {
+          ASSERT_EQ(gshscene_list_fill(host, s.rect(0, 8.0 * i, 24, 8.0 * i + 8), nullptr, GSHGEOM_FILL_NONZERO, &gp, 0, 0.0), GSHSCENE_OK);
+        }
+        break;
+      }
+      case 5: { /* a masked group in the picture, its mask's picture one more walk */
+        what = "a masked group";
+        GSHSCENE_Group m = s.group(1.0, GSHSCENE_COMPOSITE_SRC_OVER, s.alpha_mask(s.picture_of(circle(s, 12, 12, 11), white)));
+        ASSERT_EQ(gshscene_list_group_push(host, &m, 0, 0.0), GSHSCENE_OK);
+        ASSERT_EQ(gshscene_list_fill(host, s.rect(0, 0, 24, 24), nullptr, GSHGEOM_FILL_NONZERO, &red, 0, 0.0), GSHSCENE_OK);
+        ASSERT_EQ(gshscene_list_group_pop(host), GSHSCENE_OK);
+        break;
+      }
+      case 6: { /* a pattern, and a pattern in its tile */
+        what = "nested patterns";
+        const GSHSCENE_Resource * tile = s.picture_of(s.rect(0, 0, 6, 6), red);
+        for (int level = 0; level < 2; level++) {
+          GSHSCENE_Pattern pt;
+          gshscene_pattern_init(&pt);
+          pt.tile = tile;
+          pt.x = 0;
+          pt.y = 0;
+          pt.w = level ? 12 : 6;
+          pt.h = level ? 12 : 6;
+          pt.x_step = pt.w;
+          pt.y_step = pt.h;
+          pt.repeat_x = 1;
+          pt.repeat_y = 1;
+          const GSHSCENE_Resource * pattern = nullptr;
+          ASSERT_EQ(gshscene_store_intern_pattern(s.store, &pt, &pattern), GSHSCENE_OK);
+          s.held.push_back(pattern);
+          GSHSCENE_Paint use{};
+          use.kind = GSHSCENE_PAINT_PATTERN;
+          use.resource = pattern;
+          use.rgba[3] = 1.0;
+          GSHSCENE_List * outer = s.open();
+          ASSERT_EQ(gshscene_list_fill(outer, s.rect(0, 0, level ? 24 : 12, level ? 24 : 12), nullptr, GSHGEOM_FILL_NONZERO, &use, 0, 0.0),
+              GSHSCENE_OK);
+          tile = s.picture(outer);
+        }
+        const GSHGEOM_Map here = translate(0, 0);
+        ASSERT_EQ(gshscene_list_instance(host, tile, &here, 0, 0.0), GSHSCENE_OK);
+        break;
+      }
+      default:
+        ASSERT_EQ(gshscene_list_fill(host, s.rect(0, 0, 24, 24), nullptr, GSHGEOM_FILL_NONZERO, &red, 0, 0.0), GSHSCENE_OK);
+        break;
+    }
+    GSHSCENE_List * l = grid_item(s, s.picture(host));
+    const size_t need = exact_memory_draws(l, what);
+    if (kind < 0) {
+      base = need;
+    } else {
+      EXPECT_GT(need, base) << what << " takes more than a fill";
+    }
+  }
+}
+
+/** The number of crossings the cover counts of the image of @p poly over @p walk, as an item with nothing to draw counts them. */
+uint64_t cells_of(const double * h, const double * poly, size_t n, const Box & walk) {
+  GSHCPU_Projective pj;
+  EXPECT_EQ(gshcpu_render_projective_open(&pj, h), 1);
+  double image[2 * GSHSCENE_PROJECTIVE_MAX_VERTICES];
+  EXPECT_EQ(gshcpu_render_projective_image(&pj, poly, n, image), n);
+  GSHGEOM_Device_Point pts[GSHSCENE_PROJECTIVE_MAX_VERTICES];
+  for (size_t i = 0; i < n; i++) {
+    EXPECT_EQ(gshgeom_round_26_6(image[2 * i], &pts[i].x), GSHGEOM_OK);
+    EXPECT_EQ(gshgeom_round_26_6(image[2 * i + 1], &pts[i].y), GSHGEOM_OK);
+  }
+  const GSHGEOM_Flat_Subpath sub = {0, n, 1};
+  GSHGEOM_Flat_Path * path = nullptr;
+  EXPECT_EQ(gshgeom_flat_path_from_points(pts, n, &sub, 1, nullptr, nullptr, &path), GSHGEOM_OK);
+  const GSHGEOM_Flat_Path * paths[1] = {path};
+  GSHCPU_Limits lim;
+  gshcpu_limits_default(&lim);
+  const GSHCPU_Rect none = {walk.x0, walk.y0, walk.x0, walk.y0};
+  const GSHCPU_Rect w = {walk.x0, walk.y0, walk.x1, walk.y1};
+  uint64_t cells = 0;
+  std::vector<uint8_t> out(1u << 12);
+  std::vector<int64_t> acc(1u << 16);
+  EXPECT_EQ(gshcpu_render_cover_counted(paths, 1, GSHGEOM_FILL_NONZERO, none, w, out.data(), acc.data(), UINT64_C(1) << 30, &cells), GSHCPU_OK);
+  gshgeom_flat_path_destroy(path);
+  return cells;
+}
+
+TEST(RenderProjective, TheImagesBoxIsTheExtremesOfEveryVertexWhereverItIsAndNotTheOriginOrTheLastVertex) {
+  /* The same item moved by whole pixels from the origin (its homography composes a translation) is the same work and the same picture: a box
+   * that reached for the origin, or took its far edge from the last vertex, would count the pixels between.  The last vertex is neither the
+   * greatest nor the least in either axis. */
+  const GSHSCENE_Paint red = rh::solid(1, 0, 0, 1);
+  const int32_t window[4] = {0, 0, 24, 24};
+  const double poly[10] = {20, 0, 20, 14, 10, 17, 0, 14, 2, 0};
+  const double at0[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+  const double at8[9] = {1, 0, 8, 0, 1, 8, 0, 0, 1};
+  const GSHSCENE_Image_Filter filters[] = {GSHSCENE_IMAGE_FILTER_NEAREST, GSHSCENE_IMAGE_FILTER_AREA};
+  for (GSHSCENE_Image_Filter f : filters) {
+    Scene s;
+    const GSHSCENE_Resource * pic = flat(s, 24, 24, red);
+    const Draw a = draw(item_list(s, pic, window, at0, poly, 5, f, f), 40, 40);
+    const Draw b = draw(item_list(s, pic, window, at8, poly, 5, f, f), 40, 40);
+    ASSERT_EQ(a.result, GSHSCENE_OK);
+    ASSERT_EQ(b.result, GSHSCENE_OK);
+    EXPECT_EQ(a.summary.work_max, b.summary.work_max) << "moved by whole pixels the item is the same work";
+    EXPECT_GT(a.summary.work_max, 100u);
+    size_t drawn = 0;
+    for (uint32_t y = 0; y < 24; y++) {
+      for (uint32_t x = 0; x < 24; x++) {
+        EXPECT_EQ(b.px(x + 8, y + 8), a.px(x, y)) << x << "," << y;
+        drawn += a.px(x, y) != std::string(4, '\0') ? 1u : 0u;
+      }
+    }
+    EXPECT_GT(drawn, 100u);
+  }
+}
+
+TEST(RenderProjective, AnItemThatDrawsNothingCountsItsPointsItsCellsAndForAreaTheWholePartsPixels) {
+  /* The item is in the picture of a soft mask whose group is one pixel: the pop region meets the image on one axis only, or on neither.  It
+   * draws no texels and the render goes on; what it counted is the points of the image, the cells of the polygon over the whole part, and for
+   * `AREA` the pixels of the whole part (the group's own fill is of one pixel and counts less than the item). */
+  const GSHSCENE_Paint white = rh::solid(1, 1, 1, 1), red = rh::solid(1, 0, 0, 1);
+  const int32_t window[4] = {0, 0, 24, 24};
+  const double poly[10] = {20, 0, 20, 14, 10, 17, 0, 14, 2, 0};
+  struct Spot {
+    double dx, dy;
+  };
+  const Spot spots[] = {{24, 0}, {0, 24}, {24, 24}, {30, 2}, {3, 30}};
+  struct Combo {
+    GSHSCENE_Image_Filter mag, mn;
+    bool area;
+  };
+  const Combo combos[] = {{GSHSCENE_IMAGE_FILTER_NEAREST, GSHSCENE_IMAGE_FILTER_NEAREST, false},
+      {GSHSCENE_IMAGE_FILTER_LINEAR, GSHSCENE_IMAGE_FILTER_CUBIC, false}, {GSHSCENE_IMAGE_FILTER_AREA, GSHSCENE_IMAGE_FILTER_NEAREST, true},
+      {GSHSCENE_IMAGE_FILTER_NEAREST, GSHSCENE_IMAGE_FILTER_AREA, true}, {GSHSCENE_IMAGE_FILTER_AREA, GSHSCENE_IMAGE_FILTER_AREA, true}};
+  for (const Spot & sp : spots) {
+    const double move[9] = {1, 0, sp.dx, 0, 1, sp.dy, 0, 0, 1};
+    const Box box = image_box(move, poly, 5);
+    ASSERT_LE(box.x1, 64);
+    ASSERT_LE(box.y1, 64);
+    const uint64_t pixels = (uint64_t)(box.x1 - box.x0) * (uint64_t)(box.y1 - box.y0);
+    const uint64_t cells = cells_of(move, poly, 5, box);
+    for (const Combo & c : combos) {
+      Scene s;
+      const GSHSCENE_Resource * leaf = flat(s, 24, 24, white);
+      GSHSCENE_List * ml = s.open();
+      ASSERT_EQ(gshscene_list_projective(ml, leaf, window, move, poly, 5, c.mag, c.mn, 0, 0.0), GSHSCENE_OK);
+      ASSERT_EQ(gshscene_list_fill(ml, s.rect(0, 0, 1, 1), nullptr, GSHGEOM_FILL_NONZERO, &white, 0, 0.0), GSHSCENE_OK);
+      const GSHSCENE_Resource * mask = s.alpha_mask(s.picture(ml));
+      GSHSCENE_List * l = s.open();
+      GSHSCENE_Group g = s.group(1.0, GSHSCENE_COMPOSITE_SRC_OVER, mask);
+      ASSERT_EQ(gshscene_list_group_push(l, &g, 0, 0.0), GSHSCENE_OK);
+      ASSERT_EQ(gshscene_list_fill(l, s.rect(0, 0, 1, 1), nullptr, GSHGEOM_FILL_NONZERO, &red, 0, 0.0), GSHSCENE_OK);
+      ASSERT_EQ(gshscene_list_group_pop(l), GSHSCENE_OK);
+      ASSERT_EQ(gshscene_list_close(l), GSHSCENE_OK);
+      const Draw d = draw(l, 64, 64);
+      ASSERT_EQ(d.result, GSHSCENE_OK) << sp.dx << "," << sp.dy;
+      EXPECT_EQ(d.count(GSHSCENE_ENTRY_REFUSED), 0u);
+      EXPECT_EQ(d.px(0, 0), std::string("\xff\x00\x00\xff", 4)) << "the group's pixel under the mask";
+      /* (the item's own count, 5 + cells + for `AREA` the pixels, is below the pop's, which the maximum reads) */
+      EXPECT_GE(d.summary.work_max, 5u + cells + (c.area ? pixels : 0u)) << sp.dx << "," << sp.dy << " " << (int)c.mag << "," << (int)c.mn;
+    }
+  }
+}
+
+TEST(RenderProjective, AnItemDoesTheSameWorkWhateverTheDamageAndDrawsNothingOutsideIt) {
+  const GSHSCENE_Paint red = rh::solid(1, 0, 0, 1);
+  const int32_t window[4] = {0, 0, 24, 24};
+  const double ident[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+  const double poly[10] = {20, 0, 20, 14, 10, 17, 0, 14, 2, 0};
+  const GSHSCENE_Rect right_of_it = {30, 0, 40, 40};
+  const GSHSCENE_Rect below_it = {0, 30, 40, 40};
+  const GSHSCENE_Rect nowhere = {30, 30, 40, 40};
+  const GSHSCENE_Rect * damages[3] = {&right_of_it, &below_it, &nowhere};
+  const GSHSCENE_Image_Filter filters[] = {GSHSCENE_IMAGE_FILTER_NEAREST, GSHSCENE_IMAGE_FILTER_AREA};
+  for (GSHSCENE_Image_Filter f : filters) {
+    Scene s;
+    const GSHSCENE_Resource * pic = flat(s, 24, 24, red);
+    GSHSCENE_List * l = item_list(s, pic, window, ident, poly, 5, f, f);
+    const Draw all = draw(l, 40, 40);
+    ASSERT_EQ(all.result, GSHSCENE_OK);
+    EXPECT_NE(all.px(10, 5), std::string(4, '\0'));
+    for (const GSHSCENE_Rect * dm : damages) {
+      Options o;
+      o.damage = dm;
+      const Draw d = draw(l, 40, 40, o);
+      ASSERT_EQ(d.result, GSHSCENE_OK);
+      EXPECT_EQ(d.count(GSHSCENE_ENTRY_REFUSED), 0u);
+      EXPECT_EQ(d.bytes, std::string(40 * 40 * 4, '\0')) << "nothing of the item is in the damage";
+    }
+  }
+}
+
+TEST(RenderProjective, TheLimitsOfAnAreaItemAreMetExactlyAndByEitherFilter) {
+  /* The cells of each pixel the image covers, summed: a limit at the sum passes, one less is refused; the same for the greatest of a pixel.
+   * The filter that applies at a pixel is the minify one where the image is smaller than its texels and the magnify one where it is larger:
+   * each is bounded when it is `AREA`, and a point filter visits no cells. */
+  const GSHSCENE_Paint red = rh::solid(1, 0, 0, 1);
+  const int32_t window[4] = {0, 0, 16, 16};
+  const double poly[8] = {0, 0, 16, 0, 16, 16, 0, 16};
+  const double shrink[9] = {0.25, 0, 1.5, 0, 0.25, 1.5, 0, 0, 1};
+  const double grow[9] = {1.5, 0, 1, 0, 1.5, 1, 0, 0, 1};
+  struct Case {
+    const double * h;
+    GSHSCENE_Image_Filter mag, mn;
+    bool bounded;
+  };
+  const GSHSCENE_Image_Filter AREA = GSHSCENE_IMAGE_FILTER_AREA, NEAR = GSHSCENE_IMAGE_FILTER_NEAREST;
+  const Case cases[] = {{shrink, AREA, AREA, true}, {shrink, NEAR, AREA, true}, {shrink, AREA, NEAR, false}, {shrink, NEAR, NEAR, false},
+      {grow, AREA, AREA, true}, {grow, AREA, NEAR, true}, {grow, NEAR, AREA, false}, {grow, NEAR, NEAR, false}};
+  for (const Case & c : cases) {
+    const Box box = image_box(c.h, poly, 4);
+    ASSERT_GE(box.x0, 0);
+    ASSERT_LE(box.x1, 40);
+    GSHCPU_Projective pj;
+    ASSERT_EQ(gshcpu_render_projective_open(&pj, c.h), 1);
+    double image[2 * GSHSCENE_PROJECTIVE_MAX_VERTICES];
+    ASSERT_EQ(gshcpu_render_projective_image(&pj, poly, 4, image), 4u);
+    GSHCPU_Texture t{nullptr, 0, 16, 16, 0.0, 0.0};
+    uint64_t total = 0;
+    uint64_t greatest = 0;
+    for (int64_t y = box.y0; y < box.y1; y++) {
+      for (int64_t x = box.x0; x < box.x1; x++) {
+        uint64_t cells = 0;
+        if (gshcpu_render_projective_pixel(&pj, &t, (uint32_t)c.mag, (uint32_t)c.mn, x, y, image, 4, UINT64_MAX, &cells, nullptr) >= 0) {
+          total += cells;
+          greatest = std::max(greatest, cells);
+        }
+      }
+    }
+    if (c.bounded) {
+      ASSERT_GT(total, greatest);
+      ASSERT_GT(greatest, 1u);
+    } else {
+      ASSERT_EQ(total, 0u) << "a point filter visits no cells";
+    }
+    Scene s;
+    const GSHSCENE_Resource * pic = flat(s, 16, 16, red);
+    GSHSCENE_List * l = item_list(s, pic, window, c.h, poly, 4, c.mag, c.mn);
+    for (int which = 0; which < 2; which++) {
+      for (int over = 0; over < 2; over++) {
+        GSHCPU_Limits lim;
+        gshcpu_limits_default(&lim);
+        const uint64_t at = which == 0 ? total : greatest;
+        (which == 0 ? lim.max_image_work : lim.max_area_pixel_work) = c.bounded ? at - (uint64_t)over : 0;
+        Options o;
+        o.limits = &lim;
+        const Draw d = draw(l, 40, 40, o);
+        const bool refused = c.bounded && over == 1;
+        EXPECT_EQ(d.count(GSHSCENE_ENTRY_REFUSED, GSHSCENE_REASON_RESOURCE_LIMIT), refused ? 1u : 0u)
+            << (c.h == grow) << " " << (int)c.mag << "," << (int)c.mn << " which=" << which << " over=" << over;
+        EXPECT_EQ(d.bytes == std::string(40 * 40 * 4, '\0'), refused);
+      }
+    }
+  }
+}
+
+TEST(RenderProjective, AnItemWhoseCoverPassesTheDepositLimitIsTheSinksLimitAndNothingElse) {
+  const GSHSCENE_Paint red = rh::solid(1, 0, 0, 1);
+  Scene s;
+  const GSHSCENE_Resource * pic = flat(s, 16, 12, red);
+  const int32_t window[4] = {0, 0, 16, 12};
+  GSHSCENE_List * l = item_list(s, pic, window, kPerspective, kQuad, 4, GSHSCENE_IMAGE_FILTER_LINEAR, GSHSCENE_IMAGE_FILTER_LINEAR);
+  EXPECT_EQ(draw(l, 32, 32).count(GSHSCENE_ENTRY_REFUSED), 0u);
+  GSHCPU_Limits lim;
+  gshcpu_limits_default(&lim);
+  lim.max_deposits = 1;
+  Options o;
+  o.limits = &lim;
+  const Draw d = draw(l, 32, 32, o);
+  EXPECT_EQ(d.result, GSHSCENE_OK);
+  EXPECT_GE(d.count(GSHSCENE_ENTRY_REFUSED, GSHSCENE_REASON_RESOURCE_LIMIT), 1u) << "refused, and the render goes on";
+  EXPECT_EQ(d.bytes, std::string(32 * 32 * 4, '\0'));
+}
+
+TEST(RenderProjective, AFillAfterAnItemIsTheSameWhateverTheItemLeftInTheAccumulator) {
+  /* The item's coverage is a dense sweep, which leaves the accumulator written; the sparse sweep of the fill after it takes the first bytes
+   * to be zero only when the item says it did not leave them so. */
+  const GSHSCENE_Paint red = rh::solid(1, 0, 0, 1);
+  const GSHSCENE_Paint blue = rh::solid(0, 0, 1, 1);
+  const int32_t window[4] = {0, 0, 24, 24};
+  const double quad[8] = {0, 0, 24, 0, 24, 24, 0, 24};
+  const double shear[9] = {1, 0.4, 2, 0.3, 1, 1, 0.002, 0.001, 1};
+  Scene s;
+  const GSHSCENE_Resource * pic = flat(s, 24, 24, red);
+  GSHSCENE_List * l = s.open();
+  /* (a fill first: the accumulator is zero over what it used, and the item then writes it) */
+  ASSERT_EQ(gshscene_list_fill(l, circle(s, 14, 14, 12), nullptr, GSHGEOM_FILL_NONZERO, &blue, 0, 0.0), GSHSCENE_OK);
+  ASSERT_EQ(gshscene_list_projective(l, pic, window, shear, quad, 4, GSHSCENE_IMAGE_FILTER_NEAREST, GSHSCENE_IMAGE_FILTER_NEAREST, 0, 0.0),
+      GSHSCENE_OK);
+  ASSERT_EQ(gshscene_list_fill(l, circle(s, 12, 12, 9), nullptr, GSHGEOM_FILL_NONZERO, &blue, 0, 0.0), GSHSCENE_OK);
+  ASSERT_EQ(gshscene_list_close(l), GSHSCENE_OK);
+  GSHCPU_Limits lim;
+  gshcpu_limits_default(&lim);
+  lim.fill_coverage = GSHCPU_FILL_COVERAGE_FAST; /* the fills are the sparse sweep's, which keeps the accumulator it uses zero */
+  Options quick;
+  quick.limits = &lim;
+  Options slow = quick;
+  slow.tiers = GSHCPU_RENDER_TIERS_ALL & ~(unsigned)GSHCPU_RENDER_TIER_SPARSE;
+  const Draw fast = draw(l, 40, 40, quick);
+  const Draw ref = draw(l, 40, 40, slow);
+  ASSERT_EQ(fast.result, GSHSCENE_OK);
+  EXPECT_LE(max_diff(fast, ref), 2) << "a stale accumulator would be coverage of the item, not a rounding";
+  EXPECT_NE(fast.px(12, 12), std::string(4, '\0'));
+  /* and the fill alone, over the same pixels, is what the fast sweep draws of it over the item */
+  GSHSCENE_List * alone = s.open();
+  ASSERT_EQ(gshscene_list_fill(alone, circle(s, 12, 12, 9), nullptr, GSHGEOM_FILL_NONZERO, &blue, 0, 0.0), GSHSCENE_OK);
+  ASSERT_EQ(gshscene_list_close(alone), GSHSCENE_OK);
+  const Draw only = draw(alone, 40, 40);
+  EXPECT_EQ(only.px(12, 12), fast.px(12, 12));
+}
+
+TEST(RenderProjective, AnItemInAGeneralLayerIsCountedAsAGeneralFill) {
+  const GSHSCENE_Paint red = rh::solid(1, 0, 0, 1);
+  Scene s;
+  const GSHSCENE_Resource * pic = s.picture_of(s.rect(0, 0, 2, 2), red);
+  const int32_t window[4] = {0, 0, 24, 24};
+  const double ident[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+  const double quad[8] = {0, 0, 24, 0, 24, 24, 0, 24};
+  GSHSCENE_List * l = item_list(s, pic, window, ident, quad, 4, GSHSCENE_IMAGE_FILTER_NEAREST, GSHSCENE_IMAGE_FILTER_NEAREST);
+  const Draw plain = draw(l, 24, 24);
+  EXPECT_EQ(plain.counters.general_fills, 0u);
+  Options general;
+  general.tiers = GSHCPU_RENDER_TIERS_ALL | GSHCPU_RENDER_FORCE_GENERAL;
+  const Draw forced = draw(l, 24, 24, general);
+  EXPECT_EQ(forced.counters.general_fills, 2u) << "the picture's fill and the item's own";
+  EXPECT_EQ(forced.bytes, plain.bytes);
+}
+
+TEST(RenderProjective, ItemsOneAfterAnotherInDeepInstancesEachSetTheirMapsAsideAndPutThemBack) {
+  /* The maps a texel pass sets aside are given back, so the room the layout reserves for the passes is enough for any number in a row. */
+  const GSHSCENE_Paint red = rh::solid(1, 0, 0, 1);
+  Scene s;
+  const GSHSCENE_Resource * pic = flat(s, 8, 8, red);
+  const int32_t window[4] = {0, 0, 8, 8};
+  const double ident[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+  const double quad[8] = {0, 0, 8, 0, 8, 8, 0, 8};
+  GSHSCENE_List * inner = s.open();
+  for (int i = 0; i < 6; i++) {
+    ASSERT_EQ(gshscene_list_projective(inner, pic, window, ident, quad, 4, GSHSCENE_IMAGE_FILTER_NEAREST, GSHSCENE_IMAGE_FILTER_NEAREST, 0, 0.0),
+        GSHSCENE_OK);
+  }
+  const GSHSCENE_Resource * under = s.picture(inner);
+  const GSHGEOM_Map shift = translate(2, 0);
+  for (int depth = 0; depth < 4; depth++) {
+    GSHSCENE_List * l = s.open();
+    ASSERT_EQ(gshscene_list_instance(l, under, &shift, 0, 0.0), GSHSCENE_OK);
+    under = s.picture(l);
+  }
+  GSHSCENE_List * top = s.open();
+  const GSHGEOM_Map none = translate(0, 0);
+  ASSERT_EQ(gshscene_list_instance(top, under, &none, 0, 0.0), GSHSCENE_OK);
+  ASSERT_EQ(gshscene_list_close(top), GSHSCENE_OK);
+  Options caller;
+  caller.flags = GSHSCENE_RENDER_CALLER_MEMORY;
+  caller.workspace_fill = 0x3c;
+  const Draw d = draw(top, 24, 12, caller);
+  ASSERT_EQ(d.result, GSHSCENE_OK);
+  EXPECT_EQ(d.count(GSHSCENE_ENTRY_REFUSED), 0u);
+  for (uint32_t y = 0; y < 12; y++) {
+    for (uint32_t x = 0; x < 24; x++) {
+      EXPECT_EQ(d.px(x, y), x >= 8 && x < 16 && y < 8 ? std::string("\xff\x00\x00\xff", 4) : std::string(4, '\0')) << x << "," << y;
+    }
+  }
+  EXPECT_EQ(draw(top, 24, 12).bytes, d.bytes);
+}
+
+/** A pattern fill of the whole 16 by 16 target, its tile the 8 by 8 square under @p depth instances of the picture before it. */
+GSHSCENE_List * deep_tile(Scene & s, size_t depth) {
+  const GSHSCENE_Paint ink = rh::solid(1, 0, 0, 1);
+  const GSHSCENE_Resource * pic = s.picture_of(s.rect(0, 0, 8, 8), ink);
+  const GSHGEOM_Map none = translate(0, 0);
+  for (size_t i = 0; i < depth; i++) {
+    GSHSCENE_List * l = s.open();
+    EXPECT_EQ(gshscene_list_instance(l, pic, &none, 0, 0.0), GSHSCENE_OK);
+    pic = s.picture(l);
+  }
+  GSHSCENE_Pattern pt;
+  gshscene_pattern_init(&pt);
+  pt.tile = pic;
+  pt.w = pt.h = pt.x_step = pt.y_step = 8;
+  gshgeom_map_identity(2, &pt.map);
+  const GSHSCENE_Resource * r = nullptr;
+  EXPECT_EQ(gshscene_store_intern_pattern(s.store, &pt, &r), GSHSCENE_OK);
+  s.held.push_back(r);
+  GSHSCENE_Paint use = rh::solid(0, 0, 0, 1.0);
+  use.kind = GSHSCENE_PAINT_PATTERN;
+  use.resource = r;
+  GSHSCENE_List * l = s.open();
+  EXPECT_EQ(gshscene_list_fill(l, s.rect(0, 0, 16, 16), nullptr, GSHGEOM_FILL_NONZERO, &use, 0, 0.0), GSHSCENE_OK);
+  EXPECT_EQ(gshscene_list_close(l), GSHSCENE_OK);
+  return l;
+}
+
+TEST(RenderProjective, ATileOfSixtyThreePicturesIsDrawnByThePeriodTierAndOneOfSixtyFourIsTheSinksLimit) {
+  /* The scan of a tile for a filter is bounded by 64 levels, which the render's own chain limit meets first: the tile that is scanned to its
+   * end and holds none is drawn by the period tier, and one a level deeper is refused before anything is drawn. */
+  GSHSCENE_Limits limits;
+  gshscene_limits_default(&limits);
+  limits.max_picture_depth = 80;
+  for (size_t depth : {size_t{1}, size_t{63}, size_t{64}, size_t{65}}) {
+    Scene s(&limits);
+    GSHSCENE_List * l = deep_tile(s, depth);
+    const Draw d = draw(l, 16, 16);
+    ASSERT_EQ(d.result, GSHSCENE_OK) << depth;
+    if (depth <= 63) {
+      EXPECT_EQ(d.count(GSHSCENE_ENTRY_REFUSED), 0u) << depth;
+      EXPECT_EQ(d.px(3, 3), std::string("\xff\x00\x00\xff", 4)) << depth;
+      EXPECT_GE(d.counters.pattern_period, 1u) << depth << ": scanned to its end, no filter";
+    } else {
+      EXPECT_EQ(d.count(GSHSCENE_ENTRY_REFUSED), 1u) << depth;
+      EXPECT_EQ(d.bytes, std::string(16 * 16 * 4, '\0')) << depth;
+    }
+  }
+}
+
+/** A pattern paint whose tile is the picture of a circle of radius 15 in a 32 by 32 cell. */
+GSHSCENE_Paint big_tile_paint(Scene & s, const GSHSCENE_Paint & ink) {
+  GSHSCENE_Pattern pt;
+  gshscene_pattern_init(&pt);
+  pt.tile = s.picture_of(circle(s, 16, 16, 15), ink);
+  pt.w = pt.h = pt.x_step = pt.y_step = 32;
+  const GSHSCENE_Resource * pattern = nullptr;
+  EXPECT_EQ(gshscene_store_intern_pattern(s.store, &pt, &pattern), GSHSCENE_OK);
+  s.held.push_back(pattern);
+  GSHSCENE_Paint use{};
+  use.kind = GSHSCENE_PAINT_PATTERN;
+  use.resource = pattern;
+  use.rgba[3] = 1.0;
+  return use;
+}
+
+TEST(RenderProjective, TheMemoryOfAnItemInASoftMasksPictureAndOfAStrokeThatPatternPaintsCoversTheirPictures) {
+  const GSHSCENE_Paint red = rh::solid(1, 0, 0, 1), white = rh::solid(1, 1, 1, 1);
+  const int32_t window[4] = {0, 0, 24, 24};
+  const double ident[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+  const double quad[8] = {0, 0, 24, 0, 24, 24, 0, 24};
+  /* the item is in the picture of a soft mask, and its own picture holds a unit of many points (or of few) */
+  size_t masked[2] = {0, 0};
+  for (int big = 0; big < 2; big++) {
+    Scene s;
+    const GSHSCENE_Resource * texture = s.picture_of(circle(s, 12, 12, big ? 11.0 : 1.5), white);
+    GSHSCENE_List * ml = item_list(s, texture, window, ident, quad, 4, GSHSCENE_IMAGE_FILTER_NEAREST, GSHSCENE_IMAGE_FILTER_NEAREST);
+    GSHSCENE_List * l = s.open();
+    GSHSCENE_Group g = s.group(1.0, GSHSCENE_COMPOSITE_SRC_OVER, s.alpha_mask(s.picture(ml)));
+    ASSERT_EQ(gshscene_list_group_push(l, &g, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_fill(l, s.rect(0, 0, 24, 24), nullptr, GSHGEOM_FILL_NONZERO, &red, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_group_pop(l), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_close(l), GSHSCENE_OK);
+    masked[big] = exact_memory_draws(l, "an item in a soft mask's picture");
+  }
+  EXPECT_GT(masked[1], masked[0] + 200u) << "the unit of the item's picture is measured where the item is in a mask's picture";
+  /* ... and the mask is in the picture of another mask, as a group of it (the layout of the inner one is taken over by the outer) */
+  size_t nested[2] = {0, 0};
+  for (int big = 0; big < 2; big++) {
+    Scene s;
+    const GSHSCENE_Resource * texture = s.picture_of(circle(s, 12, 12, big ? 11.0 : 1.5), white);
+    GSHSCENE_List * inner_mask = item_list(s, texture, window, ident, quad, 4, GSHSCENE_IMAGE_FILTER_NEAREST, GSHSCENE_IMAGE_FILTER_NEAREST);
+    GSHSCENE_List * mid = s.open();
+    GSHSCENE_Group g2 = s.group(1.0, GSHSCENE_COMPOSITE_SRC_OVER, s.alpha_mask(s.picture(inner_mask)));
+    ASSERT_EQ(gshscene_list_group_push(mid, &g2, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_fill(mid, s.rect(0, 0, 24, 24), nullptr, GSHGEOM_FILL_NONZERO, &white, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_group_pop(mid), GSHSCENE_OK);
+    GSHSCENE_List * l = s.open();
+    GSHSCENE_Group g1 = s.group(1.0, GSHSCENE_COMPOSITE_SRC_OVER, s.alpha_mask(s.picture(mid)));
+    ASSERT_EQ(gshscene_list_group_push(l, &g1, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_fill(l, s.rect(0, 0, 24, 24), nullptr, GSHGEOM_FILL_NONZERO, &red, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_group_pop(l), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_close(l), GSHSCENE_OK);
+    nested[big] = exact_memory_draws(l, "an item in a mask's picture in a mask's picture");
+  }
+  EXPECT_GT(nested[1], nested[0] + 200u);
+  /* a stroke painted with a pattern, and a fill painted with one, in the item's picture: the tile's unit is measured for each */
+  size_t small_need = 0;
+  {
+    Scene s;
+    small_need = exact_memory_draws(grid_item(s, s.picture_of(circle(s, 12, 12, 1.5), red)), "a small circle");
+  }
+  {
+    Scene s;
+    GSHSCENE_Stroke_Style st;
+    gshscene_stroke_style_init(&st);
+    st.width = 24.0;
+    const GSHSCENE_Resource * style = nullptr;
+    ASSERT_EQ(gshscene_store_intern_stroke_style(s.store, &st, &style), GSHSCENE_OK);
+    s.held.push_back(style);
+    const GSHSCENE_Paint use = big_tile_paint(s, red);
+    GSHSCENE_List * host = s.open();
+    ASSERT_EQ(gshscene_list_stroke(host, s.rect(4, 4, 20, 20), style, nullptr, &use, 0, 0.0), GSHSCENE_OK);
+    EXPECT_GT(exact_memory_draws(grid_item(s, s.picture(host)), "the stroke painted with a pattern, in the picture"), small_need + 200u);
+  }
+}
+
+TEST(RenderProjective, TheMemoryOfAListIsTheLargestItemAndNoItemTakesMoreForThoseBeforeIt) {
+  /* Each item's geometry is measured from an empty arena: the need of a list is the largest of its items', whatever came before them. */
+  const GSHSCENE_Paint red = rh::solid(1, 0, 0, 1);
+  const int32_t window[4] = {0, 0, 16, 16};
+  const double ident[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+  const double quad[8] = {0, 0, 16, 0, 16, 16, 0, 16};
+  enum Kind { kItem, kBigFill, kPatternFill };
+  auto need_of = [&](std::initializer_list<Kind> kinds) {
+    Scene s;
+    const GSHSCENE_Resource * pic = flat(s, 16, 16, red);
+    const GSHSCENE_Paint use = big_tile_paint(s, red);
+    GSHSCENE_List * l = s.open();
+    for (Kind k : kinds) {
+      if (k == kItem) {
+        EXPECT_EQ(gshscene_list_projective(l, pic, window, ident, quad, 4, GSHSCENE_IMAGE_FILTER_NEAREST, GSHSCENE_IMAGE_FILTER_NEAREST, 0, 0.0),
+            GSHSCENE_OK);
+      } else if (k == kBigFill) {
+        EXPECT_EQ(gshscene_list_fill(l, s.polygon(ngon(600, 8, 8, 7)), nullptr, GSHGEOM_FILL_NONZERO, &red, 0, 0.0), GSHSCENE_OK);
+      } else {
+        EXPECT_EQ(gshscene_list_fill(l, s.rect(0, 0, 16, 16), nullptr, GSHGEOM_FILL_NONZERO, &use, 0, 0.0), GSHSCENE_OK);
+      }
+    }
+    EXPECT_EQ(gshscene_list_close(l), GSHSCENE_OK);
+    const Draw d = draw(l, 16, 16);
+    EXPECT_EQ(d.result, GSHSCENE_OK);
+    return d.need;
+  };
+  const size_t one = need_of({kItem});
+  EXPECT_EQ(need_of({kItem, kItem, kItem, kItem, kItem}), one) << "an item after an item takes nothing more";
+  const size_t both = need_of({kBigFill, kItem});
+  EXPECT_GT(both, one);
+  EXPECT_EQ(need_of({kItem, kBigFill}), both) << "the order of the items is not what decides it";
+  EXPECT_EQ(need_of({kBigFill, kItem, kBigFill, kItem}), both);
+  const size_t pat = need_of({kBigFill, kPatternFill});
+  EXPECT_EQ(need_of({kPatternFill, kBigFill}), pat);
+  EXPECT_EQ(need_of({kBigFill, kPatternFill, kBigFill, kPatternFill}), pat) << "the tile of a pattern is measured from the same base each time";
+  EXPECT_EQ(need_of({kItem, kBigFill, kPatternFill}), need_of({kBigFill, kItem, kPatternFill}));
+}
+
+TEST(RenderProjective, AnItemWhoseMapIsSingularCountsNoWorkAndMakesNoTexels) {
+  const GSHSCENE_Paint red = rh::solid(1, 0, 0, 1);
+  Scene s;
+  const GSHSCENE_Resource * pic = flat(s, 8, 8, red);
+  const int32_t w[4] = {0, 0, 8, 8};
+  const double poly[8] = {0, 0, 8, 0, 8, 8, 0, 8};
+  const double id[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+  GSHSCENE_List * inner = item_list(s, pic, w, id, poly, 4, GSHSCENE_IMAGE_FILTER_AREA, GSHSCENE_IMAGE_FILTER_AREA);
+  const GSHSCENE_Resource * inner_pic = s.picture(inner);
+  GSHSCENE_List * top = s.open();
+  const GSHGEOM_Map flat_map = scale(1, 0); /* under an instance that flattens the plane to a line, P is singular */
+  ASSERT_EQ(gshscene_list_instance(top, inner_pic, &flat_map, 0, 0.0), GSHSCENE_OK);
+  ASSERT_EQ(gshscene_list_close(top), GSHSCENE_OK);
+  const Draw d = draw(top, 16, 16);
+  ASSERT_EQ(d.result, GSHSCENE_OK);
+  EXPECT_EQ(d.count(GSHSCENE_ENTRY_REFUSED), 0u);
+  EXPECT_EQ(d.bytes, std::string(16 * 16 * 4, '\0'));
+  EXPECT_EQ(d.summary.work_max, 0u) << "P is not invertible: nothing is counted, nothing is drawn";
+}
+
 }  // namespace
 
 int main(int argc, char ** argv) {

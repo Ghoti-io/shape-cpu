@@ -1262,5 +1262,182 @@
  ],
  "rs-1457-neg": [
   "testRender_projective"
+ ],
+ "rs-745-del": [
+  "testRender_projective"
+ ],
+ "rs-809-del": [
+  "testRender_projective"
+ ],
+ "rs-810-del": [
+  "testRender_projective"
+ ],
+ "rs-811-del": [
+  "testRender_projective"
+ ],
+ "rs-812-del-n": [
+  "testRender_projective"
+ ],
+ "rs-813-or": [
+  "testRender_projective"
+ ],
+ "rs-813-del": [
+  "testRender_projective"
+ ],
+ "rs-815-del": [
+  "testRender_projective"
+ ],
+ "rs-1462-del": [
+  "testRender_projective"
+ ],
+ "rs-1483-eq-n2": [
+  "testRender_projective"
+ ],
+ "rs-1491-lt": [
+  "testRender_projective"
+ ],
+ "rs-1492-ne-n2": [
+  "testRender_projective"
+ ],
+ "rs-1497-or": [
+  "testRender_projective"
+ ],
+ "rs-1497-del": [
+  "testRender_projective"
+ ],
+ "rs-1498-or": [
+  "testRender_projective"
+ ],
+ "rs-1498-del-n": [
+  "testRender_projective"
+ ],
+ "rs-1499-eq-n2": [
+  "testRender_projective"
+ ],
+ "rs-1500-eq": [
+  "testRender_projective"
+ ],
+ "rs-1500-del-n2": [
+  "testRender_projective"
+ ],
+ "rs-1505-eq": [
+  "testRender_projective"
+ ],
+ "rs-1508-del": [
+  "testRender_projective"
+ ],
+ "rs-1509-del": [
+  "testRender_projective"
+ ],
+ "rs-1525-del": [
+  "testRender_projective"
+ ],
+ "rs-1528-del": [
+  "testRender_projective"
+ ],
+ "rs-1529-eq": [
+  "testRender_projective"
+ ],
+ "rs-1529-neg": [
+  "testRender_projective"
+ ],
+ "rs-1719-eq": [
+  "testRender_projective"
+ ],
+ "rs-1720-del": [
+  "testRender_projective"
+ ],
+ "rs-1779-neg-n2": [
+  "testRender_pattern_overflow"
+ ],
+ "rs-1850-del-n": [
+  "testRender_projective"
+ ],
+ "rs-1853-eq": [
+  "testRender_projective"
+ ],
+ "rs-1853-and": [
+  "testRender_projective"
+ ],
+ "rs-1854-del-n": [
+  "testRender_projective"
+ ],
+ "rs-1857-del-n2": [
+  "testRender_projective"
+ ],
+ "rs-1862-eq": [
+  "testRender_projective"
+ ],
+ "rs-1862-eq2": [
+  "testRender_projective"
+ ],
+ "rs-1862-or": [
+  "testRender_projective"
+ ],
+ "rs-1862-eq3": [
+  "testRender_projective"
+ ],
+ "rs-1863-del": [
+  "testRender_projective"
+ ],
+ "rs-4632-lt": [
+  "testRender_projective"
+ ],
+ "rs-4636-gt": [
+  "testRender_projective"
+ ],
+ "rs-4675-del": [
+  "testRender_projective"
+ ],
+ "rs-4710-eq": [
+  "testRender_projective"
+ ],
+ "rs-4718-neg-n2": [
+  "testRender_projective"
+ ],
+ "rs-4726-eq": [
+  "testRender_projective"
+ ],
+ "rs-4726-or": [
+  "testRender_projective"
+ ],
+ "rs-4726-eq2": [
+  "testRender_projective"
+ ],
+ "rs-4740-del": [
+  "testRender_projective"
+ ],
+ "rs-4749-eq": [
+  "testRender_projective"
+ ],
+ "rs-4755-del": [
+  "testRender_projective"
+ ],
+ "rs-4756-del": [
+  "testRender_projective"
+ ],
+ "rs-4758-del": [
+  "testRender_projective"
+ ],
+ "rs-4761-eq": [
+  "testRender_projective"
+ ],
+ "rs-4766-del": [
+  "testRender_projective"
+ ],
+ "rs-4787-del": [
+  "testRender_projective"
+ ],
+ "rs-5821-neg-n2": [
+  "testRender_pattern_overflow"
+ ],
+ "rs-5824-neg-n2": [
+  "testRender_pattern_overflow"
+ ],
+ "rs-5847-del": [
+  "testRender_pattern_overflow"
+ ],
+ "rs-5859-neg-n2": [
+  "testRender_pattern_overflow"
  ]
 }

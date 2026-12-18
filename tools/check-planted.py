@@ -431,14 +431,21 @@ mutant now differs, or does not compile) and left the file.  The 342 candidates 
 commits changed were swept with the table, 6978 plants in two shards of ``PLANT_SHARD`` (3489 each, ghoti-build:gcc16, 6 workers each): 50
 do not compile, 190 are caught (147 only by a test outside their list, which tools/extra-catchers.json names; the new tests of the projective
 item catch four of them and two held plants that the sweep had found no longer caught), 9 are equivalent by object code (listed in
-tools/equivalent-plants.json), and 93 are not caught by any test.  The 93 are mutants of the projective item's code and are tests still to
-be written, not equivalents: its geometry's range and rounding (20: the comparisons at exactly the sink's range on the sides the new test does
-not reach, the box's rounding, the arena's peak reset, the OOM mapping, and the return code of the image's failure, which the sink reads only
-as out of memory or not), the measure of its picture's units (15: the instance chain, a mask's picture, a pattern's tile and a nested item,
-each in a texture's picture), the loops and work counts of drawing it (29 and 8), the measure of a mask's picture (13) and the tile facts'
-depth (3), and five more.  They are not held; ``python3 tools/gen-render-plants.py --since e30c2a6~1`` writes them again.  The two held
-plants of the texture's measure that stopped being caught (``rs-1457-ne``, ``rs-1457-neg``: the loop returned after its first unit) are
-caught by a test of the item that builds a picture of a small unit and a unit of six hundred points in both orders.
+tools/equivalent-plants.json), and the rest (93 by that count, 100 of the 164 candidates the generator writes now, 9 of them already listed as equivalent by object
+code) were mutants of the projective item's code that no test saw.  Tests of the item (tests/unit/test_render_projective.cpp, and one of the
+filtered tile in tests/unit/test_render_pattern_overflow.cpp) now catch 46 of the 91 that were not listed: the box of the image (a vertex that
+is not the greatest or the least, the origin, the last vertex), the work an item counts (its cells, its texels and its pixels, exactly, against
+the fill of the same image), the limits of `AREA` met exactly through either filter, the memory of the item in the picture of a mask, of a mask
+in a mask, of a stroke painted with a pattern and of a list of items one after another, an allocation that fails at each point, the maps a
+texel pass sets aside and gives back, the general-layer count, the accumulator an item leaves, the deposit limit, and the offset of a filter
+inside a tile that is inside a tile.  Another 20 are argued equivalent in SURVIVORS.  The other 25 are held in no table and stay to be
+written (``python3 tools/gen-render-plants.py --since e30c2a6~1`` writes them again): the pre-work of an item that draws nothing (its
+points and, for `AREA`, the pixels of its whole part, which the maximum of work between two checks never shows when the item is in a soft mask's
+picture, where the pop's own work is greater), the normalization of the empty rectangle, the loops over the pixels of the item, the filter
+window of a clipped tile (the offset and the cell's cut), the return codes of the pattern pass at the sink's range, the tile scan's mask
+and pattern-stroke arms, the measure of a mask group's depth, and the walk's room of an item's picture.  The two held plants of the texture's
+measure that stopped being caught (``rs-1457-ne``, ``rs-1457-neg``: the loop returned after its first unit) are caught by a test of the item
+that builds a picture of a small unit and a unit of six hundred points in both orders.
 """
 import concurrent.futures
 import os
@@ -3105,6 +3112,27 @@ PLANTS += [
 ]
 
 SURVIVORS = {
+    # The projective item's measure and drawing (pj-, rs- of the realignment of 2026-12-18): equivalent mutants, each with the cause.
+    'rc-92-lt': 'equivalent: at zero the two arms of the sRGB decode agree bit for bit (the linear segment through the origin on either side of a signed zero)',
+    'rc-106-lt': 'equivalent: at zero the two arms of the sRGB encode agree bit for bit, as the decode does',
+    'rs-1463-del': 'equivalent: the path pointer of a geometry is read again only after the call that makes it (which clears the record first), and each geometry is released once',
+    'rs-1476-ret': 'equivalent: the callers of the geometry tell out of memory from anything else (the measure goes on, the draw refuses the item), so the code of a failed composition is not read',
+    'rs-1484-ret': 'equivalent: the same, for an image of no vertices',
+    'rs-1495-ret': 'equivalent: the same, for a vertex past the sink\'s range',
+    'rs-4658-ret': 'equivalent, and not reached: the translation onto the grid is of two differences of 32-bit integers, which is always finite',
+    'rs-1479-del': 'equivalent in what the sink does: a homography that is not invertible is refused by the scene at record, and a chain that makes the product singular is skipped by the expansion; with the flag clear the image of the polygon is collinear, its box has no area, and the item counts no work and draws nothing, as a test of the item under an instance that flattens the plane shows with and without the flag',
+    'rs-1526-del': 'equivalent: the arena\'s peak is read as a maximum (`*peak = max`) and, for an item of this kind, not as the base of anything, so a larger peak left by an earlier item changes no figure',
+    'rs-1788-gt': 'equivalent: the two tests differ only at a figure of exactly 2^61 - 1 doubles, which a sum of products of a canvas\'s sides, the primitives and the slots (the canvas is held to sixteen times the region) does not take',
+    'rs-1788-or': 'equivalent: a need of the largest size is also past the largest size over eight, so the second test alone gives the same answer',
+    'rs-4661-gt': 'equivalent: the layout reserves `xdepth_max * levels` slots and a pass sets aside at most the chain length (less than `levels`) at each open depth, so the margin is at least one slot and a `>=` reads the same state',
+    'rs-4661-gt2': 'equivalent: the same margin, for the slots already set aside',
+    'rs-4661-or': 'equivalent: both comparisons are false in every state the layout allows (the check guards the copy below it against a layout that is short)',
+    'rs-6679-gt': 'equivalent: a tile 64 pictures deep is refused by the render\'s own chain bound before anything is drawn, with nothing drawn and one refusal, whichever way the scan answers at 64; the tile of 63 is scanned to its end, and a test pins both',
+    'rs-807-gt': 'equivalent: a maximum taken with `>` or `>=` is the same number',
+    'rs-808-gt-n2': 'equivalent: a maximum taken with `>` or `>=` is the same number',
+    'rs-809-gt': 'equivalent: a maximum taken with `>` or `>=` is the same number',
+    'rs-810-gt': 'equivalent: a maximum taken with `>` or `>=` is the same number',
+    'rs-811-gt': 'equivalent: a maximum taken with `>` or `>=` is the same number',
     # shape-exact-primitives CU21 (cu21-): equivalent, each with the argument and the check that backs it.
     'cu21-cut-count-is-the-uncut-count': 'equivalent: the entries of the cut array past the ones kept are NULL (calloc), and every cover function skips a NULL path as it skips the NULL entries of a geometry',
     'cu21-tile-remainder-of-the-byte': 'equivalent: the remainder differs from the area minus the byte only for a whole pixel (32 against 0), whose byte is 255, so the clip block\'s sum already reads at least 255 levels and its byte is 255 either way',

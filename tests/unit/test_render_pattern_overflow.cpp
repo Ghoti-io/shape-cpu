@@ -747,9 +747,11 @@ TEST(RenderPatternOverflow, AFilteredGroupInATileThatIsInATileIsDrawnAtEveryCopy
   // the outer copies as instances of a picture of the inner tile's instances under a clip to the square.
   // The outer fill is the whole target or a part of it: a filter that takes its source from outside the fill still has it (the pass's window is the
   // render's, in the outer tile as in the inner one, which holds the filter only through the outer's tile), and what is painted is the fill's.
-  for (double d : {-5.0, -1.0, 1.0, 5.0}) for (double fx0 : {0.0, 4.0}) {
+  for (double d : {-5.0, -1.0, 1.0, 5.0}) for (double fx0 : {0.0, 4.0}) for (int axis : {0, 1, 2}) {
+    // the offset along x, along y, and along both (the pass of the inner tile is moved by a copy of the outer one along y too)
     Filtered c;
-    c.dx = d;
+    c.dx = axis != 1 ? d : 0.0;
+    c.dy = axis != 0 ? d : 0.0;
     const double fx1 = fx0 == 0.0 ? (double)kW : 12.0;
     Scene sp;
     GSHSCENE_Pattern inner;
@@ -820,13 +822,17 @@ TEST(RenderPatternOverflow, AFilteredGroupInATileThatIsInATileIsDrawnAtEveryCopy
         const int ky = (y % 4u) < 2u ? 1 : 0;
         const int k = (double)x >= fx0 && (double)x < fx1 ? kx * ky : 0;
         painted += k > 0;
-        EXPECT_NEAR(alpha_of(e, x, y), k ? expect_alpha(k) : 0, 1) << d << ": the instances at " << x << "," << y;
+        if (axis == 0) {
+          EXPECT_NEAR(alpha_of(e, x, y), k ? expect_alpha(k) : 0, 1) << d << ": the instances at " << x << "," << y;
+        }
       }
     }
-    EXPECT_GT(painted, 0u);
-    EXPECT_EQ(p.bytes, e.bytes) << "offset " << d << " from " << fx0 << ": the nested pattern is the tile at every position of both";
+    if (axis == 0) {
+      EXPECT_GT(painted, 0u);
+    }
+    EXPECT_EQ(p.bytes, e.bytes) << "axis " << axis << " offset " << d << " from " << fx0 << ": the nested pattern is the tile at every position of both";
     ASSERT_EQ(pc.result, GSHSCENE_OK) << d << " " << fx0;
-    EXPECT_EQ(pc.bytes, p.bytes) << "offset " << d << " from " << fx0 << ": the same in the caller's memory";
+    EXPECT_EQ(pc.bytes, p.bytes) << "axis " << axis << " offset " << d << " from " << fx0 << ": the same in the caller's memory";
   }
 }
 
@@ -921,6 +927,119 @@ TEST(RenderPatternOverflow, ASpillAlongOneAxisOnlyIsDrawnOverItsNeighboursOnThat
         EXPECT_NEAR((int)d.at8(x, y, 3), expect_alpha(k), 1) << "axis " << axis << " at " << x << "," << y;
       }
     }
+  }
+}
+
+/** A pattern paint of @p tile in a cell of 8, not overflowing. */
+static GSHSCENE_Paint tile_paint(Scene & s, const GSHSCENE_Resource * tile, double cell) {
+  GSHSCENE_Pattern pt;
+  gshscene_pattern_init(&pt);
+  pt.tile = tile;
+  pt.w = pt.h = pt.x_step = pt.y_step = cell;
+  pt.overflow = 1;
+  const GSHSCENE_Resource * r = nullptr;
+  EXPECT_EQ(gshscene_store_intern_pattern(s.store, &pt, &r), GSHSCENE_OK);
+  s.held.push_back(r);
+  GSHSCENE_Paint use = rh::solid(0, 0, 0, 1.0);
+  use.kind = GSHSCENE_PAINT_PATTERN;
+  use.resource = r;
+  return use;
+}
+
+TEST(RenderPatternOverflow, AFilteredTileUnderAStrokeThatAPatternPaintsInATileIsDrawnPerCopyAndNotByThePeriodTier) {
+  // The outer tile is the outline of a square, painted with the inner pattern, whose tile is a filtered group: the outer pass holds a filter
+  // through a stroke as it does through a fill, so the period tier (which reads a window of one period) is not its tier.
+  for (bool stroke : {false, true}) {
+    Filtered c;
+    c.dx = 1.0;
+    Scene s;
+    GSHSCENE_Paint inner = tile_paint(s, s.picture(filtered_tile(s, c)), kStep);
+    GSHSCENE_List * ot = s.open();
+    if (stroke) {
+      GSHSCENE_Stroke_Style st;
+      gshscene_stroke_style_init(&st);
+      st.width = 4.0;
+      const GSHSCENE_Resource * style = nullptr;
+      ASSERT_EQ(gshscene_store_intern_stroke_style(s.store, &st, &style), GSHSCENE_OK);
+      s.held.push_back(style);
+      ASSERT_EQ(gshscene_list_stroke(ot, s.rect(2, 2, 6, 6), style, nullptr, &inner, 0, 0.0), GSHSCENE_OK);
+    } else {
+      ASSERT_EQ(gshscene_list_fill(ot, s.rect(0, 0, 8, 8), nullptr, GSHGEOM_FILL_NONZERO, &inner, 0, 0.0), GSHSCENE_OK);
+    }
+    GSHSCENE_Paint outer = tile_paint(s, s.picture(ot), 8.0);
+    GSHSCENE_List * l = s.open();
+    ASSERT_EQ(gshscene_list_fill(l, s.rect(0, 0, (double)kW, (double)kH), nullptr, GSHGEOM_FILL_NONZERO, &outer, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_close(l), GSHSCENE_OK);
+    const Draw on = draw(l, kW, kH);
+    Options no_period;
+    no_period.tiers = GSHCPU_RENDER_TIERS_ALL & ~(unsigned)GSHCPU_RENDER_TIER_PERIOD;
+    const Draw off = draw(l, kW, kH, no_period);
+    ASSERT_EQ(on.result, GSHSCENE_OK) << stroke;
+    EXPECT_EQ(on.count(GSHSCENE_ENTRY_REFUSED), 0u) << stroke;
+    EXPECT_EQ(on.counters.pattern_period, 0u) << stroke << ": a filter's source is the copy's, which a period window does not hold";
+    EXPECT_EQ(on.bytes, off.bytes) << stroke;
+    size_t painted = 0;
+    for (uint32_t y = 0; y < kH; y++) {
+      for (uint32_t x = 0; x < kW; x++) {
+        painted += on.at8(x, y, 3) != 0;
+      }
+    }
+    EXPECT_GT(painted, 0u) << stroke;
+  }
+}
+
+TEST(RenderPatternOverflow, AClippedTilesFilterResultIsCutToItsCellWithoutLeavingAnythingBehind) {
+  // The cut weighs the result of a filter by the coverage of the cell's quadrilateral, which the item's geometry and the accumulator take: both are
+  // given back (the allocator holds nothing after the render), and a fill drawn by the fast sweep after it is what the general tier draws.
+  for (double d : {-5.0, 1.0, 5.0}) {
+    Filtered c;
+    c.dx = d;
+    c.overflow = 0;
+    Scene s;
+    GSHSCENE_Paint blue = rh::solid(0, 0, 1, 1);
+    const std::vector<double> octagon = {2, 0, 6, 0, 8, 2, 8, 6, 6, 8, 2, 8, 0, 6, 0, 2};
+    GSHSCENE_Pattern pt;
+    gshscene_pattern_init(&pt);
+    pt.tile = s.picture(filtered_tile(s, c));
+    pt.w = pt.h = pt.x_step = pt.y_step = kStep;
+    pt.overflow = 0;
+    const GSHSCENE_Resource * r = nullptr;
+    ASSERT_EQ(gshscene_store_intern_pattern(s.store, &pt, &r), GSHSCENE_OK);
+    s.held.push_back(r);
+    GSHSCENE_Paint use = rh::solid(0, 0, 0, 1.0);
+    use.kind = GSHSCENE_PAINT_PATTERN;
+    use.resource = r;
+    GSHSCENE_List * l = s.open();
+    ASSERT_EQ(gshscene_list_fill(l, s.polygon(octagon), nullptr, GSHGEOM_FILL_NONZERO, &blue, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_fill(l, s.rect(0, 0, (double)kW, (double)kH), nullptr, GSHGEOM_FILL_NONZERO, &use, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_fill(l, s.polygon(octagon), nullptr, GSHGEOM_FILL_NONZERO, &blue, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_close(l), GSHSCENE_OK);
+    tracker::Tracker t;
+    GSHSCENE_Allocator alloc = tracker::allocator_for(&t);
+    Options tracked;
+    tracked.alloc = &alloc;
+    const Draw a = draw(l, kW, kH, tracked);
+    ASSERT_EQ(a.result, GSHSCENE_OK) << d;
+    EXPECT_EQ(a.count(GSHSCENE_ENTRY_REFUSED), 0u) << d;
+    EXPECT_TRUE(t.live.empty()) << d << ": " << t.live.size() << " blocks left";
+    EXPECT_GT(t.calls, 0);
+    GSHCPU_Limits lim;
+    gshcpu_limits_default(&lim);
+    lim.fill_coverage = GSHCPU_FILL_COVERAGE_FAST;
+    Options quick;
+    quick.limits = &lim;
+    quick.alloc = &alloc;
+    const Draw f = draw(l, kW, kH, quick);
+    Options slow;
+    slow.limits = &lim;
+    slow.tiers = GSHCPU_RENDER_TIERS_ALL & ~(unsigned)GSHCPU_RENDER_TIER_SPARSE;
+    const Draw b = draw(l, kW, kH, slow);
+    ASSERT_EQ(f.result, GSHSCENE_OK) << d;
+    for (size_t i = 0; i < f.bytes.size() && i < b.bytes.size(); i++) {
+      EXPECT_LE(std::abs((int)(uint8_t)f.bytes[i] - (int)(uint8_t)b.bytes[i]), 2) << d << " byte " << i;
+    }
+    EXPECT_TRUE(t.live.empty()) << d;
+    EXPECT_NE(a.at8(4, 4, 3), 0);
   }
 }
 
