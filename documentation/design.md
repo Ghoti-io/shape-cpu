@@ -480,6 +480,22 @@ resource) and the limits work as they did. No browser, resvg or Inkscape draws t
 pixel under `k` copies of a constant alpha `a` has `1 - (1 - a)^k`, and a turned lattice is checked against the copies a pixel's center falls in.
 A tile whose extent is not known is drawn clipped and reported.
 
+**A filtered group in a tile (PC6b).** A filter reads the pixels around the one it makes, so a tile that holds a filtered group (directly, or in
+the picture of an instance, of a group's soft mask, or of a nested pattern's tile) is drawn one copy at a time whatever its extent, as the overlapping
+form above does, and never from the period tier's window: a window holds the pixels of the copies that meet it, not the source of a copy that an
+offset or a blur brings in. The group is the copy's own, and its filter is run with the copy's whole map (the canonical map and the whole pixels the
+copy is moved by, composed after the maps of the instances that hold the group), so the filter's region (D-FL2) is the copy's, over a canvas that is the
+render's whole extent in the pass's frame of coordinates (in a nested pass, the extent moved by the shifts of the copies that hold the pass), as it is for a
+group outside a tile (FC2). The pass's window is that extent and not the use's rectangle, so the source of a copy that the fill does not reach is there for
+a filter that takes it in (what is painted is still limited to the fill, which the lattice layer is read through), and the copies of the use are counted
+(PC8) over it. The source is what it is outside a tile (shape-scene's "The source outside the target"): the part of the copy that is in the extent. A
+filter's result is clipped to its region and the pattern's extent holds the region (PT15), so a tile whose extent is known draws the result wherever it falls
+in the extent, unclipped and not reported; a tile that is clipped to its cell (`overflow` 0, or an extent that is not known: an `AUTO` region) has the
+result weighed by the coverage of the cell's quadrilateral, as every unit of the tile is, once the filter has run. A backdrop filter in a tile is refused
+(FC6). The filter's scratch comes from the arena above the item painted with the pattern, which a pass never resets, and the sizing counts it for each
+filtered group of a tile. `tests/unit/test_render_pattern_overflow.cpp` holds each case against the same tile drawn as an instance at each lattice
+position, and against the pixels the definitions give (the planted defects `pf-*`).
+
 **Strokes in a tile (PC5)** are cut to the cell exactly. The expansion of the stroke (the cached one, which is a function of the
 centerline, the style, the linear part and the fraction) has up to three parts, the body, the aligned part and the clip path; the body and
 the aligned part are cut to the cell's quadrilateral by `shape-geometry`'s winding-preserving convex clip (in this copy's stroke only; the

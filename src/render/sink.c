@@ -348,6 +348,8 @@ struct Pat_Level {
   GSHGEOM_Map base0;         /* the linear part with no translation: what the disposition of a unit is decided under */
   size_t frame;              /* the lattice layer's frame */
   int single;                /* overlapping cells (PC6): one copy at a time, in lattice order */
+  int filtered;              /* the tile holds a filtered group (PC12): one copy at a time whatever the extent, over the whole window, and not the period tier */
+  int clipped;               /* the pass cuts what it draws to the copy's cell: `overflow` 0, or an extent that is not known (PT15) */
   int walks;                 /* ... and how many of those walks the pass has made (CU21: a union push is metered in the first) */
   int64_t ci, cj;
   GSHCPU_Rect urect;         /* the pixels the unit being drawn has accumulated */
@@ -1769,6 +1771,25 @@ static GSHCPU_Result measure_tile(const Cpu_Sink * cs, const GSHSCENE_Target * t
     if (item->kind == GSHSCENE_ITEM_INSTANCE) {
       tmaps[m_count - 1] = item->map;
       continue;
+    }
+    if (item->kind == GSHSCENE_ITEM_GROUP_PUSH && item->group.filter) {
+      /* PC12: the pop of a filtered group in a copy takes its filter's scratch from the arena above the use's own geometry (filter_over), over the
+       * render's whole region: this level's base and the scratch are live together. */
+      GSHSCENE_Filter fl;
+      if (gshscene_resource_filter(item->group.filter, &fl) != GSHSCENE_OK) {
+        return GSHCPU_ERR_INTERNAL;
+      }
+      GSHGEOM_Map group_map;
+      if (gshgeom_map_compose_chain(tmaps, m_count - 1u, &inner.map, &group_map) != GSHGEOM_OK) {
+        return GSHCPU_OK; /* a use that is refused draws no tile */
+      }
+      size_t canon_doubles;
+      const size_t need = filter_scratch(&fl, &group_map, whole_of(target), &canon_doubles);
+      if (need == SIZE_MAX || need > SIZE_MAX / sizeof(double)) {
+        return GSHCPU_ERR_LIMIT;
+      }
+      const size_t scratch = sat_add(need * sizeof(double), base);
+      *peak = scratch > *peak ? scratch : *peak;
     }
     if (item->kind == GSHSCENE_ITEM_GROUP_PUSH && group_picture(item, NULL)) {
       /* The items of a mask's picture in a tile are drawn in each copy, cut to its cell, like the tile's own: the same rule (CU20, CU21). */
@@ -5233,6 +5254,44 @@ static size_t filter_scratch(const GSHSCENE_Filter * fl, const GSHGEOM_Map * com
 }
 
 /**
+ * The rectangle of the pass's frame of coordinates that is the render's region: a filter's canvas.  The layers are indexed from
+ * the pass's origin (`at`), which in a pattern's tile is the region's corner moved by the shifts of the copies that hold the pass.
+ */
+static GSHCPU_Rect canvas_of(const Run * run) {
+  GSHCPU_Rect r = run->layout.region;
+  if (run->masked) {
+    const int64_t dx = pr(run)->org_x - r.x0, dy = pr(run)->org_y - r.y0;
+    r.x0 += dx;
+    r.x1 += dx;
+    r.y0 += dy;
+    r.y1 += dy;
+  }
+  return r;
+}
+
+/**
+ * The map a group's filter is composed with after the maps of the instances that hold the group.  Outside a pattern's tile it is the target's; in
+ * the tile of a pass that draws one copy at a time it is the copy's whole map, the canonical one and the whole pixels the copy is moved by
+ * (the layer is indexed in the pass's frame, where the copy is at its place), so that the filter's region is the copy's.  ::GSHSCENE_ERR_LIMIT
+ * for a position past the range the sink draws.
+ */
+static GSHSCENE_Result filter_map(const Run * run, GSHGEOM_Map * storage, const GSHGEOM_Map ** out) {
+  const Pat_Level * L = cur_pat(run);
+  if (!L || !L->filtered || !L->single || ms_of(run)->tex) {
+    *out = target_map(run);
+    return GSHSCENE_OK;
+  }
+  int64_t sx, sy;
+  if (gshgeom_lattice_canonical(&L->C, &L->lat, L->ci, L->cj, storage, &sx, &sy) != GSHGEOM_OK) {
+    return GSHSCENE_ERR_LIMIT;
+  }
+  storage->t[0] += (double)sx;
+  storage->t[1] += (double)sy;
+  *out = storage;
+  return GSHSCENE_OK;
+}
+
+/**
  * FC3: run @p filter over @p layer, the pixels of the whole region (four doubles each, in @p space, every one made ready), which the result
  * replaces; @p dirty is the rectangle that now holds it.  The whole region is the filter's canvas (or, for a rotated or skewed map, FC5's
  * canonical canvas).  @p count is the chain length of the group, whose composed map is the filter's.  The scratch comes from the item
@@ -5244,11 +5303,16 @@ static GSHSCENE_Result filter_over(Run * run, const GSHSCENE_Resource * filter, 
   if (gshscene_resource_filter(filter, &fl) != GSHSCENE_OK) {
     return GSHSCENE_ERR_INTERNAL;
   }
-  GSHGEOM_Map composed;
-  if (gshgeom_map_compose_chain(run->maps, count - 1u, target_map(run), &composed) != GSHGEOM_OK) {
+  GSHGEOM_Map composed, copy_map;
+  const GSHGEOM_Map * target;
+  const GSHSCENE_Result placed = filter_map(run, &copy_map, &target);
+  if (placed != GSHSCENE_OK) {
+    return placed;
+  }
+  if (gshgeom_map_compose_chain(run->maps, count - 1u, target, &composed) != GSHGEOM_OK) {
     return GSHSCENE_ERR_LIMIT; /* the group's map cannot be formed: the sink's own limit */
   }
-  const GSHCPU_Rect canvas = run->layout.region;
+  const GSHCPU_Rect canvas = canvas_of(run);
   size_t canon_doubles;
   const size_t need = filter_scratch(&fl, &composed, canvas, &canon_doubles);
   if (need == SIZE_MAX || need > SIZE_MAX / sizeof(double)) {
@@ -5281,7 +5345,12 @@ static GSHSCENE_Result filter_over(Run * run, const GSHSCENE_Resource * filter, 
     }
   }
   if (run->item_alloc == &run->arena.self) {
-    gshcpu_render_arena_reset(&run->arena);
+    /* in a pattern's pass the arena below its mark holds the geometry of the item painted with the pattern: only what is above is the filter's */
+    if (cur_pat(run)) {
+      gshcpu_render_arena_rewind(&run->arena, cur_pat(run)->arena_mark);
+    } else {
+      gshcpu_render_arena_reset(&run->arena);
+    }
   }
   double * scratch = run->item_alloc->malloc_fn(run->item_alloc->ctx, need * sizeof(double));
   if (!scratch) {
@@ -5358,6 +5427,8 @@ static GSHSCENE_Result filter_over(Run * run, const GSHSCENE_Resource * filter, 
   return GSHSCENE_OK;
 }
 
+static GSHSCENE_Result pat_cell_cut(Run * run, Frame * f);
+
 /**
  * FC3: the filter of the group on top of the stack, run over its layer before the pop composites it (FL20: the filter comes first, then the
  * clips, the mask and the opacity, which are the pop's).  The pixels outside the group's dirty rectangle are made ready (zero) first, and the
@@ -5365,13 +5436,17 @@ static GSHSCENE_Result filter_over(Run * run, const GSHSCENE_Resource * filter, 
  */
 static GSHSCENE_Result group_filter(Run * run, const size_t * chain, size_t count) {
   Frame * f = &run->frames[run->top];
-  widen(run, f, run->layout.region);
+  widen(run, f, canvas_of(run));
   GSHCPU_Rect dirty;
   const GSHSCENE_Result r = filter_over(run, f->group.filter, f->layer, &f->space, chain, count, &dirty);
   if (r != GSHSCENE_OK) {
     return r;
   }
   f->dirty = dirty;
+  const Pat_Level * L = cur_pat(run);
+  if (L && L->filtered && L->clipped && L->single) {
+    return pat_cell_cut(run, f); /* PT15, PC3: a tile that is clipped has nothing of the filter's result outside its cell */
+  }
   return GSHSCENE_OK;
 }
 
@@ -5733,6 +5808,66 @@ static GSHSCENE_Result quad_path(Run * run, const Pat_Copy * c, GSHGEOM_Flat_Pat
   const GSHGEOM_Flat_Subpath sub = {0, 4, 1};
   const GSHGEOM_Result r = gshgeom_flat_path_from_points(c->quad, 4, &sub, 1, run->item_alloc, &run->cs->geometry, out);
   return r == GSHGEOM_OK ? GSHSCENE_OK : r == GSHGEOM_ERR_OOM ? GSHSCENE_ERR_OOM : GSHSCENE_ERR_LIMIT;
+}
+
+/**
+ * PC12: the filter of the group in @p f (the copy being drawn: the pass draws one at a time) has been run, and the pass clips what it draws to
+ * the copy's cell.  Every unit of the tile is cut to the cell by its coverage (pat_cover), but a filter's result is not a unit's: an offset or a blur
+ * puts it past the cell, so it is weighed by the coverage of the cell's quadrilateral, as a plane fill of the tile is, and what is outside is zero.
+ */
+static GSHSCENE_Result pat_cell_cut(Run * run, Frame * f) {
+  Pat_Level * L = pr(run)->pat;
+  const GSHCPU_Rect d = f->dirty;
+  if (gshcpu_render_rect_empty(d)) {
+    return GSHSCENE_OK;
+  }
+  if (run->item_alloc == &run->arena.self) {
+    gshcpu_render_arena_rewind(&run->arena, L->arena_mark);
+  }
+  Pat_Copy c;
+  GSHSCENE_Result result = pat_copy_open(L, L->ci, L->cj, &c);
+  L->base = L->base0; /* the units open the copy again for their own geometry */
+  if (result != GSHSCENE_OK) {
+    return result;
+  }
+  const GSHCPU_Rect rc = gshcpu_render_rect_meet(rect_moved(d, -c.sx, -c.sy), c.qbox);
+  uint8_t * const cov = run->coverage;
+  if (!gshcpu_render_rect_empty(rc)) {
+    if (!rect_in_range(rc)) {
+      return GSHSCENE_ERR_LIMIT;
+    }
+    GSHGEOM_Flat_Path * plane = NULL;
+    result = quad_path(run, &c, &plane);
+    if (result != GSHSCENE_OK) {
+      return result;
+    }
+    uint64_t cells = 0;
+    const GSHCPU_Result r = gshcpu_render_cover_counted((const GSHGEOM_Flat_Path * const *)(void *)&plane, 1, GSHGEOM_FILL_NONZERO, rc, rc, cov,
+        run->acc, run->cs->max_deposits, &cells);
+    gshgeom_flat_path_destroy(plane);
+    run->acc_zero = 0;
+    run->work += cells;
+    if (r != GSHCPU_OK) {
+      return scene_result(r);
+    }
+  }
+  const size_t w = gshcpu_render_rect_empty(rc) ? 0u : (size_t)(rc.x1 - rc.x0);
+  for (int64_t y = d.y0; y < d.y1; y++) {
+    for (int64_t x = d.x0; x < d.x1; x++) {
+      const int64_t u = x - c.sx, v = y - c.sy;
+      const uint32_t m = (u >= rc.x0 && u < rc.x1 && v >= rc.y0 && v < rc.y1) ? cov[(size_t)(v - rc.y0) * w + (size_t)(u - rc.x0)] : 0u;
+      if (m == 255u) {
+        continue;
+      }
+      double * px = &f->layer[4u * at(run, x, y)];
+      const double k = (double)m / 255.0;
+      for (int i = 0; i < 4; i++) {
+        px[i] = m == 0u ? 0.0 : px[i] * k;
+      }
+    }
+  }
+  run->work += (uint64_t)(d.x1 - d.x0) * (uint64_t)(d.y1 - d.y0);
+  return GSHSCENE_OK;
 }
 
 /**
@@ -6537,6 +6672,46 @@ static void tile_facts(const GSHSCENE_List * list, unsigned depth, Tile_Facts * 
 }
 
 /**
+ * PC12: whether @p list, a tile, or a picture it draws (an instance's, a soft mask's, a filter's slots, a nested pattern's tile), holds a group with
+ * a filter.  A scan of the items with a recursion into the pictures, bounded by their depth; a picture too deep to scan counts as one that does.
+ */
+static int tile_holds_filter(const GSHSCENE_List * list, unsigned depth) {
+  if (depth > TILE_FACTS_DEPTH) {
+    return 1;
+  }
+  const size_t count = gshscene_list_count(list);
+  for (size_t i = 0; i < count; i++) {
+    const GSHSCENE_Item * item = NULL;
+    if (gshscene_list_item(list, i, &item) != GSHSCENE_OK) {
+      return 1;
+    }
+    if (item->kind == GSHSCENE_ITEM_GROUP_PUSH) {
+      GSHSCENE_Mask m;
+      if (item->group.filter) {
+        return 1;
+      }
+      if (item->group.soft_mask &&
+          (gshscene_resource_mask(item->group.soft_mask, &m) != GSHSCENE_OK ||
+              tile_holds_filter(gshscene_resource_picture(m.picture), depth + 1u))) {
+        return 1;
+      }
+    } else if (item->kind == GSHSCENE_ITEM_INSTANCE) {
+      if (tile_holds_filter(gshscene_resource_picture(item->resource), depth + 1u)) {
+        return 1;
+      }
+    } else if ((item->kind == GSHSCENE_ITEM_FILL || item->kind == GSHSCENE_ITEM_STROKE) && item->paint.kind == GSHSCENE_PAINT_PATTERN &&
+        item->paint.resource) {
+      GSHSCENE_Pattern pt;
+      if (gshscene_resource_pattern(item->paint.resource, &pt) != GSHSCENE_OK ||
+          tile_holds_filter(gshscene_resource_picture(pt.tile), depth + 1u)) {
+        return 1;
+      }
+    }
+  }
+  return 0;
+}
+
+/**
  * PC9: whether the period tier applies to the pass @p L over @p rect, and if so its window.  The step vectors are integer vectors
  * with a determinant of at most the layer's pixels (LT3), both axes repeat, the window of LT3 moved to the rectangle's corner lies in
  * the rectangle (so that its `p s` pixels are at most the layer's), and the tile holds no pattern (PC8's nested count is of the outer
@@ -6545,8 +6720,8 @@ static void tile_facts(const GSHSCENE_List * list, unsigned depth, Tile_Facts * 
  * here once the cheaper conditions hold (the cache key needs it too).
  */
 static int period_plan(const Run * run, Pat_Level * L, const GSHSCENE_List * tile, GSHCPU_Rect rect, Tile_Facts * facts) {
-  if (!(run->cs->tiers & GSHCPU_RENDER_TIER_PERIOD)) {
-    return 0;
+  if (!(run->cs->tiers & GSHCPU_RENDER_TIER_PERIOD) || L->filtered) {
+    return 0; /* a filtered group's source is the copy's, whole: the window holds the pixels of the copies that meet it, not of the copies' sources */
   }
   int64_t a[2];
   int64_t b[2];
@@ -6683,6 +6858,17 @@ static GSHSCENE_Result pattern_begin(Painter * p, Run * run, const GSHSCENE_Item
   L->lat.y = pt.y;
   L->lat.w = pt.w;
   L->lat.h = pt.h;
+  L->clipped = 1;
+  L->filtered = tile_holds_filter(gshscene_resource_picture(pt.tile), 0);
+  /* PC12: a filter reads the pixels around the one it makes, so a tile that holds one is drawn a copy at a time (the filter is each copy's, over the
+   * copy's own source), and over the render's whole window and not the use's rectangle (the source of a copy that the fill does not reach is there
+   * for the filter that brings it in).  What is painted is still limited to the fill, which the lattice layer is read through. */
+  const GSHCPU_Rect rect_fill = rect;
+  const GSHCPU_Rect whole_fill = whole;
+  if (L->filtered) {
+    rect = rect_moved(window_of(run), -pr(run)->pshx, -pr(run)->pshy);
+    whole = rect_moved(whole_reach_of(run, 0, 0), -pr(run)->pshx, -pr(run)->pshy);
+  }
   if (pt.overflow) {
     /* PT15: the tile is drawn unclipped, so a copy's clip is the cell widened to what the tile paints (its extent), and the copies a pixel
      * is looked for in are those whose extent meets it.  An extent that is not known is the cell: the tile is clipped, as the planning
@@ -6693,6 +6879,7 @@ static GSHSCENE_Result pattern_begin(Painter * p, Run * run, const GSHSCENE_Item
       L->lat.y = ext[1];
       L->lat.w = ext[2] - ext[0];
       L->lat.h = ext[3] - ext[1];
+      L->clipped = 0;
     }
   }
   L->lat.x_step = pt.x_step;
@@ -6743,7 +6930,7 @@ static GSHSCENE_Result pattern_begin(Painter * p, Run * run, const GSHSCENE_Item
   L->urect.x0 = L->urect.x1 = rect.x0;
   L->urect.y0 = L->urect.y1 = rect.y0;
   /* PT7 and PT15: the copies overlap when the clip of a copy, its cell or its extent, is wider than a step. */
-  const int overlaps = (pt.repeat_x && pt.x_step < L->lat.w) || (pt.repeat_y && pt.y_step < L->lat.h);
+  const int overlaps = L->filtered || (pt.repeat_x && pt.x_step < L->lat.w) || (pt.repeat_y && pt.y_step < L->lat.h);
   /* PC9: the period tier's window, when the pass is eligible: the pass then draws the window and not the use's rectangle. */
   const GSHSCENE_List * tile = gshscene_resource_picture(pt.tile);
   Tile_Facts facts;
@@ -6935,9 +7122,9 @@ static GSHSCENE_Result pattern_begin(Painter * p, Run * run, const GSHSCENE_Item
     p->wy = L->wy;
   }
   if (!quiet_of(run)) {
-    widen_w(run, frame, rect, whole);
+    widen_w(run, frame, rect_fill, whole_fill);
   }
-  run->work += (uint64_t)(rect.x1 - rect.x0) * (uint64_t)(rect.y1 - rect.y0);
+  run->work += (uint64_t)(rect_fill.x1 - rect_fill.x0) * (uint64_t)(rect_fill.y1 - rect_fill.y0);
   return GSHSCENE_OK;
 }
 

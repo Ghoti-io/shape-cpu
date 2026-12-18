@@ -253,42 +253,97 @@ TEST(RenderPatternOverflow, ASinkThatDrawsItReportsNothingAndAnUnknownExtentIsRe
 
 namespace {
 
+/** How the tile holds the filtered group (the sibling cases of a filter in a tile: a group of an instance's picture, a group under a soft mask). */
+enum class Wrap { kPlain, kInstance, kMasked, kNested };
+
 /**
- * A list that fills a 16 x 8 target with a pattern (cell and steps of 4, `overflow` @p overflow) whose tile is the rectangle [0, 2)^2 in a
- * group with a filter of one OFFSET primitive: 5 to the left, over the region @p region_mode / @p region.
+ * A pattern whose tile is the rectangle [0, size)^2 (moved by (@p ox, @p oy) when it is in an instance's picture) in a group with a filter of one
+ * OFFSET primitive (@p dx, @p dy), over the region @p region_mode / @p region (in the space of the group's items), the cell and the steps 4 and
+ * both axes' `repeat` as given.  What the filter paints is limited to its region and, for kMasked, to the soft mask's interval [mask_lo, mask_hi)
+ * along x (in the tile's space, every y).
  */
-GSHSCENE_List * filtered_list(Scene & s, uint32_t overflow, uint32_t region_mode, const double region[4]) {
+struct Filtered {
+  double dx = 0.0, dy = 0.0;
+  double size = 2.0;
+  uint32_t overflow = 1;
+  uint32_t repeat_x = 1, repeat_y = 1;
+  uint32_t region_mode = GSHSCENE_FILTER_REGION_EXPLICIT;
+  double region[4] = {-6, -6, 16, 16};
+  Wrap wrap = Wrap::kPlain;
+  double ox = 0.0, oy = 0.0;       // kInstance: the instance's translation
+  double mask_lo = -100.0, mask_hi = 100.0;
+  double fill[4] = {0, 0, (double)16, (double)8};  // the rectangle the pattern is painted into (the target, but for the fill's case)
+  double ty = 0.0;                 // the pattern's map: a translation along y (a lattice that is not on whole pixels)
+};
+
+const double kStep = 4.0;
+const uint32_t kW = 16, kH = 8;    // the target
+
+const GSHSCENE_Resource * filter_of(Scene & s, const Filtered & c) {
   static const GSHSCENE_Filter_Input previous = {GSHSCENE_FILTER_INPUT_PREVIOUS, 0};
   GSHSCENE_Filter_Primitive prim;
   std::memset(&prim, 0, sizeof prim);
   prim.kind = GSHSCENE_FILTER_OFFSET;
   prim.input_count = 1;
   prim.inputs = &previous;
-  prim.dx = -5.0;
+  prim.dx = c.dx;
+  prim.dy = c.dy;
   GSHSCENE_Filter f;
   std::memset(&f, 0, sizeof f);
-  f.region_mode = region_mode;
-  std::memcpy(f.region, region, sizeof f.region);
+  f.region_mode = c.region_mode;
+  if (c.region_mode == GSHSCENE_FILTER_REGION_EXPLICIT) {
+    std::memcpy(f.region, c.region, sizeof f.region);  // (the region of an AUTO filter is zero)
+  }
   f.color_space = GSHSCENE_FILTER_SPACE_SRGB;
   f.primitive_count = 1;
   f.primitives = &prim;
   const GSHSCENE_Resource * filter = nullptr;
   EXPECT_EQ(gshscene_store_intern_filter(s.store, &f, &filter), GSHSCENE_OK);
   s.held.push_back(filter);
-  GSHSCENE_List * t = s.open();
+  return filter;
+}
+
+/** The tile's list: the filtered group of the rectangle, in the wrapping @p c names. */
+GSHSCENE_List * filtered_tile(Scene & s, const Filtered & c) {
   GSHSCENE_Group g;
   std::memset(&g, 0, sizeof g);
   g.opacity = 1.0;
-  g.filter = filter;
-  EXPECT_EQ(gshscene_list_group_push(t, &g, 0, 0.0), GSHSCENE_OK);
+  g.filter = filter_of(s, c);
   GSHSCENE_Paint ink = rh::solid(0.9, 0.2, 0.1, kTileAlpha);
-  EXPECT_EQ(gshscene_list_fill(t, s.rect(0, 0, 2, 2), nullptr, GSHGEOM_FILL_NONZERO, &ink, 0, 0.0), GSHSCENE_OK);
-  EXPECT_EQ(gshscene_list_group_pop(t), GSHSCENE_OK);
+  GSHSCENE_List * t = s.open();
+  if (c.wrap == Wrap::kMasked) {
+    GSHSCENE_Paint full = rh::solid(0, 0, 0, 1.0);
+    g.soft_mask = s.alpha_mask(s.picture_of(s.rect(c.mask_lo, -100, c.mask_hi, 100), full));
+  }
+  GSHSCENE_List * inner = c.wrap == Wrap::kInstance ? s.open() : t;
+  EXPECT_EQ(gshscene_list_group_push(inner, &g, 0, 0.0), GSHSCENE_OK);
+  EXPECT_EQ(gshscene_list_fill(inner, s.rect(0, 0, c.size, c.size), nullptr, GSHGEOM_FILL_NONZERO, &ink, 0, 0.0), GSHSCENE_OK);
+  EXPECT_EQ(gshscene_list_group_pop(inner), GSHSCENE_OK);
+  if (c.wrap == Wrap::kInstance) {
+    const GSHGEOM_Map m = translate(c.ox, c.oy);
+    EXPECT_EQ(gshscene_list_instance(t, s.picture(inner), &m, 0, 0.0), GSHSCENE_OK);
+  }
+  return t;
+}
+
+/** The copies of the pattern of @p c that a render of the 16 x 8 target looks for, in lattice order: index ranges that hold every copy that reaches it. */
+void copy_range(const Filtered & c, int * i0, int * i1, int * j0, int * j1) {
+  *i0 = c.repeat_x ? -6 : 0;
+  *i1 = c.repeat_x ? 8 : 0;
+  *j0 = c.repeat_y ? -6 : 0;
+  *j1 = c.repeat_y ? 8 : 0;
+}
+
+/** A list that fills the rectangle `c.fill` with the pattern of @p c. */
+GSHSCENE_List * pattern_list(Scene & s, const Filtered & c) {
   GSHSCENE_Pattern pt;
   gshscene_pattern_init(&pt);
-  pt.tile = s.picture(t);
-  pt.w = pt.h = pt.x_step = pt.y_step = 4;
-  pt.overflow = overflow;
+  pt.tile = s.picture(filtered_tile(s, c));
+  pt.w = pt.h = pt.x_step = pt.y_step = kStep;
+  pt.repeat_x = c.repeat_x;
+  pt.repeat_y = c.repeat_y;
+  pt.overflow = c.overflow;
+  pt.map = translate(0.0, c.ty);
   const GSHSCENE_Resource * r = nullptr;
   EXPECT_EQ(gshscene_store_intern_pattern(s.store, &pt, &r), GSHSCENE_OK);
   s.held.push_back(r);
@@ -296,31 +351,440 @@ GSHSCENE_List * filtered_list(Scene & s, uint32_t overflow, uint32_t region_mode
   GSHSCENE_Paint use = rh::solid(0, 0, 0, 1.0);
   use.kind = GSHSCENE_PAINT_PATTERN;
   use.resource = r;
-  EXPECT_EQ(gshscene_list_fill(l, s.rect(0, 0, 16, 8), nullptr, GSHGEOM_FILL_NONZERO, &use, 0, 0.0), GSHSCENE_OK);
+  EXPECT_EQ(gshscene_list_fill(l, s.rect(c.fill[0], c.fill[1], c.fill[2], c.fill[3]), nullptr, GSHGEOM_FILL_NONZERO, &use, 0, 0.0), GSHSCENE_OK);
   EXPECT_EQ(gshscene_list_close(l), GSHSCENE_OK);
   return l;
 }
 
+/**
+ * The same picture without the pattern: the tile as an instance at each lattice position in lattice order (SVG 2: the tile drawn unclipped at
+ * every position, later over earlier), so each copy is a filtered group of its own over the same target; under a clip to the cell for a pattern that
+ * clips its tile, and the whole under a clip to the fill's rectangle.
+ */
+GSHSCENE_List * instance_list(Scene & s, const Filtered & c) {
+  const GSHSCENE_Resource * tile = s.picture(filtered_tile(s, c));
+  int i0, i1, j0, j1;
+  copy_range(c, &i0, &i1, &j0, &j1);
+  GSHSCENE_List * l = s.open();
+  EXPECT_EQ(gshscene_list_clip_push(l, s.rect(c.fill[0], c.fill[1], c.fill[2], c.fill[3]), nullptr, GSHGEOM_FILL_NONZERO, 0, 0.0), GSHSCENE_OK);
+  for (int j = j0; j <= j1; j++) {
+    for (int i = i0; i <= i1; i++) {
+      const GSHGEOM_Map m = translate(kStep * i, kStep * j + c.ty);
+      if (!c.overflow) {
+        EXPECT_EQ(gshscene_list_clip_push(l, s.rect(0, 0, kStep, kStep), &m, GSHGEOM_FILL_NONZERO, 0, 0.0), GSHSCENE_OK);
+      }
+      EXPECT_EQ(gshscene_list_instance(l, tile, &m, 0, 0.0), GSHSCENE_OK);
+      if (!c.overflow) {
+        EXPECT_EQ(gshscene_list_clip_pop(l), GSHSCENE_OK);
+      }
+    }
+  }
+  EXPECT_EQ(gshscene_list_clip_pop(l), GSHSCENE_OK);
+  EXPECT_EQ(gshscene_list_close(l), GSHSCENE_OK);
+  return l;
+}
+
+/**
+ * The number of copies that paint the pixel (x, y) of the target, from the definitions alone.  Copy (i, j) is the tile moved by (4 i, 4 j); the group
+ * of the tile is drawn into the target's extent, so a pixel of its source is there only where it is in the target (the source outside the target, shape-scene's
+ * filter section); the offset takes the source pixel (x - dx, y - dy) to (x, y), and the filter's region and the soft mask limit what is painted.
+ */
+int copies_over(const Filtered & c, int x, int y) {
+  int i0, i1, j0, j1;
+  copy_range(c, &i0, &i1, &j0, &j1);
+  const bool explicit_region = c.region_mode == GSHSCENE_FILTER_REGION_EXPLICIT;
+  const double rx0 = explicit_region ? c.region[0] + c.ox : -1e9, rw = explicit_region ? c.region[2] : 2e9;
+  const double ry0 = explicit_region ? c.region[1] + c.oy : -1e9, rh_ = explicit_region ? c.region[3] : 2e9;
+  const int sx = x - (int)c.dx, sy = y - (int)c.dy;
+  if (sx < 0 || sx >= (int)kW || sy < 0 || sy >= (int)kH || x < (int)c.fill[0] || x >= (int)c.fill[2] || y < (int)c.fill[1] || y >= (int)c.fill[3]) {
+    return 0;
+  }
+  const double cell_lo = c.overflow ? -1e9 : 0.0, cell_hi = c.overflow ? 1e9 : kStep;  // a pattern that clips paints inside the copy's cell [0, 4)
+  int kx = 0, ky = 0;
+  for (int i = i0; i <= i1; i++) {
+    const double at = x - kStep * i, from = sx - kStep * i;
+    kx += from >= c.ox && from < c.ox + c.size && at >= rx0 && at < rx0 + rw && (c.wrap != Wrap::kMasked || (at >= c.mask_lo && at < c.mask_hi)) &&
+        at >= cell_lo && at < cell_hi ? 1 : 0;
+  }
+  for (int j = j0; j <= j1; j++) {
+    const double at = y - kStep * j, from = sy - kStep * j;
+    ky += from >= c.oy && from < c.oy + c.size && at >= ry0 && at < ry0 + rh_ && at >= cell_lo && at < cell_hi ? 1 : 0;
+  }
+  return kx * ky;
+}
+
+double alpha_of(const Draw & d, uint32_t x, uint32_t y) {
+  return d.bpp == 16u ? (double)d.atf(x, y, 3) * 255.0 : (double)d.at8(x, y, 3);
+}
+
+/** Draw @p c as a pattern and as its instances, and hold both to the pixels the definitions give. */
+size_t expect_filtered(const Filtered & c, const char * what, GSHCPU_Format format = GSHCPU_FORMAT_RGBA8_PREMULTIPLIED, unsigned tiers = GSHCPU_RENDER_TIERS_ALL) {
+  Options o;
+  o.format = format;
+  o.tiers = tiers;
+  Scene sp;
+  Draw p = draw(pattern_list(sp, c), kW, kH, o);
+  Scene si;
+  Draw r = draw(instance_list(si, c), kW, kH, o);
+  EXPECT_EQ(p.result, GSHSCENE_OK) << what;
+  EXPECT_EQ(r.result, GSHSCENE_OK) << what;
+  if (p.result != GSHSCENE_OK || r.result != GSHSCENE_OK) {
+    return 0;
+  }
+  if (c.overflow && c.region_mode == GSHSCENE_FILTER_REGION_EXPLICIT) {
+    EXPECT_EQ(p.count(GSHSCENE_ENTRY_APPROXIMATED, GSHSCENE_REASON_PATTERN_OVERFLOW), 0u) << what << ": the extent is known";
+  }
+  EXPECT_EQ(p.counters.pattern_period, 0u) << what << ": a filter's source is the copy's, which a period window does not hold";
+  size_t painted = 0;
+  for (uint32_t y = 0; y < kH; y++) {
+    for (uint32_t x = 0; x < kW; x++) {
+      const int k = copies_over(c, (int)x, (int)y);
+      painted += k > 0;
+      EXPECT_NEAR(alpha_of(r, x, y), k ? expect_alpha(k) : 0, 1) << what << ": the instances at " << x << "," << y << " under " << k << " copies";
+      EXPECT_NEAR(alpha_of(p, x, y), k ? expect_alpha(k) : 0, 1) << what << ": the pattern at " << x << "," << y << " under " << k << " copies";
+    }
+  }
+  EXPECT_EQ(p.bytes, r.bytes) << what << ": the pattern is its tile at every position";
+  return painted;
+}
+
 }  // namespace
 
-TEST(RenderPatternOverflow, AFilterWithAnExplicitRegionLeavesTheExtentKnownAndNothingIsReported) {
-  // The extent holds the filter's region (shape-scene PT15), so the use is not reported as clipped.  (Where the filter's result falls
-  // past the cell is the sink's to draw; the extent's own values are asserted by shape-scene's tests of `gshscene_pattern_extent`.)
-  const double region[4] = {-6, -1, 16, 10};
-  Scene s;
-  Draw d = draw(filtered_list(s, 1, GSHSCENE_FILTER_REGION_EXPLICIT, region), 16, 8);
-  ASSERT_EQ(d.result, GSHSCENE_OK);
-  EXPECT_EQ(d.count(GSHSCENE_ENTRY_APPROXIMATED, GSHSCENE_REASON_PATTERN_OVERFLOW), 0u) << "the extent is known";
+TEST(RenderPatternOverflow, AFilteredGroupInATileDrawsWhereverItsResultFallsInTheExtent) {
+  // The tile [0, 2)^2 in a group that offsets by dx (or dy): the result falls beside the cell, inside the cell's neighbour or outside the target, and is
+  // drawn where it is in the extent, as an unfiltered item of the tile is.  Both axes, both signs, a step inside the cell and steps out of it.
+  const double offsets[4] = {-5, -1, 1, 5};
+  const uint32_t repeats[4][2] = {{1, 1}, {0, 1}, {1, 0}, {0, 0}};
+  size_t painted = 0;
+  for (const auto & rep : repeats) {
+    for (int axis = 0; axis < 2; axis++) {
+      for (double d : offsets) {
+        Filtered c;
+        c.repeat_x = rep[0];
+        c.repeat_y = rep[1];
+        (axis == 0 ? c.dx : c.dy) = d;
+        const std::string what = "offset " + std::to_string((int)d) + (axis == 0 ? " in x" : " in y") + ", repeat " + std::to_string(rep[0]) + std::to_string(rep[1]);
+        const size_t n = expect_filtered(c, what.c_str());
+        painted += n;
+        if (rep[0] && rep[1]) {
+          EXPECT_GT(n, 0u) << what << ": a lattice that repeats on both axes paints (the sources of some copies are in the target)";
+        }
+      }
+    }
+  }
+  EXPECT_GT(painted, 0u);
+}
+
+TEST(RenderPatternOverflow, AFilteredGroupInATileDrawsTheSameInEveryTierAndFormat) {
+  const unsigned no_period = GSHCPU_RENDER_TIERS_ALL & ~(unsigned)GSHCPU_RENDER_TIER_PERIOD;
+  for (double d : {-5.0, -1.0, 1.0, 5.0}) {
+    Filtered c;
+    c.dx = d;
+    c.dy = -d;
+    const std::string what = "offset " + std::to_string((int)d) + " both ways";
+    expect_filtered(c, what.c_str(), GSHCPU_FORMAT_RGBA8_PREMULTIPLIED, no_period);
+    expect_filtered(c, what.c_str(), GSHCPU_FORMAT_RGBA8_STRAIGHT, GSHCPU_RENDER_TIERS_ALL);
+    expect_filtered(c, what.c_str(), GSHCPU_FORMAT_RGBAF32_PREMULTIPLIED, GSHCPU_RENDER_TIERS_ALL);
+  }
+}
+
+TEST(RenderPatternOverflow, AFilteredGroupWhoseResultsOverlapIsDrawnCopyOverCopy) {
+  // The tile [0, 5)^2 on steps of 4 overlaps its neighbours before and after the offset: a pixel is under up to two copies on an axis.
+  for (double d : {-3.0, 1.0, 5.0}) {
+    Filtered c;
+    c.size = 5;
+    c.dx = d;
+    c.dy = 1;
+    const std::string what = "overlapping, offset " + std::to_string((int)d);
+    expect_filtered(c, what.c_str());
+  }
+}
+
+TEST(RenderPatternOverflow, AFilterRegionThatCutsTheResultCutsEveryCopy) {
+  // The region [0, 6) x [-6, 10) of each copy: the result [5, 7) of an offset by 5 is cut to the pixel 5 of each copy.
+  Filtered c;
+  c.dx = 5;
+  c.region[0] = 0;
+  c.region[2] = 6;
+  expect_filtered(c, "a region that cuts the result");
+}
+
+TEST(RenderPatternOverflow, AFilteredGroupInAnInstanceOrUnderAMaskInATileIsDrawnAtEveryCopy) {
+  for (double d : {-5.0, -1.0, 1.0, 5.0}) {
+    Filtered c;
+    c.dx = d;
+    c.wrap = Wrap::kInstance;
+    c.ox = 1;
+    c.oy = 2;
+    c.region[0] = -5;  // in the instance's picture: the region follows the instance's translation
+    c.region[1] = -8;
+    expect_filtered(c, ("an instance, offset " + std::to_string((int)d)).c_str());
+    Filtered m;
+    m.dx = d;
+    m.wrap = Wrap::kMasked;
+    m.mask_lo = 0;
+    m.mask_hi = 6;  // the soft mask limits the result, in the tile's space, to the pixels [0, 6) of each copy
+    expect_filtered(m, ("a soft mask, offset " + std::to_string((int)d)).c_str());
+  }
+}
+
+TEST(RenderPatternOverflow, AFilteredGroupInATileIsDrawnWhereverTheFillIsAndNotOnlyInTheFill) {
+  // The pattern fills the rectangle [6, 13) x [1, 7) of the target: what is painted is limited to it, but the source of a copy outside the rectangle is
+  // there for the filter that brings it in (the render's extent is the filter's canvas, not the fill's rectangle).
+  for (double d : {-5.0, -1.0, 1.0, 5.0}) {
+    Filtered c;
+    c.dx = d;
+    c.dy = d == 1.0 || d == -5.0 ? 1.0 : 0.0;
+    c.fill[0] = 6;
+    c.fill[1] = 1;
+    c.fill[2] = 13;
+    c.fill[3] = 7;
+    EXPECT_GT(expect_filtered(c, ("a fill of part of the target, offset " + std::to_string((int)d)).c_str()), 0u);
+  }
+}
+
+TEST(RenderPatternOverflow, AFilteredGroupInATileThatClipsIsCutToItsCell) {
+  // `overflow` 0: the result of the filter is outside the cell [0, 4) where the offset takes it there, and the pattern is clipped to the cell.
+  for (double d : {-5.0, -1.0, 1.0, 5.0}) {
+    Filtered c;
+    c.dx = d;
+    c.dy = d == 5.0 ? -1.0 : d == -5.0 ? 1.0 : 0.0;
+    c.overflow = 0;
+    c.size = 3;
+    expect_filtered(c, ("a clipped tile, offset " + std::to_string((int)d)).c_str());
+    c.dy = 0;
+    expect_filtered(c, ("a clipped tile, offset " + std::to_string((int)d) + " in x").c_str());
+    c.wrap = Wrap::kInstance;
+    c.ox = 1;
+    c.oy = 1;
+    c.region[0] = c.region[1] = -5;
+    expect_filtered(c, ("a clipped tile, an instance, offset " + std::to_string((int)d)).c_str());
+    c.wrap = Wrap::kMasked;
+    c.ox = c.oy = 0;
+    c.region[0] = c.region[1] = -6;
+    c.mask_lo = 1;
+    c.mask_hi = 3;
+    expect_filtered(c, ("a clipped tile, a soft mask, offset " + std::to_string((int)d)).c_str());
+  }
+}
+
+TEST(RenderPatternOverflow, AClippedTileWeighsAFilterResultByTheCoverageOfItsCell) {
+  // The pattern is moved by half a pixel along y, so its cell [0.5, 4.5) covers the rows 0 and 4 of a copy by half.  The tile [0, 2)^2 drawn there
+  // covers the rows 0, 1, 2 of the copy by a half, one and a half, and the offset by 3 puts the filter's result on the rows 3, 4 and 5: the row 3 is
+  // in the cell, the row 4 half of it, the row 5 none, and the alpha 0.5 of the tile is 1/4, 1/4 and nothing there.  Rows 3 and 4 of copy 0, row 7 of copy 1.
+  Filtered c;
+  c.overflow = 0;
+  c.dy = 3;
+  c.ty = 0.5;
+  Scene sp;
+  Draw p = draw(pattern_list(sp, c), kW, kH);
+  Scene si;
+  Draw r = draw(instance_list(si, c), kW, kH);
+  ASSERT_EQ(p.result, GSHSCENE_OK);
+  ASSERT_EQ(r.result, GSHSCENE_OK);
+  for (uint32_t y = 0; y < kH; y++) {
+    for (uint32_t x = 0; x < kW; x++) {
+      const bool on = x % 4u < 2u && (y == 3u || y == 4u || y == 7u);
+      EXPECT_NEAR((int)p.at8(x, y, 3), on ? 64 : 0, 1) << "the pattern at " << x << "," << y;
+      EXPECT_NEAR((int)r.at8(x, y, 3), on ? 64 : 0, 1) << "the instances at " << x << "," << y;
+      EXPECT_NEAR((int)p.at8(x, y, 3), (int)r.at8(x, y, 3), 1) << x << "," << y;
+    }
+  }
+}
+
+TEST(RenderPatternOverflow, ATileWhoseExtentIsKnownIsNotCutByItsExtentWhereTheFilterRoundsItsRegionOut) {
+  // The pattern is moved by half a pixel along y and `overflow` is 1.  The filter's region is the cell [0, 4)^2 of the tile, which the device rounds
+  // outward to the rows 0 to 4 of a copy (a filter's region is cut on the pixel grid), and the tile [0, 4)^2 covers the rows 0 and 4 of a copy by half:
+  // alpha 1/4 there.  The tile is drawn unclipped (SVG 2), so the row 4 of a copy is the filter's result and the row 0 of the next one: two copies of
+  // alpha 1/4, 1 - (3/4)^2, and not each of them weighed again by the half of the extent's quadrilateral that the row holds.  The instances of the tile
+  // are the same, and the rows 1 to 3 are the tile's own alpha.
+  Filtered c;
+  c.size = 4;
+  c.region[0] = c.region[1] = 0;
+  c.region[2] = c.region[3] = 4;
+  c.ty = 0.5;
+  Scene sp;
+  Draw p = draw(pattern_list(sp, c), kW, kH);
+  Scene si;
+  Draw r = draw(instance_list(si, c), kW, kH);
+  ASSERT_EQ(p.result, GSHSCENE_OK);
+  ASSERT_EQ(r.result, GSHSCENE_OK);
+  EXPECT_EQ(p.count(GSHSCENE_ENTRY_APPROXIMATED, GSHSCENE_REASON_PATTERN_OVERFLOW), 0u) << "the extent is known";
+  const int seam = (int)std::lround(255.0 * (1.0 - 0.75 * 0.75));
+  for (uint32_t y = 0; y < kH; y++) {
+    for (uint32_t x = 0; x < kW; x++) {
+      const int want = y % 4u == 0u ? seam : expect_alpha(1);
+      EXPECT_NEAR((int)r.at8(x, y, 3), want, 1) << "the instances at " << x << "," << y;
+      EXPECT_NEAR((int)p.at8(x, y, 3), want, 1) << "the pattern at " << x << "," << y;
+    }
+  }
+}
+
+TEST(RenderPatternOverflow, AFilteredGroupInTheMaskOfATileIsDrawnAtEveryCopy) {
+  // The tile is a fill of [0, 4)^2 under a soft mask whose picture is a group with an offset by 2 of the square [0, 2)^2: the mask is [2, 4) x [0, 2) of
+  // each copy.  The filter is in the mask's picture, which is drawn in each copy as the tile's own units are.
+  for (uint32_t overflow = 0; overflow < 2; overflow++) {
+    Scene s;
+    Filtered c;
+    c.dx = 2;
+    GSHSCENE_Paint opaque = rh::solid(0, 0, 0, 1.0);
+    GSHSCENE_List * mp = s.open();
+    GSHSCENE_Group mg;
+    std::memset(&mg, 0, sizeof mg);
+    mg.opacity = 1.0;
+    mg.filter = filter_of(s, c);
+    ASSERT_EQ(gshscene_list_group_push(mp, &mg, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_fill(mp, s.rect(0, 0, 2, 2), nullptr, GSHGEOM_FILL_NONZERO, &opaque, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_group_pop(mp), GSHSCENE_OK);
+    GSHSCENE_Group g = s.group(1.0, GSHSCENE_COMPOSITE_SRC_OVER, s.alpha_mask(s.picture(mp)));
+    GSHSCENE_Paint ink = rh::solid(0.9, 0.2, 0.1, 1.0);
+    GSHSCENE_List * t = s.open();
+    ASSERT_EQ(gshscene_list_group_push(t, &g, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_fill(t, s.rect(0, 0, 4, 4), nullptr, GSHGEOM_FILL_NONZERO, &ink, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_group_pop(t), GSHSCENE_OK);
+    const GSHSCENE_Resource * tile = s.picture(t);
+    GSHSCENE_Pattern pt;
+    gshscene_pattern_init(&pt);
+    pt.tile = tile;
+    pt.w = pt.h = pt.x_step = pt.y_step = kStep;
+    pt.overflow = overflow;
+    const GSHSCENE_Resource * pr = nullptr;
+    ASSERT_EQ(gshscene_store_intern_pattern(s.store, &pt, &pr), GSHSCENE_OK);
+    s.held.push_back(pr);
+    GSHSCENE_List * l = s.open();
+    GSHSCENE_Paint use = rh::solid(0, 0, 0, 1.0);
+    use.kind = GSHSCENE_PAINT_PATTERN;
+    use.resource = pr;
+    ASSERT_EQ(gshscene_list_fill(l, s.rect(0, 0, kW, kH), nullptr, GSHGEOM_FILL_NONZERO, &use, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_close(l), GSHSCENE_OK);
+    Draw d = draw(l, kW, kH);
+    ASSERT_EQ(d.result, GSHSCENE_OK) << overflow;
+    for (uint32_t y = 0; y < kH; y++) {
+      for (uint32_t x = 0; x < kW; x++) {
+        const bool on = x % 4u >= 2u && y % 4u < 2u;
+        EXPECT_NEAR((int)d.at8(x, y, 3), on ? 255 : 0, 1) << "overflow " << overflow << " at " << x << "," << y;
+      }
+    }
+  }
+}
+
+TEST(RenderPatternOverflow, AFilteredTileIsDrawnInTheCallersMemoryAsInTheSinks) {
+  // The filter's scratch comes from the caller's workspace, above the use's own geometry: the sizing counts it, and a pass does not reset the arena below it.
+  for (double d : {-5.0, 5.0}) {
+    Filtered c;
+    c.dx = d;
+    c.dy = -d / 5.0;
+    Options own;
+    Options caller;
+    caller.flags = GSHSCENE_RENDER_CALLER_MEMORY;
+    Scene s0;
+    Draw a = draw(pattern_list(s0, c), kW, kH, own);
+    Scene s1;
+    Draw b = draw(pattern_list(s1, c), kW, kH, caller);
+    ASSERT_EQ(a.result, GSHSCENE_OK) << d;
+    ASSERT_EQ(b.result, GSHSCENE_OK) << d;
+    EXPECT_EQ(a.bytes, b.bytes) << d;
+    Filtered n = c;
+    n.overflow = 0;
+    Scene s2;
+    Draw e = draw(pattern_list(s2, n), kW, kH, own);
+    Scene s3;
+    Draw f = draw(pattern_list(s3, n), kW, kH, caller);
+    ASSERT_EQ(e.result, GSHSCENE_OK) << d;
+    ASSERT_EQ(f.result, GSHSCENE_OK) << d;
+    EXPECT_EQ(e.bytes, f.bytes) << d;
+  }
+}
+
+TEST(RenderPatternOverflow, AFilteredGroupInATileThatIsInATileIsDrawnAtEveryCopyOfBoth) {
+  // The outer pattern (cell 8) is a fill of the 8 x 8 square with the filtered pattern, which is the inner one's copies drawn into it.  The reference is
+  // the outer copies as instances of a picture of the inner tile's instances under a clip to the square.
+  for (double d : {-5.0, -1.0, 1.0, 5.0}) {
+    Filtered c;
+    c.dx = d;
+    Scene sp;
+    GSHSCENE_Pattern inner;
+    gshscene_pattern_init(&inner);
+    inner.tile = sp.picture(filtered_tile(sp, c));
+    inner.w = inner.h = inner.x_step = inner.y_step = kStep;
+    inner.overflow = 1;
+    const GSHSCENE_Resource * ir = nullptr;
+    ASSERT_EQ(gshscene_store_intern_pattern(sp.store, &inner, &ir), GSHSCENE_OK);
+    sp.held.push_back(ir);
+    GSHSCENE_Paint iuse = rh::solid(0, 0, 0, 1.0);
+    iuse.kind = GSHSCENE_PAINT_PATTERN;
+    iuse.resource = ir;
+    GSHSCENE_List * ot = sp.open();
+    ASSERT_EQ(gshscene_list_fill(ot, sp.rect(0, 0, 8, 8), nullptr, GSHGEOM_FILL_NONZERO, &iuse, 0, 0.0), GSHSCENE_OK);
+    GSHSCENE_Pattern outer;
+    gshscene_pattern_init(&outer);
+    outer.tile = sp.picture(ot);
+    outer.w = outer.h = outer.x_step = outer.y_step = 8;
+    outer.overflow = 1;
+    const GSHSCENE_Resource * orr = nullptr;
+    ASSERT_EQ(gshscene_store_intern_pattern(sp.store, &outer, &orr), GSHSCENE_OK);
+    sp.held.push_back(orr);
+    GSHSCENE_Paint ouse = rh::solid(0, 0, 0, 1.0);
+    ouse.kind = GSHSCENE_PAINT_PATTERN;
+    ouse.resource = orr;
+    GSHSCENE_List * l = sp.open();
+    ASSERT_EQ(gshscene_list_fill(l, sp.rect(0, 0, kW, kH), nullptr, GSHGEOM_FILL_NONZERO, &ouse, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_close(l), GSHSCENE_OK);
+    Draw p = draw(l, kW, kH);
+
+    Scene si;
+    const GSHSCENE_Resource * tile = si.picture(filtered_tile(si, c));
+    GSHSCENE_List * square = si.open();
+    ASSERT_EQ(gshscene_list_clip_push(square, si.rect(0, 0, 8, 8), nullptr, GSHGEOM_FILL_NONZERO, 0, 0.0), GSHSCENE_OK);
+    for (int b = -4; b <= 4; b++) {
+      for (int a = -4; a <= 4; a++) {
+        const GSHGEOM_Map m = translate(kStep * a, kStep * b);
+        ASSERT_EQ(gshscene_list_instance(square, tile, &m, 0, 0.0), GSHSCENE_OK);
+      }
+    }
+    ASSERT_EQ(gshscene_list_clip_pop(square), GSHSCENE_OK);
+    const GSHSCENE_Resource * sq = si.picture(square);
+    GSHSCENE_List * r = si.open();
+    for (int j = -4; j <= 4; j++) {
+      for (int i = -4; i <= 4; i++) {
+        const GSHGEOM_Map m = translate(8.0 * i, 8.0 * j);
+        ASSERT_EQ(gshscene_list_instance(r, sq, &m, 0, 0.0), GSHSCENE_OK);
+      }
+    }
+    ASSERT_EQ(gshscene_list_close(r), GSHSCENE_OK);
+    Draw e = draw(r, kW, kH);
+    ASSERT_EQ(p.result, GSHSCENE_OK) << d;
+    ASSERT_EQ(e.result, GSHSCENE_OK) << d;
+    EXPECT_EQ(p.count(GSHSCENE_ENTRY_APPROXIMATED, GSHSCENE_REASON_PATTERN_OVERFLOW), 0u) << d;
+    size_t painted = 0;
+    for (uint32_t y = 0; y < kH; y++) {
+      for (uint32_t x = 0; x < kW; x++) {
+        // The source of a pixel is the target's pixel x - d, which an inner copy's tile holds when its position modulo 4 is 0 or 1 (the outer cell is
+        // a whole number of inner steps), and which is in the target; the result is in the region of that copy and in the outer cell by its own position.
+        const int sx = (int)x - (int)d;
+        const int kx = sx >= 0 && sx < (int)kW && ((sx % 4) + 4) % 4 < 2 ? 1 : 0;
+        const int ky = (y % 4u) < 2u ? 1 : 0;
+        const int k = kx * ky;
+        painted += k > 0;
+        EXPECT_NEAR(alpha_of(e, x, y), k ? expect_alpha(k) : 0, 1) << d << ": the instances at " << x << "," << y;
+      }
+    }
+    EXPECT_GT(painted, 0u);
+    EXPECT_EQ(p.bytes, e.bytes) << "offset " << d << ": the nested pattern is the tile at every position of both";
+  }
 }
 
 TEST(RenderPatternOverflow, AFilterWhoseRegionIsAutoIsReportedAndDrawnClipped) {
-  const double none[4] = {0, 0, 0, 0};
+  Filtered c;
+  c.dx = -5;
+  c.region_mode = GSHSCENE_FILTER_REGION_AUTO;
   Scene s;
-  Draw e = draw(filtered_list(s, 1, GSHSCENE_FILTER_REGION_AUTO, none), 16, 8);
+  Draw e = draw(pattern_list(s, c), kW, kH);
   ASSERT_EQ(e.result, GSHSCENE_OK);
   EXPECT_EQ(e.count(GSHSCENE_ENTRY_APPROXIMATED, GSHSCENE_REASON_PATTERN_OVERFLOW), 1u) << "the sink derives the region: the extent is not known";
+  c.overflow = 0;
   Scene s0;
-  Draw f = draw(filtered_list(s0, 0, GSHSCENE_FILTER_REGION_AUTO, none), 16, 8);
+  Draw f = draw(pattern_list(s0, c), kW, kH);
   ASSERT_EQ(f.result, GSHSCENE_OK);
   EXPECT_EQ(e.bytes, f.bytes) << "the approximation is the clipped pattern, byte for byte";
 }

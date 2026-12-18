@@ -918,6 +918,12 @@
  *   than a step, so a later copy is over an earlier one where they spill into each other.  The sink has `GSHSCENE_CAP_PATTERN_OVERFLOW`.  A tile whose
  *   extent is not known (a stroke with a device width, a hatch, a filter whose region is `AUTO`) is clipped to its cell as before, and the planning pass has reported it
  *   `APPROXIMATED`, `PATTERN_OVERFLOW`.  A pattern whose `overflow` is 0 is drawn exactly as it was.
+ * - **PC6b A filtered group in a tile.**  A tile that holds a filtered group (directly, or in the picture of an instance, a soft mask or a nested
+ *   pattern's tile) is drawn one copy at a time, never from the period window, over the render's whole extent and not the use's rectangle (the
+ *   fill still limits what is painted), and the group's filter is run with the copy's whole map, so its region is the copy's (D-FL2).  Its
+ *   source is the part of the copy that is in the extent, as outside a tile.  Where the extent is known the result is drawn wherever the filter's
+ *   region puts it in the extent, unclipped and not reported; a tile that is clipped to its cell (`overflow` 0, or an `AUTO` region) has the
+ *   result weighed by the coverage of the cell.  A backdrop filter in a tile is refused as it is outside one.
  * - **PC7 Colored, uncolored, alpha.**  The tint is resolved and converted once; the lattice layer is drawn with the tile's own colors and only its
  *   alpha is read.
  * - **PC8 Limits.**  `GSHCPU_Limits.max_pattern_cells`: the copies of a use, counted by `gshgeom_lattice_each` (a cell that only touches the

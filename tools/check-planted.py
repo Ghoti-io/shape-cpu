@@ -107,6 +107,12 @@ Story 13b, the sink (src/render):
               the pop region, the whole render's pop region taken from the damage, a child's pop not joined into its parent's),
               the layout (the mask frame, the picture's clips, gradients, strokes, nested walks and records, the measure), cancel
               and work, the two tiers and their counters, and what a list with no mask pays
+  pf-         a filtered group in a pattern's tile (render.h, PC6b), by hand: the tile held to be filtered (through an instance, a soft
+              mask's picture and a nested pattern's tile), drawn a copy at a time and not from the period window, over the
+              render's whole window and not the use's rectangle (and in a nested pass, moved by the copy that holds it), the
+              filter composed with the copy's whole map (the canonical map and the pixels the copy is moved by) over a canvas
+              that follows the pass, its result weighed by the coverage of the cell where the tile is clipped and not where
+              the extent is known, and its scratch above the use's geometry and counted by the sizing
   rc- rv- rg- generated (tools/gen-render-plants.py; tools/render-plants.json
   ra- rh- rs- holds the ones caught): every comparison, logical operator,
               condition, statement, hash width, printed width, output letter and
@@ -1302,6 +1308,34 @@ PLANTS += [
     ('pt-tag-ellipse-dash-offset', 'src', 'src/render/stroke.c', '  if ((!path && !is_run) || gshscene_resource_stroke_geometry(pen, &params) != GSHSCENE_OK) {\n    return GSHCPU_ERR_INTERNAL; /* a style the store holds passes the check; a run the plan cannot draw is refused by it */\n  }', '  if ((!path && !is_run) || gshscene_resource_stroke_geometry(pen, &params) != GSHSCENE_OK) {\n    return GSHCPU_ERR_INTERNAL; /* a style the store holds passes the check; a run the plan cannot draw is refused by it */\n  }\n  {\n#include <ghoti.io/shape-scene/primitive.h>\n    GSHSCENE_Primitive tag;\n    if (gshscene_resource_primitive(item->resource, &tag) == GSHSCENE_OK && tag.kind == GSHSCENE_PRIMITIVE_ELLIPSE) {\n      params.dash_offset += 1.0;\n    }\n  }', ["testRender_primitives"]),
     ('pt-tag-rounded-rect-wider', 'src', 'src/render/stroke.c', '  if ((!path && !is_run) || gshscene_resource_stroke_geometry(pen, &params) != GSHSCENE_OK) {\n    return GSHCPU_ERR_INTERNAL; /* a style the store holds passes the check; a run the plan cannot draw is refused by it */\n  }', '  if ((!path && !is_run) || gshscene_resource_stroke_geometry(pen, &params) != GSHSCENE_OK) {\n    return GSHCPU_ERR_INTERNAL; /* a style the store holds passes the check; a run the plan cannot draw is refused by it */\n  }\n  {\n#include <ghoti.io/shape-scene/primitive.h>\n    GSHSCENE_Primitive tag;\n    if (gshscene_resource_primitive(item->resource, &tag) == GSHSCENE_OK && tag.kind == GSHSCENE_PRIMITIVE_ROUNDED_RECT) {\n      params.width += 0.5;\n    }\n  }', ["testRender_primitives"]),
     ('pt-tag-flip-y-reverses-dashes', 'src', 'src/render/stroke.c', '  if ((!path && !is_run) || gshscene_resource_stroke_geometry(pen, &params) != GSHSCENE_OK) {\n    return GSHCPU_ERR_INTERNAL; /* a style the store holds passes the check; a run the plan cannot draw is refused by it */\n  }', '  if ((!path && !is_run) || gshscene_resource_stroke_geometry(pen, &params) != GSHSCENE_OK) {\n    return GSHCPU_ERR_INTERNAL; /* a style the store holds passes the check; a run the plan cannot draw is refused by it */\n  }\n  {\n#include <ghoti.io/shape-scene/primitive.h>\n    GSHSCENE_Primitive tag;\n    if (gshscene_resource_primitive(item->resource, &tag) == GSHSCENE_OK && tag.flip_y) {\n      params.dash_offset += 0.75;\n    }\n  }', ["testRender_primitives"]),
+]
+
+# A filtered group in a pattern's tile (render.h, PC6b), by hand: the tile is drawn a copy at a time and never from the period window, over the render's
+# whole window, with the filter composed with the copy's whole map over a canvas that follows the pass, its result weighed by the cell's coverage where the
+# tile is clipped, its scratch above the use's geometry and counted by the sizing.  tests/unit/test_render_pattern_overflow.cpp states each case against
+# the tile as an instance at each lattice position and against the pixels the definitions give.
+PFT = ["testRender_pattern_overflow"]
+PLANTS += [
+    ('pf-filtered-tile-not-one-copy-at-a-time', 'src', RS, '  const int overlaps = L->filtered || (pt.repeat_x', '  const int overlaps = (pt.repeat_x', PFT),
+    ('pf-filtered-tile-takes-the-period-tier', 'src', RS, '  if (!(run->cs->tiers & GSHCPU_RENDER_TIER_PERIOD) || L->filtered) {', '  if (!(run->cs->tiers & GSHCPU_RENDER_TIER_PERIOD)) {', PFT),
+    ('pf-filtered-flag-never-set', 'src', RS, '  L->filtered = tile_holds_filter(gshscene_resource_picture(pt.tile), 0);', '  L->filtered = 0;', PFT),
+    ('pf-window-is-the-fills-rectangle', 'src', RS, '    rect = rect_moved(window_of(run), -pr(run)->pshx, -pr(run)->pshy);\n', '    rect = rect_fill;\n', PFT),
+    ('pf-whole-is-the-fills', 'src', RS, '    whole = rect_moved(whole_reach_of(run, 0, 0), -pr(run)->pshx, -pr(run)->pshy);\n', '    whole = whole_fill;\n', PFT),
+    ('pf-window-not-moved-by-the-copy-that-holds-the-pass', 'src', RS, '    rect = rect_moved(window_of(run), -pr(run)->pshx, -pr(run)->pshy);\n', '    rect = rect_moved(window_of(run), 0, 0);\n', PFT),
+    ('pf-filter-map-drops-the-copys-pixels', 'src', RS, '  storage->t[0] += (double)sx;\n  storage->t[1] += (double)sy;\n', '  (void)sx;\n  (void)sy;\n', PFT),
+    ('pf-filter-map-is-the-targets', 'src', RS, '  if (!L || !L->filtered || !L->single || ms_of(run)->tex) {', '  if (1 || !L || !L->filtered || !L->single || ms_of(run)->tex) {', PFT),
+    ('pf-filter-canvas-not-moved-by-the-pass', 'src', RS, '  if (run->masked) {\n    const int64_t dx = pr(run)->org_x - r.x0, dy = pr(run)->org_y - r.y0;', '  if (0 && run->masked) {\n    const int64_t dx = pr(run)->org_x - r.x0, dy = pr(run)->org_y - r.y0;', PFT),
+    ('pf-filter-scratch-resets-the-arena-in-a-pass', 'src', RS, '      gshcpu_render_arena_rewind(&run->arena, cur_pat(run)->arena_mark);\n    } else {', '      gshcpu_render_arena_reset(&run->arena);\n    } else {', PFT),
+    ('pf-clipped-tile-keeps-the-result-past-the-cell', 'src', RS, '  if (L && L->filtered && L->clipped && L->single) {', '  if (L && L->filtered && L->clipped && L->single && 0) {', PFT),
+    ('pf-tile-with-a-known-extent-is-cut-to-it', 'src', RS, '      L->clipped = 0;\n', '      L->clipped = 1;\n', PFT),
+    ('pf-tile-without-a-known-extent-is-not-cut', 'src', RS, '  L->clipped = 1;\n  L->filtered = tile_holds_filter', '  L->clipped = 0;\n  L->filtered = tile_holds_filter', PFT),
+    ('pf-cell-cut-by-halves', 'src', RS, '      if (m == 255u) {\n        continue;\n      }\n      double * px = &f->layer[4u * at(run, x, y)];', '      if (m >= 128u) {\n        continue;\n      }\n      double * px = &f->layer[4u * at(run, x, y)];', PFT),
+    ('pf-cell-cut-leaves-what-the-cell-does-not-reach', 'src', RS, '      const uint32_t m = (u >= rc.x0 && u < rc.x1 && v >= rc.y0 && v < rc.y1) ? cov[(size_t)(v - rc.y0) * w + (size_t)(u - rc.x0)] : 0u;', '      const uint32_t m = (u >= rc.x0 && u < rc.x1 && v >= rc.y0 && v < rc.y1) ? cov[(size_t)(v - rc.y0) * w + (size_t)(u - rc.x0)] : 255u;', PFT),
+    ('pf-cell-cut-ignores-the-copys-pixels', 'src', RS, '      const int64_t u = x - c.sx, v = y - c.sy;\n      const uint32_t m =', '      const int64_t u = x, v = y;\n      const uint32_t m =', PFT),
+    ('pf-tile-scan-skips-instances', 'src', RS, '    } else if (item->kind == GSHSCENE_ITEM_INSTANCE) {\n      if (tile_holds_filter(', '    } else if (0 && item->kind == GSHSCENE_ITEM_INSTANCE) {\n      if (tile_holds_filter(', PFT),
+    ('pf-tile-scan-skips-masks', 'src', RS, '      if (item->group.soft_mask &&\n          (gshscene_resource_mask(item->group.soft_mask, &m) != GSHSCENE_OK ||\n              tile_holds_filter(', '      if (0 && item->group.soft_mask &&\n          (gshscene_resource_mask(item->group.soft_mask, &m) != GSHSCENE_OK ||\n              tile_holds_filter(', PFT),
+    ('pf-tile-scan-skips-nested-patterns', 'src', RS, '        item->paint.resource) {\n      GSHSCENE_Pattern pt;\n      if (gshscene_resource_pattern(item->paint.resource, &pt) != GSHSCENE_OK ||\n          tile_holds_filter(', '        item->paint.resource && 0) {\n      GSHSCENE_Pattern pt;\n      if (gshscene_resource_pattern(item->paint.resource, &pt) != GSHSCENE_OK ||\n          tile_holds_filter(', PFT),
+    ('pf-sizing-leaves-out-a-tile-filters-scratch', 'src', RS, '    if (item->kind == GSHSCENE_ITEM_GROUP_PUSH && item->group.filter) {\n      /* PC12: the pop of a filtered group in a copy', '    if (0 && item->kind == GSHSCENE_ITEM_GROUP_PUSH && item->group.filter) {\n      /* PC12: the pop of a filtered group in a copy', PFT),
 ]
 
 import json as _json
