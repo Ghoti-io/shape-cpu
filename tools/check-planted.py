@@ -416,6 +416,29 @@ bit-plane sweep of a union, 19 in filter_over, 12 in canon_plan, 10 in list_hold
 one to six each in the pattern and measure code).  Most of the survivors are statements that count work or reset a counter, memsets of memory
 that is zero already and comparisons of a tie, which is what the survivors of earlier sweeps were; the filter's are the new code the
 hand plants above (ffh-, fsl-, fb-) are for, and the ones that needed a test (the seven OPEN entries of SURVIVORS then) have one: the instance's map in the measure of a mask's picture, the fast union's measure and its plane, the stroke unit of a nested pattern, the composition of a use's chain, and the period tier's count for a tile that holds a pattern.
+
+The realignment after the projective item, the filtered pattern tile and the sRGB mirror (2026-12-18, ghoti-build:gcc16): four commits
+(2026-12-15 to 17) changed sink.c, compose.c, arena.c and filter.c and left the table behind, so that 2256 of the 6647 plants no longer matched
+their anchor exactly once (2086 generated ones of sink.c, 157 of compose.c, 9 hand plants of the pattern pass, and a few more), which nothing
+reported until a sweep reached them.  The causes were three: lines moved by inserted code (2259 generated plants, carried to their lines by
+tools/relocate-plants.py: 2259 moved, 12 stood on lines the commits rewrote and were dropped); text edited in place (14 hand plants re-anchored
+on the same condition: the claimed item kinds now end in the projective item, the overlap test and the period tier's switch read the
+filtered flag, the pass's widening reads ``rect_fill`` and ``whole_fill``, the displacement's second scale is ``scale_y``, and the coordinate
+limit is mutated to one and a half times and not twice its value, which a 32-bit device point makes a constant comparison the build refuses);
+and tools/equivalent-plants.json, whose 78 stale anchors had never been read (it is re-proved by ``PLANT_OBJ_EQUIV=check``, which no sweep
+ran): the lines were carried to the code as it stands, and the 148 were proved again, of which 109 are object-identical and 39 are not (the
+mutant now differs, or does not compile) and left the file.  The 342 candidates of tools/gen-render-plants.py --since on the lines the
+commits changed were swept with the table, 6978 plants in two shards of ``PLANT_SHARD`` (3489 each, ghoti-build:gcc16, 6 workers each): 50
+do not compile, 190 are caught (147 only by a test outside their list, which tools/extra-catchers.json names; the new tests of the projective
+item catch four of them and two held plants that the sweep had found no longer caught), 9 are equivalent by object code (listed in
+tools/equivalent-plants.json), and 93 are not caught by any test.  The 93 are mutants of the projective item's code and are tests still to
+be written, not equivalents: its geometry's range and rounding (20: the comparisons at exactly the sink's range on the sides the new test does
+not reach, the box's rounding, the arena's peak reset, the OOM mapping, and the return code of the image's failure, which the sink reads only
+as out of memory or not), the measure of its picture's units (15: the instance chain, a mask's picture, a pattern's tile and a nested item,
+each in a texture's picture), the loops and work counts of drawing it (29 and 8), the measure of a mask's picture (13) and the tile facts'
+depth (3), and five more.  They are not held; ``python3 tools/gen-render-plants.py --since e30c2a6~1`` writes them again.  The two held
+plants of the texture's measure that stopped being caught (``rs-1457-ne``, ``rs-1457-neg``: the loop returned after its first unit) are
+caught by a test of the item that builds a picture of a small unit and a unit of six hundred points in both orders.
 """
 import concurrent.futures
 import os
@@ -429,8 +452,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+# --anchors checks every plant's anchor against the sources and builds nothing (`make check-plant-anchors`); --anchors-selftest shows that
+# check failing on planted faults of its own.  Neither needs the build's flags, so env() answers "" for a flag that is not set.
+ANCHORS_ONLY = "--anchors" in sys.argv or "--anchors-selftest" in sys.argv
+
+
 def env(name, default=None):
     value = os.environ.get(name, default)
+    if value is None and ANCHORS_ONLY:
+        return ""
     if value is None:
         sys.exit("check-planted: %s is not set (run it with `make check-planted`)" % name)
     return value
@@ -460,6 +490,15 @@ JOBS = int(env("PLANT_JOBS", "4"))
 # own plants): for re-running the few that a change to a test touched.  The
 # control always runs.  Unset, every plant runs, which is what `make test` wants.
 ONLY = os.environ.get("PLANT_ONLY")
+# PLANT_SHARD=I/N runs every Nth plant of the table (those at positions I, I+N, ... after PLANT_ONLY is applied), so that a sweep of thousands can be
+# spread over several jobs, each building its own control; the shards together are the table, and each says which part it ran.  Like PLANT_ONLY it
+# leaves out the checks that need the whole table's results.
+SHARD = os.environ.get("PLANT_SHARD")
+if SHARD:
+    _m = re.fullmatch(r"(\d+)/(\d+)", SHARD)
+    if not _m or int(_m.group(1)) >= int(_m.group(2)):
+        sys.exit("check-planted: PLANT_SHARD=%s is not I/N with 0 <= I < N" % SHARD)
+    SHARD_INDEX, SHARD_COUNT = int(_m.group(1)), int(_m.group(2))
 # PLANT_PROBE_ONLY=1: the control and the probe's own plants, no source plant
 # (for re-running the probe's gate after a change to the probe alone).
 PROBE_ONLY = bool(os.environ.get("PLANT_PROBE_ONLY"))
@@ -897,7 +936,8 @@ PLANTS += [
     ("r-cover-column-cut", "src", RV, "p.y = from.y + round_div((b - from.x) * (to.y - from.y), to.x - from.x);",
      "p.y = from.y + (b - from.x) * (to.y - from.y) / (to.x - from.x);", RT),
     ("r-cover-closing", "src", RV, "    edge(c, point_of(points[sub.first + sub.count - 1]), point_of(points[sub.first]));", "", RT),
-    ("r-coord-limit", "srch", RI, "#define GSHCPU_RENDER_COORD_LIMIT ((int64_t)1 << 30)", "#define GSHCPU_RENDER_COORD_LIMIT ((int64_t)1 << 31)", RT),
+    # one and a half times the limit, not twice: a device point is 32 bits, and a limit of 2^31 makes the projective item's comparisons constant, which the build refuses
+    ("r-coord-limit", "srch", RI, "#define GSHCPU_RENDER_COORD_LIMIT ((int64_t)1 << 30)", "#define GSHCPU_RENDER_COORD_LIMIT ((int64_t)3 << 29)", RT),
     # --- geometry (S16, AD-24) ------------------------------------------------------------------------------------------
     ("rule-S16-target-first", "src", RG, "  GSHGEOM_Result r = gshgeom_map_compose_chain(chain, count, target, &map);",
      "  GSHGEOM_Map ident;\n  gshgeom_map_identity(2, &ident);\n  GSHGEOM_Result r = gshgeom_map_compose_chain(chain, count, &ident, &map);\n  if (r == GSHGEOM_OK) {\n    r = gshgeom_map_compose(&map, target, &map);\n  }", RT),
@@ -959,7 +999,7 @@ PLANTS += [
     # --- the contract's rules (shape-scene's sink.h): each violated, the conformance suite must fail -----------------
     ("rule-S1-never-completes", "src", RS, "  finish(run, GSHSCENE_OK, memory);\n  return GSHSCENE_OK;\n}",
      "  (void)memory;\n  return GSHSCENE_OK;\n}", CONF),
-    ("rule-S2-caps-instances", "src", RS, '(UINT32_C(1) << GSHSCENE_ITEM_GROUP_POP) | (UINT32_C(1) << GSHSCENE_ITEM_INSTANCE) |\n      (UINT32_C(1) << GSHSCENE_ITEM_STROKE);', '(UINT32_C(1) << GSHSCENE_ITEM_GROUP_POP) |\n      (UINT32_C(1) << GSHSCENE_ITEM_STROKE);', CONF),
+    ("rule-S2-caps-instances", "src", RS, '(UINT32_C(1) << GSHSCENE_ITEM_GROUP_POP) | (UINT32_C(1) << GSHSCENE_ITEM_INSTANCE) |\n      (UINT32_C(1) << GSHSCENE_ITEM_STROKE) |', '(UINT32_C(1) << GSHSCENE_ITEM_GROUP_POP) |\n      (UINT32_C(1) << GSHSCENE_ITEM_STROKE) |', CONF),
     # Strokes story S1: the item kinds named, so a kind shape-scene adds (the stroke, 7) is refused, never claimed: a
     # claim of the kind after instance must fail, and so must the loop up to the enum's end that the names replaced.
     ("r-caps-kinds-loop", "src", RS,
@@ -1149,7 +1189,7 @@ PLANTS += [
     ("sc11-expansion-uncounted", "src", RS, "  run->work += expansion_work(run, item, &s);", "", RST + ["testRender_stroke_text"]),
     ("sc11-bound-pixels", "src", RS, "!gcu_safe_mul_u64((uint64_t)cs->max_bytes, 2u, &pixels)", "!gcu_safe_mul_u64((uint64_t)cs->max_bytes, 1u, &pixels)", ["testRender", "testRender_limits"]),
     ("sc1-caps-no-expand", "src", RS, "  out->flags |= GSHSCENE_CAP_STROKE_EXPAND;", "", ["testRender", "testRender_conformance"]),
-    ("sc1-caps-no-kind", "src", RS, "      (UINT32_C(1) << GSHSCENE_ITEM_STROKE);", "      0;", ["testRender", "testRender_conformance"]),
+    ("sc1-caps-no-kind", "src", RS, "      (UINT32_C(1) << GSHSCENE_ITEM_STROKE) | (UINT32_C(1) << GSHSCENE_ITEM_PROJECTIVE);", "      (UINT32_C(1) << GSHSCENE_ITEM_PROJECTIVE);", ["testRender", "testRender_conformance"]),
     ("sc5-aligned-buffers-always", "src", RS, "  int ok = place(&at, sizeof(Run), &ignored)", "  L->aligned = 0;\n  int ok = place(&at, sizeof(Run), &ignored)", RST),
 ]
 
@@ -1361,7 +1401,7 @@ PLANTS += [
 PHL = ["testRender_placeholder", "testRender_conformance"]
 PLANTS += [
     ("ph6-placeholder-unknown", "src", RS, "    case GSHSCENE_ITEM_PLACEHOLDER:\n      return GSHSCENE_OK; /* PH6: nothing is drawn; the planning pass reported it, refused or approximated */", "    case GSHSCENE_ITEM_PLACEHOLDER:\n      return GSHSCENE_ERR_INTERNAL;", PHL),
-    ("ph6-placeholder-claimed", "src", RS, "      (UINT32_C(1) << GSHSCENE_ITEM_STROKE);", "      (UINT32_C(1) << GSHSCENE_ITEM_STROKE) | (UINT32_C(1) << GSHSCENE_ITEM_PLACEHOLDER);", ["testRender"]),
+    ("ph6-placeholder-claimed", "src", RS, "      (UINT32_C(1) << GSHSCENE_ITEM_STROKE) | (UINT32_C(1) << GSHSCENE_ITEM_PROJECTIVE);", "      (UINT32_C(1) << GSHSCENE_ITEM_STROKE) | (UINT32_C(1) << GSHSCENE_ITEM_PROJECTIVE) | (UINT32_C(1) << GSHSCENE_ITEM_PLACEHOLDER);", ["testRender"]),
 ]
 
 
@@ -1830,6 +1870,17 @@ def apply(text, old, new, label):
 
 
 def do_plant(plant, control_objs):
+    """Build one plant and run its tests; its directory (a copy of the sources and the objects, tens of megabytes) is removed afterwards unless
+    PLANT_KEEP=1 asks to look at it: a sweep of thousands that kept them would fill the disk."""
+    d = WORK / plant[0]
+    try:
+        return _do_plant(plant, control_objs)
+    finally:
+        if not os.environ.get("PLANT_KEEP"):
+            shutil.rmtree(d, ignore_errors=True)
+
+
+def _do_plant(plant, control_objs):
     pid, kind, fname, old, new, tests = plant
     d = WORK / pid
     shutil.rmtree(d, ignore_errors=True)
@@ -1985,12 +2036,12 @@ PLANTS += [
     ('rp-stroke-cut-cover-ignored-by-the-cover', "src", RSK, '  return s->cut_set[p] ? s->cut[p] : cover_of(s->outline, p);', '  return cover_of(s->outline, p);', RP_TESTS),
     ('rp-stroke-box-x-shift-lost', "src", RSK, '  const int64_t x0 = s->meta.lo_x[p] + 64 * s->shift_x;', '  const int64_t x0 = s->meta.lo_x[p];', RP_TESTS),
     ('rp-stroke-box-limit-unchecked', "src", RSK, '  if (x0 < -GSHCPU_RENDER_COORD_LIMIT || y0 < -GSHCPU_RENDER_COORD_LIMIT || x1 > GSHCPU_RENDER_COORD_LIMIT ||\n      y1 > GSHCPU_RENDER_COORD_LIMIT) {\n    return GSHCPU_ERR_LIMIT;\n  }\n  s->box[p].x0', '  s->box[p].x0', RP_TESTS),
-    ('rp-overlap-never', "src", RS, '  const int overlaps = (pt.repeat_x && pt.x_step < pt.w) || (pt.repeat_y && pt.y_step < pt.h);', '  const int overlaps = 0;', RP_TESTS),
-    ('rp-overlap-always', "src", RS, '  const int overlaps = (pt.repeat_x && pt.x_step < pt.w) || (pt.repeat_y && pt.y_step < pt.h);', '  const int overlaps = 1;', RP_TESTS),
-    ('rp-overlap-x-only', "src", RS, '  const int overlaps = (pt.repeat_x && pt.x_step < pt.w) || (pt.repeat_y && pt.y_step < pt.h);', '  const int overlaps = (pt.repeat_x && pt.x_step < pt.w);', RP_TESTS),
-    ('rp-overlap-y-only', "src", RS, '  const int overlaps = (pt.repeat_x && pt.x_step < pt.w) || (pt.repeat_y && pt.y_step < pt.h);', '  const int overlaps = (pt.repeat_y && pt.y_step < pt.h);', RP_TESTS),
-    ('rp-overlap-step-equal-overlaps', "src", RS, '  const int overlaps = (pt.repeat_x && pt.x_step < pt.w) || (pt.repeat_y && pt.y_step < pt.h);', '  const int overlaps = (pt.repeat_x && pt.x_step <= pt.w) || (pt.repeat_y && pt.y_step <= pt.h);', RP_TESTS),
-    ('rp-overlap-unused-step-counts', "src", RS, '  const int overlaps = (pt.repeat_x && pt.x_step < pt.w) || (pt.repeat_y && pt.y_step < pt.h);', '  const int overlaps = (pt.x_step < pt.w) || (pt.y_step < pt.h);', RP_TESTS),
+    ('rp-overlap-never', "src", RS, '  const int overlaps = L->filtered || (pt.repeat_x && pt.x_step < L->lat.w) || (pt.repeat_y && pt.y_step < L->lat.h);', '  const int overlaps = L->filtered || 0;', RP_TESTS),
+    ('rp-overlap-always', "src", RS, '  const int overlaps = L->filtered || (pt.repeat_x && pt.x_step < L->lat.w) || (pt.repeat_y && pt.y_step < L->lat.h);', '  const int overlaps = L->filtered || 1;', RP_TESTS),
+    ('rp-overlap-x-only', "src", RS, '  const int overlaps = L->filtered || (pt.repeat_x && pt.x_step < L->lat.w) || (pt.repeat_y && pt.y_step < L->lat.h);', '  const int overlaps = L->filtered || (pt.repeat_x && pt.x_step < L->lat.w);', RP_TESTS),
+    ('rp-overlap-y-only', "src", RS, '  const int overlaps = L->filtered || (pt.repeat_x && pt.x_step < L->lat.w) || (pt.repeat_y && pt.y_step < L->lat.h);', '  const int overlaps = L->filtered || (pt.repeat_y && pt.y_step < L->lat.h);', RP_TESTS),
+    ('rp-overlap-step-equal-overlaps', "src", RS, '  const int overlaps = L->filtered || (pt.repeat_x && pt.x_step < L->lat.w) || (pt.repeat_y && pt.y_step < L->lat.h);', '  const int overlaps = L->filtered || (pt.repeat_x && pt.x_step <= L->lat.w) || (pt.repeat_y && pt.y_step <= L->lat.h);', RP_TESTS),
+    ('rp-overlap-unused-step-counts', "src", RS, '  const int overlaps = L->filtered || (pt.repeat_x && pt.x_step < L->lat.w) || (pt.repeat_y && pt.y_step < L->lat.h);', '  const int overlaps = L->filtered || (pt.x_step < L->lat.w) || (pt.y_step < L->lat.h);', RP_TESTS),
     ('rp-overlap-single-not-cleared', "src", RS, '  const GSHSCENE_Result r = pat_walk(run, L, ctx);\n  L->single = 0;\n  return r;', '  const GSHSCENE_Result r = pat_walk(run, L, ctx);\n  return r;', RP_TESTS),
     ('rp-tint-never', "src", RS, '  p->has_tint = pt.has_tint != 0;', '  p->has_tint = 0;', RP_TESTS),
     ('rp-tint-always', "src", RS, '  p->has_tint = pt.has_tint != 0;', '  p->has_tint = 1;', RP_TESTS),
@@ -2017,7 +2068,7 @@ PLANTS += [
     ('rp-lattice-steps-swapped', "src", RS, '  L->lat.x_step = pt.x_step;\n  L->lat.y_step = pt.y_step;', '  L->lat.x_step = pt.y_step;\n  L->lat.y_step = pt.x_step;', RP_TESTS),
     ('rp-lattice-repeats-swapped', "src", RS, '  L->lat.repeat_x = pt.repeat_x;\n  L->lat.repeat_y = pt.repeat_y;', '  L->lat.repeat_x = pt.repeat_y;\n  L->lat.repeat_y = pt.repeat_x;', RP_TESTS),
     ('rp-lattice-repeat-x-always', "src", RS, '  L->lat.repeat_x = pt.repeat_x;', '  L->lat.repeat_x = 1;', RP_TESTS),
-    ('rp-tier-switch-inverted', "src", RS, '  if (!(run->cs->tiers & GSHCPU_RENDER_TIER_PERIOD)) {\n    return 0;\n  }\n  int64_t a[2];', '  if (run->cs->tiers & GSHCPU_RENDER_TIER_PERIOD) {\n    return 0;\n  }\n  int64_t a[2];', RP_TESTS),
+    ('rp-tier-switch-inverted', "src", RS, '  if (!(run->cs->tiers & GSHCPU_RENDER_TIER_PERIOD) || L->filtered) {', '  if ((run->cs->tiers & GSHCPU_RENDER_TIER_PERIOD) || L->filtered) {', RP_TESTS),
     ('rp-tier-integer-test-dropped', "src", RS, 'gshgeom_lattice_integer_steps(&L->C, &L->lat, a, b, &integer) != GSHGEOM_OK || !integer ||', 'gshgeom_lattice_integer_steps(&L->C, &L->lat, a, b, &integer) != GSHGEOM_OK ||', RP_TESTS),
     ('rp-tier-window-width-unchecked', "src", RS, '  if (per.p > rect.x1 - rect.x0 || per.s > rect.y1 - rect.y0) {', '  if (per.s > rect.y1 - rect.y0) {', RP_TESTS),
     ('rp-tier-window-height-unchecked', "src", RS, '  if (per.p > rect.x1 - rect.x0 || per.s > rect.y1 - rect.y0) {', '  if (per.p > rect.x1 - rect.x0) {', RP_TESTS),
@@ -2158,8 +2209,8 @@ PLANTS += [
     ('rp-pass-counter-lost', "src", RS, '  gshcpu_stroke_cache_count(cs->cache, offsetof(GSHCPU_Render_Counters, patterns));', '', RP_TESTS),
     ('rp-pass-copies-counter-lost', "src", RS, '  gshcpu_stroke_cache_add(cs->cache, offsetof(GSHCPU_Render_Counters, pattern_copies), L->copies);', '', RP_TESTS),
     ('rp-pass-copy-not-counted', "src", RS, '  L->urect = gshcpu_render_rect_join(L->urect, rect_moved(rc, c->sx, c->sy));\n  L->copies++;', '  L->urect = gshcpu_render_rect_join(L->urect, rect_moved(rc, c->sx, c->sy));', RP_TESTS),
-    ('rp-pass-widens-nothing', "src", RS, '  if (!quiet_of(run)) {\n    widen_w(run, frame, rect, whole);\n  }\n  run->work += (uint64_t)(rect.x1 - rect.x0) * (uint64_t)(rect.y1 - rect.y0);\n  return GSHSCENE_OK;\n}\n\n/** Go through one unit.', '  run->work += (uint64_t)(rect.x1 - rect.x0) * (uint64_t)(rect.y1 - rect.y0);\n  return GSHSCENE_OK;\n}\n\n/** Go through one unit.', RP_TESTS),
-    ('rp-pass-work-not-counted', "src", RS, '  run->work += (uint64_t)(rect.x1 - rect.x0) * (uint64_t)(rect.y1 - rect.y0);\n  return GSHSCENE_OK;\n}\n\n/** Go through one unit.', '  return GSHSCENE_OK;\n}\n\n/** Go through one unit.', RP_TESTS),
+    ('rp-pass-widens-nothing', "src", RS, '  if (!quiet_of(run)) {\n    widen_w(run, frame, rect_fill, whole_fill);\n  }\n  run->work += (uint64_t)(rect_fill.x1 - rect_fill.x0) * (uint64_t)(rect_fill.y1 - rect_fill.y0);\n  return GSHSCENE_OK;\n}\n\n/** Go through one unit.', '  (void)whole_fill;\n  run->work += (uint64_t)(rect_fill.x1 - rect_fill.x0) * (uint64_t)(rect_fill.y1 - rect_fill.y0);\n  return GSHSCENE_OK;\n}\n\n/** Go through one unit.', RP_TESTS),
+    ('rp-pass-work-not-counted', "src", RS, '  run->work += (uint64_t)(rect_fill.x1 - rect_fill.x0) * (uint64_t)(rect_fill.y1 - rect_fill.y0);\n  return GSHSCENE_OK;\n}\n\n/** Go through one unit.', '  return GSHSCENE_OK;\n}\n\n/** Go through one unit.', RP_TESTS),
     ('rp-pass-layer-not-isolated', "src", RS, "  /* The lattice layer: an isolated layer in the frame's space that starts at (0, 0, 0, 0) (N6), made ready as the units reach it. */\n  Frame * f = &run->frames[++run->top];\n  memset(f, 0, sizeof *f);\n  f->layer = run->layers + (run->top - 1u) * run->layout.pixels * 4u;\n  f->space = frame->space;\n  f->group.opacity = 1.0;\n  f->group.composite = GSHSCENE_COMPOSITE_SRC_OVER;\n  f->group.isolation = GSHSCENE_ISOLATION_ISOLATED;", "  /* The lattice layer: an isolated layer in the frame's space that starts at (0, 0, 0, 0) (N6), made ready as the units reach it. */\n  Frame * f = &run->frames[++run->top];\n  memset(f, 0, sizeof *f);\n  f->layer = run->layers + (run->top - 1u) * run->layout.pixels * 4u;\n  f->space = frame->space;\n  f->group.opacity = 1.0;\n  f->group.composite = GSHSCENE_COMPOSITE_SRC_OVER;\n  f->group.isolation = GSHSCENE_ISOLATION_NON_ISOLATED;", RP_TESTS),
     ('rp-pass-layer-opacity', "src", RS, "  /* The lattice layer: an isolated layer in the frame's space that starts at (0, 0, 0, 0) (N6), made ready as the units reach it. */\n  Frame * f = &run->frames[++run->top];\n  memset(f, 0, sizeof *f);\n  f->layer = run->layers + (run->top - 1u) * run->layout.pixels * 4u;\n  f->space = frame->space;\n  f->group.opacity = 1.0;", "  /* The lattice layer: an isolated layer in the frame's space that starts at (0, 0, 0, 0) (N6), made ready as the units reach it. */\n  Frame * f = &run->frames[++run->top];\n  memset(f, 0, sizeof *f);\n  f->layer = run->layers + (run->top - 1u) * run->layout.pixels * 4u;\n  f->space = frame->space;\n  f->group.opacity = 0.5;", RP_TESTS),
     ('rp-pass-layer-space', "src", RS, "  /* The lattice layer: an isolated layer in the frame's space that starts at (0, 0, 0, 0) (N6), made ready as the units reach it. */\n  Frame * f = &run->frames[++run->top];\n  memset(f, 0, sizeof *f);\n  f->layer = run->layers + (run->top - 1u) * run->layout.pixels * 4u;\n  f->space = frame->space;\n", "  /* The lattice layer: an isolated layer in the frame's space that starts at (0, 0, 0, 0) (N6), made ready as the units reach it. */\n  Frame * f = &run->frames[++run->top];\n  memset(f, 0, sizeof *f);\n  f->layer = run->layers + (run->top - 1u) * run->layout.pixels * 4u;\n", RP_TESTS),
@@ -2688,7 +2739,7 @@ PLANTS_FH = [
     # displacement
     ('ffh-displace-channel', 'src', FLT, 'const double xs = (double)i + scale_x * (u[pr->x_channel] - 0.5);', 'const double xs = (double)i + scale_x * (u[pr->y_channel] - 0.5);', FH),
     ('ffh-displace-center', 'src', FLT, 'const double ys = (double)j + scale_y * (u[pr->y_channel] - 0.5);', 'const double ys = (double)j + scale_y * (u[pr->y_channel] + 0.5);', FH),
-    ('ffh-displace-scale-axes', 'src', FLT, 'device_lengths(&e->m, pr->scale, pr->scale, &dx, &dy);\n        prim_displace(', 'device_lengths(&e->m, pr->scale, 0.0, &dx, &dy);\n        prim_displace(', FH),
+    ('ffh-displace-scale-axes', 'src', FLT, 'device_lengths(&e->m, pr->scale, pr->scale_y, &dx, &dy);\n        prim_displace(', 'device_lengths(&e->m, pr->scale, 0.0, &dx, &dy);\n        prim_displace(', FH),
     # turbulence
     ('ffh-noise-seed-truncation', 'src', FLT, 'long seed = (long)(seed_value < 0 ? gmath_ceil(seed_value) : gmath_floor(seed_value));', 'long seed = (long)(seed_value < 0 ? gmath_ceil(seed_value - 0.5) : gmath_floor(seed_value + 0.5));', FH + ['testRender_filter_sink']),
     ('ffh-noise-seed-negative-floored', 'src', FLT, 'long seed = (long)(seed_value < 0 ? gmath_ceil(seed_value) : gmath_floor(seed_value));', 'long seed = (long)gmath_floor(seed_value);', FH + ['testRender_filter_sink']),
@@ -3205,6 +3256,10 @@ def object_equivalence_main(plants):
 # matching the lines of the old text against the file; each is run like any other and must be caught).  They replace the entries of the
 # same id above.
 _reanchored = ROOT / "tools" / "reanchored-plants.json"
+_rp_ids = set()
+_retired = {}
+_ex = {}
+_ids_before_replacement = {x[0] for x in PLANTS}
 if _reanchored.exists():
     with open(_reanchored) as _f:
         _rp = [tuple(x) for x in _json.load(_f)]
@@ -3226,8 +3281,136 @@ if _extra.exists():
         _ex = _json.load(_f)
     PLANTS = [x if x[0] not in _ex else tuple(list(x[:5]) + [list(x[5]) + [t for t in _ex[x[0]] if t not in x[5]]]) for x in PLANTS]
 
+# --- the anchors ---------------------------------------------------------------------------------------------------------------------
+# A plant whose anchor no longer matches the source is not a defect the tests were shown to catch: the sweep reports it as a failure of the
+# harness only when it reaches that plant, after the control build and every plant before it, and a table that is read less often than it is
+# swept lets thousands of them stand.  This is the whole table against the sources as they are, in milliseconds, with nothing built: every
+# plant must match exactly once (a ``srcl`` plant on its line, the rest in the file), must change what it matches, must name a kind and a file it
+# can use and tests that exist, and every side table (tools/reanchored-plants.json, retired-plants.json, extra-catchers.json, SURVIVORS) must
+# name only plants that are in the table.  main() runs it before the control is built; `make check-plant-anchors` runs it alone and is a gate of
+# `make test`; --anchors-selftest plants a fault of each kind and requires the check to name it.
+KINDS = ("src", "srcl", "srch", "srct", "hdr")
+
+
+def anchor_problems(plants, read, tests=None, known_ids=(), reanchored=(), retired=(), extra=(), survivors=()):
+    """The problems of `plants` (a list of (id, kind, file, old, new, tests)) against read(file) -> text or None, one string each, naming the plant."""
+    problems = []
+    seen = set()
+    for pid, kind, fname, old, new, wanted in plants:
+        if pid in seen:
+            problems.append("%s: the id is used twice" % pid)
+        seen.add(pid)
+        if kind not in KINDS:
+            problems.append("%s: the kind %r is not one of %s" % (pid, kind, " ".join(KINDS)))
+            continue
+        text = read(fname)
+        if text is None:
+            problems.append("%s: the file %s does not exist" % (pid, fname))
+            continue
+        if kind == "srcl":
+            number, _, fragment = old.partition(":")
+            lines = text.split("\n")
+            if not number.isdigit() or not fragment:
+                problems.append("%s: the anchor %r is not LINE:FRAGMENT" % (pid, old[:60]))
+                continue
+            if int(number) < 1 or int(number) > len(lines):
+                problems.append("%s: line %s is past the end of %s (%d lines)" % (pid, number, fname, len(lines)))
+                continue
+            n = lines[int(number) - 1].count(fragment)
+            where = "on line %s of %s" % (number, fname)
+        else:
+            fragment = old
+            n = text.count(old)
+            where = "in %s" % fname
+        if n != 1:
+            problems.append("%s: the anchor occurs %d times %s, not once: %r" % (pid, n, where, fragment[:70]))
+        elif fragment == new:
+            problems.append("%s: the replacement changes nothing %s: %r" % (pid, where, fragment[:70]))
+        if not wanted:
+            problems.append("%s: no test is named to catch it" % pid)
+        for t in wanted:
+            if tests and t != "probe" and t not in tests:
+                problems.append("%s: the test %s is not one of the library's (%s)" % (pid, t, " ".join(tests)))
+    for what, ids in (("tools/reanchored-plants.json", reanchored), ("tools/retired-plants.json", retired), ("tools/extra-catchers.json", extra),
+                      ("SURVIVORS", survivors)):
+        for pid in sorted(ids):
+            if pid not in known_ids:
+                problems.append("%s: named in %s, which names a plant the tables do not hold" % (pid, what))
+    return problems
+
+
+def anchors_main():
+    held = {p[0] for p in PLANTS}
+    problems = anchor_problems(PLANTS, lambda f: (ROOT / f).read_text() if (ROOT / f).exists() else None, TESTS or None,
+                               held | set(_retired) | _ids_before_replacement, _rp_ids, _retired, _ex, SURVIVORS)
+    # tools/equivalent-plants.json holds plants no test can see (the object code is the same), proved again by PLANT_OBJ_EQUIV=check: their anchors
+    # have to hold as well, or that proof is of text that is not in the source.
+    eqfile = ROOT / "tools" / "equivalent-plants.json"
+    if eqfile.exists():
+        with open(eqfile) as f:
+            listed = [tuple(x) for x in _json.load(f)]
+        problems += ["tools/equivalent-plants.json: " + line for line in
+                     anchor_problems(listed, lambda f: (ROOT / f).read_text() if (ROOT / f).exists() else None)]
+    for line in problems:
+        print("STALE  " + line)
+    if problems:
+        print("FAIL  %d of %d plants (or entries of the side tables) do not hold against the sources: regenerate or re-anchor each "
+              "on the current text of its condition (tools/relocate-plants.py, tools/gen-render-plants.py --since REV); one whose code is gone goes in "
+              "tools/retired-plants.json with the reason, and a generated one that is stale is dropped from tools/render-plants.json" % (len(problems), len(PLANTS)))
+        return 1
+    print("ok    %d plants: each anchor matches exactly once and changes what it matches, and the side tables name only plants held" % len(PLANTS))
+    return 0
+
+
+def anchors_selftest():
+    """Each fault the check exists for, planted in a table of one good plant: the check must name the plant, and must pass the table without it."""
+    files = {"a.c": "int f(int x) {\n  return x < 3;\n}\nint g(int x) {\n  return x < 3;\n}\n"}
+    good = ("good", "srcl", "a.c", "2:<", "<=", ["t"])
+    cases = [
+        ("never-matches", ("never-matches", "src", "a.c", "return x > 9;", "return x < 9;", ["t"])),
+        ("matches-twice", ("matches-twice", "src", "a.c", "return x < 3;", "return x < 4;", ["t"])),
+        ("no-op", ("no-op", "src", "a.c", "return x < 3;\n}\nint g", "return x < 3;\n}\nint g", ["t"])),
+        ("line-moved", ("line-moved", "srcl", "a.c", "1:<", "<=", ["t"])),
+        ("line-past-end", ("line-past-end", "srcl", "a.c", "99:<", "<=", ["t"])),
+        ("fragment-twice-on-a-line", ("fragment-twice-on-a-line", "srcl", "a.c", "1:int", "long", ["t"])),
+        ("srcl-no-op", ("srcl-no-op", "srcl", "a.c", "2:<", "<", ["t"])),
+        ("file-gone", ("file-gone", "src", "gone.c", "x", "y", ["t"])),
+        ("kind-unknown", ("kind-unknown", "source", "a.c", "x", "y", ["t"])),
+        ("no-test", ("no-test", "src", "a.c", "int g", "long g", [])),
+        ("test-unknown", ("test-unknown", "src", "a.c", "int g", "long g", ["testGone"])),
+    ]
+    failed = 0
+    read = files.get
+    if anchor_problems([good], read, ["t"], {"good"}):
+        print("FAIL  anchors-selftest: the control (one good plant) is refused: %s" % anchor_problems([good], read, ["t"], {"good"}))
+        return 1
+    for name, plant in cases:
+        found = anchor_problems([good, plant], read, ["t"], {"good", name})
+        if not any(line.startswith(name + ":") for line in found) or any(line.startswith("good:") for line in found):
+            print("FAIL  anchors-selftest: the fault %s is not named (or the good plant is): %s" % (name, found))
+            failed += 1
+        else:
+            print("ok    anchors-selftest: %s -> %s" % (name, [l for l in found if l.startswith(name + ":")][0][:110]))
+    if anchor_problems([good, ("dup", "src", "a.c", "int g", "long g", ["t"]), ("dup", "src", "a.c", "int g", "char g", ["t"])], read, ["t"], {"good", "dup"}) == []:
+        print("FAIL  anchors-selftest: a duplicate id is not named")
+        failed += 1
+    for what, kwargs in (("reanchored", {"reanchored": {"ghost"}}), ("retired", {"retired": {"ghost"}}), ("extra-catchers", {"extra": {"ghost"}}),
+                         ("SURVIVORS", {"survivors": {"ghost"}})):
+        if not any(line.startswith("ghost:") for line in anchor_problems([good], read, ["t"], {"good"}, **kwargs)):
+            print("FAIL  anchors-selftest: an id only %s names is not named" % what)
+            failed += 1
+    print("%s  anchors-selftest: %d faults, %d not named" % ("FAIL" if failed else "ok  ", len(cases) + 5, failed))
+    return 1 if failed else 0
+
 
 def main():
+    if "--anchors-selftest" in sys.argv:
+        return anchors_selftest()
+    if "--anchors" in sys.argv:
+        return anchors_main()
+    # The anchors first: nothing is built for a table that cannot be applied.
+    if anchors_main():
+        return 1
     shutil.rmtree(WORK, ignore_errors=True)
     WORK.mkdir(parents=True)
     if os.environ.get("PLANT_OBJ_EQUIV") == "check":
@@ -3269,6 +3452,8 @@ def main():
         print("FAIL  duplicate plant ids")
         return 1
     plants = [p for p in PLANTS if not ONLY or re.search(ONLY, p[0])]
+    if SHARD:
+        plants = plants[SHARD_INDEX::SHARD_COUNT]
     if PROBE_ONLY:
         plants = []
     if not plants and not PROBE_ONLY:
@@ -3278,7 +3463,9 @@ def main():
     with concurrent.futures.ThreadPoolExecutor(max_workers=JOBS) as pool:
         futures = {pool.submit(do_plant, p, control): p for p in plants}
         results = {}
-        for fut in concurrent.futures.as_completed(futures):
+        for done, fut in enumerate(concurrent.futures.as_completed(futures), 1):
+            if done % 100 == 0:
+                print("progress: %d of %d plants built and run" % (done, len(futures)), file=sys.stderr, flush=True)
             p = futures[fut]
             try:
                 results[p[0]] = fut.result()[1]
@@ -3304,8 +3491,8 @@ def main():
         else:
             print("ok    %-34s caught by %s" % (p[0], ", ".join("%s (%s)" % (t, (f[0][14:70] if f else "crash")) for t, f in r)))
 
-    if ONLY and not PROBE_ONLY:
-        print("%d plants run (PLANT_ONLY=%s), %d not caught, %d known survivors" % (len(plants), ONLY, failures, known))
+    if (ONLY or SHARD) and not PROBE_ONLY:
+        print("%d plants run (PLANT_ONLY=%s, PLANT_SHARD=%s), %d not caught, %d known survivors" % (len(plants), ONLY, SHARD, failures, known))
         return 1 if failures else 0
     stale = sorted(set(SURVIVORS) - set(ids))
     if stale:

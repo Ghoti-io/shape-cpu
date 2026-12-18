@@ -16,6 +16,9 @@
 #                      by suite/tools/xarch/shape.sh, which needs a cross compiler)
 #   check-gates        plants a violation for each of the above and requires
 #                      the gate to fail on it, and to pass its control
+#   check-plant-anchors every planted defect's anchor matches the sources exactly
+#                      once (nothing is built; it shows itself failing on planted
+#                      faults of its own first)
 #
 # The test-executable rules keep section 6's shape: the static archive is a
 # normal prerequisite of every test because the recipe links it, and the .so
@@ -262,7 +265,7 @@ TESTFLAGS := `PKG_CONFIG_PATH=$(PKG_CONFIG_LOOKUP_PATH) pkg-config --libs --cfla
 # check-symbols is right to reject in a shipping library.
 PLANT_JOBS ?= 4
 
-TEST_GATES ?= check-symbols check-aliasing check-stamps check-fp-contract check-edges check-libm check-no-x87 check-gates check-vectors check-tag-ignored check-corpus-hash check-corpus-hash-scalar check-fuzz-corpus fuzz-replay run-examples check-sanitizer-build
+TEST_GATES ?= check-symbols check-aliasing check-stamps check-fp-contract check-edges check-libm check-no-x87 check-gates check-plant-anchors check-vectors check-tag-ignored check-corpus-hash check-corpus-hash-scalar check-fuzz-corpus fuzz-replay run-examples check-sanitizer-build
 
 VALGRIND_FLAGS := --leak-check=full --show-leak-kinds=definite,indirect,possible --track-origins=yes --error-exitcode=1 --suppressions=tests/valgrind.supp
 
@@ -389,7 +392,7 @@ $(APP_DIR)/examples/%$(EXE_EXTENSION): examples/%.c $(APP_DIR)/$(STATIC_TARGET) 
 .PHONY: clean cloc docs docs-pdf examples coverage check-symbols check-stamps check-aliasing
 .PHONY: run-examples
 .PHONY: check-fp-contract check-edges check-libm check-no-x87 check-gates libver-gen
-.PHONY: check-vectors check-tag-ignored check-corpus-hash check-corpus-hash-scalar check-planted test-tsan
+.PHONY: check-vectors check-tag-ignored check-corpus-hash check-corpus-hash-scalar check-planted check-plant-anchors test-tsan
 .PHONY: check-sanitizer-build
 .PHONY: all install test test-quiet test-asan test-valgrind test-valgrind-quiet test-watch uninstall watch
 .PHONY: all-debug install-debug test-debug test-valgrind-debug test-watch-debug uninstall-debug watch-debug
@@ -542,6 +545,12 @@ check-vectors: ## Fail if tests/known_answers.h, tests/render_vectors.h, tests/m
 # Each planted defect in tools/check-planted.py is built into a copy of the
 # sources and must fail a test (or the probe's hash); the unplanted copy is the
 # control and must pass.
+# The table of planted defects against the sources, with nothing built: a plant whose anchor matches other than once proves nothing, and
+# check-planted would find it only after building the control and the plants before it.  check-planted runs this first as well.
+check-plant-anchors: ## Fail unless every planted defect's anchor matches the sources exactly once
+	@out=$$(python3 tools/check-planted.py --anchors-selftest 2>&1) || { printf '%s\n' "$$out"; exit 1; }; printf '%s\n' "$$out" | tail -n 1
+	@PLANT_TESTS='$(TEST_NAMES)' python3 tools/check-planted.py --anchors
+
 check-planted: $(HASH_PROBE) $(LIBOBJECTS) $(TEST_EXECUTABLES) ## Fail unless each planted defect fails a test and the control passes
 	@PLANT_CC='$(CC)' PLANT_CFLAGS='$(LIB_CFLAGS) $(INCLUDE)' \
 	 PLANT_PROBE_CFLAGS='$(CFLAGS) $(INCLUDE)' PLANT_PROBE_LIBS='$(LDFLAGS) $(DEP_LIBS)' \

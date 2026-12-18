@@ -1160,7 +1160,19 @@ algorithm for slanted ones; the generator stops if the two disagree on an
 axis-aligned case, and `make check-vectors` fails if the file is not what it
 writes. `make check-planted` builds each defect in `tools/check-planted.py` and
 requires a test to fail on it (the defects it accepts as invisible, with
-reasons, are in its docstring). `suite/tools/xarch/shape.sh` (section 7) and
+reasons, are in its docstring). A defect is a replacement at an anchor in the
+source, and one whose anchor no longer matches exactly once was never shown to
+fail a test, so `make check-plant-anchors` (a gate of `make test`, which builds
+nothing and takes well under a second) fails, naming each such plant, when an
+anchor occurs other than once, a replacement changes nothing, a named test or
+file does not exist, or a side table names a plant that is not held; it first
+shows itself failing on a planted fault of each of those kinds, and
+`make check-planted` runs it before the control is built. Generated defects
+are addressed by line, so after an edit that moves lines
+`tools/relocate-plants.py REV` carries them to their new lines and
+`tools/gen-render-plants.py --since REV` writes the candidates on the lines the
+edit changed, to be swept and kept. `PLANT_SHARD=I/N` runs every Nth defect, so
+that a sweep of thousands can be spread over several hosts. `suite/tools/xarch/shape.sh` (section 7) and
 `suite/tools/xwin/shape.sh` run the cross-target probe on every target.
 
 **The filter scenes' hash.** The probe also renders the scenes of `tests/filter_fixtures.h` on each of the four formats under the default
