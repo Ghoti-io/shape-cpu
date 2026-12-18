@@ -10,7 +10,7 @@
 # published by the Free Software Foundation.
 """Move the held generated plants to the lines their text is on now.
 
-    python3 tools/relocate-plants.py REV > moved.json && mv moved.json tools/render-plants.json
+    python3 tools/relocate-plants.py REV [TABLE] > moved.json && mv moved.json tools/render-plants.json
 
 The generated plants of tools/render-plants.json are addressed by line (``LINE:FRAGMENT``), so a source edit that inserts or deletes
 lines leaves the plants below it pointing at the wrong ones.  REV is the revision the table was last in step with (``HEAD`` before the
@@ -18,7 +18,8 @@ edit is committed).  For each file the lines of REV are aligned with the lines o
 an entry whose line was valid in REV (the fragment is on it) and whose line is still there, unchanged, moves to its new number if the fragment
 is on it and occurs the same number of times; an entry on a line the edit changed, or that was stale in REV already, is left as it is, which
 is what a sweep of the changed lines (tools/gen-render-plants.py --new) is for.  The ids keep their old numbers (they only have to be unique).
-Prints the table on stdout and, on stderr, how many entries moved, stayed and were left.
+TABLE is another table of the same tuples (tools/equivalent-plants.json, whose lines move with the sources too) and is read from the repository
+root.  Prints the table on stdout and, on stderr, how many entries moved, stayed and were left.
 """
 import difflib
 import json
@@ -30,10 +31,10 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def main():
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
     rev = sys.argv[1]
-    path = ROOT / "tools" / "render-plants.json"
+    path = ROOT / (sys.argv[2] if len(sys.argv) == 3 else "tools/render-plants.json")
     table = json.loads(path.read_text())
     maps = {}
     moved = stayed = left = 0

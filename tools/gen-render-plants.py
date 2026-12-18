@@ -29,9 +29,11 @@ and re-running the sweep:
 then keep the lines the sweep reports as ok (tools/keep-caught-plants.py).  After an edit that moved only some lines,
 ``--new`` writes just the candidates that tools/render-plants.json does not already hold (the entries whose mutation is
 still at its line stay, the rest are the ones to sweep), and ``keep-caught-plants.py --merge tools/render-plants.json``
-adds the ones the sweep caught to it.
+adds the ones the sweep caught to it.  ``--new`` is every candidate not held, survivors and compile failures of earlier sweeps included, so
+after an edit use ``--since REV`` instead (REV is the revision the table was last swept on): it keeps only the candidates on a line that
+differs from that revision's file, which are the ones no sweep has seen, and still leaves out the ones already held (an id that a held plant has is suffixed ``-n``).
 """
-import json, re, sys
+import difflib, json, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -209,6 +211,32 @@ def candidates(path):
 STRING_FILES = {"src/render/hash.c", "src/render/sink.c"}
 
 
+def since(plants, rev):
+    """The candidates on a line that is not the same line of the file at REV (a file REV does not have counts as all changed), minus the held."""
+    held = {json.dumps(e[:5]) for e in json.load(open(ROOT / "tools" / "render-plants.json"))}
+    unchanged = {}
+    for path in {p[2] for p in plants}:
+        shown = subprocess.run(["git", "show", "%s:%s" % (rev, path)], cwd=ROOT, capture_output=True, text=True)
+        old = shown.stdout.splitlines() if shown.returncode == 0 else []
+        new = (ROOT / path).read_text().splitlines()
+        same = set()
+        for block in difflib.SequenceMatcher(None, old, new, autojunk=False).get_matching_blocks():
+            same.update(range(block.b + 1, block.b + block.size + 1))
+        unchanged[path] = same
+    taken = {e[0] for e in json.load(open(ROOT / "tools" / "render-plants.json"))}
+    out = []
+    for p in plants:
+        if int(p[3].split(":", 1)[0]) in unchanged[p[2]] or json.dumps(list(p[:5])) in held:
+            continue
+        pid, k = p[0], 1
+        while pid in taken:  # a held id was numbered by a line the source has since moved off; the ids only have to be unique
+            k += 1
+            pid = "%s-n%s" % (p[0], "" if k == 2 else k - 1)
+        taken.add(pid)
+        out.append((pid,) + tuple(p[1:]))
+    return out
+
+
 def main():
     plants = []
     for path, tag in FILES.items():
@@ -225,6 +253,8 @@ def main():
         # Only the candidates that tools/render-plants.json does not hold (the ones to sweep after a source edit).
         held = {json.dumps(e[:5]) for e in json.load(open(ROOT / "tools" / "render-plants.json"))}
         plants = [p for p in plants if json.dumps(list(p[:5])) not in held]
+    if "--since" in sys.argv:
+        plants = since(plants, sys.argv[sys.argv.index("--since") + 1])
     json.dump(plants, sys.stdout)
 
 
