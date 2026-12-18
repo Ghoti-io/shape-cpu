@@ -1835,8 +1835,8 @@ static GSHCPU_Result measure_texture(const Cpu_Sink * cs, const GSHSCENE_Target 
     return GSHCPU_ERR_INTERNAL;
   }
   GSHSCENE_Target inner = *target;
-  if (gshgeom_map_translate(2, (double)(target->extent.x0 - item->projective.window[0]),
-          (double)(target->extent.y0 - item->projective.window[1]), 0.0, &inner.map) != GSHGEOM_OK) {
+  if (gshgeom_map_translate(2, gshcpu_render_i64_to_double(target->extent.x0 - item->projective.window[0]),
+          gshcpu_render_i64_to_double(target->extent.y0 - item->projective.window[1]), 0.0, &inner.map) != GSHGEOM_OK) {
     return GSHCPU_OK;
   }
   GSHGEOM_Map * tmaps = maps + n;
@@ -4653,7 +4653,7 @@ static GSHSCENE_Result texel_pass(Run * run, const GSHSCENE_Item * item, const s
   GSHGEOM_Map to_grid;
   GSHGEOM_Map identity_map;
   gshgeom_map_identity(2, &identity_map);
-  if (gshgeom_map_translate(2, (double)(grid.x0 - item->projective.window[0]), (double)(grid.y0 - item->projective.window[1]), 0.0, &to_grid) !=
+  if (gshgeom_map_translate(2, gshcpu_render_i64_to_double(grid.x0 - item->projective.window[0]), gshcpu_render_i64_to_double(grid.y0 - item->projective.window[1]), 0.0, &to_grid) !=
       GSHGEOM_OK) {
     return GSHSCENE_ERR_LIMIT;
   }
@@ -5285,8 +5285,8 @@ static GSHSCENE_Result filter_map(const Run * run, GSHGEOM_Map * storage, const 
   if (gshgeom_lattice_canonical(&L->C, &L->lat, L->ci, L->cj, storage, &sx, &sy) != GSHGEOM_OK) {
     return GSHSCENE_ERR_LIMIT;
   }
-  storage->t[0] += (double)sx;
-  storage->t[1] += (double)sy;
+  storage->t[0] += gshcpu_render_i64_to_double(sx);
+  storage->t[1] += gshcpu_render_i64_to_double(sy);
   *out = storage;
   return GSHSCENE_OK;
 }

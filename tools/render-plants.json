@@ -152488,7 +152488,7 @@
 "rs-5288-del",
 "srcl",
 "src/render/sink.c",
-"5288:storage->t[0] += (double)sx;",
+"5288:storage->t[0] += gshcpu_render_i64_to_double(sx);",
 ";",
 [
 "testRender_vectors",
@@ -152520,7 +152520,7 @@
 "rs-5289-del",
 "srcl",
 "src/render/sink.c",
-"5289:storage->t[1] += (double)sy;",
+"5289:storage->t[1] += gshcpu_render_i64_to_double(sy);",
 ";",
 [
 "testRender_vectors",
