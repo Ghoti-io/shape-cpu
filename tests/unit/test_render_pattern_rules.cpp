@@ -43,6 +43,7 @@
 #include <cstring>
 #include <string>
 #include <vector>
+#include <climits>
 
 using namespace rh;
 
@@ -539,7 +540,7 @@ TEST(RenderPatternRules, ACancelInsideAPassStopsBeforeTheNextCopyAndTheWorkIsCou
   }
   long full = 0;
   {
-    CancelAlloc counting{nullptr, 1L << 40};
+    CancelAlloc counting{nullptr, LONG_MAX};
     GSHSCENE_Allocator al = {&counting, ca_malloc, ca_calloc, ca_realloc, ca_free};
     TSink s(kNoPeriod, nullptr, &al);
     draw(s.sink, l, 200, 150);

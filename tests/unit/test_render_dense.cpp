@@ -20,12 +20,12 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstring>
 #include <random>
 #include <vector>
 
-#include <time.h>
 
 using namespace dense;
 
@@ -369,17 +369,16 @@ TEST(RenderDense, AChordGridBuiltToAnyNumberOfMeetingsMakesExactlyThatManyAndThe
     Cell c = chords_to(target, 17, &reached);
     ASSERT_EQ(reached, target) << "the grid reaches the target";
     ASSERT_EQ(reference_crossings(c), target);
-    struct timespec t0, t1;
-    clock_gettime(CLOCK_MONOTONIC, &t0);
+    const auto t0 = std::chrono::steady_clock::now();
     Step::Result r = step.run(c, target);
-    clock_gettime(CLOCK_MONOTONIC, &t1);
+    const auto t1 = std::chrono::steady_clock::now();
     ASSERT_EQ(r.status, GSHCPU_EXACT_OK) << "a cell with exactly the budget's crossings draws";
     EXPECT_EQ(r.events, target);
     EXPECT_LE(r.work, gshcpu_exact_cell_work_bound(c.parts[0].size(), target)) << "the work is within W_cell (UC17)";
     if (target > 1) {
       EXPECT_EQ(step.run(c, target - 1).status, GSHCPU_EXACT_LIMIT) << "and one more is the limit";
     }
-    double ms = (double)(t1.tv_sec - t0.tv_sec) * 1e3 + (double)(t1.tv_nsec - t0.tv_nsec) / 1e6;
+    const double ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
     std::printf("chord grid: %zu chords, %llu meetings, %.1f ms with the self-checks %s (%.3f us a meeting), work %llu\n",
         c.parts[0].size(), (unsigned long long)target, ms, gshcpu_exact_check ? "on" : "off", target ? ms * 1e3 / (double)target : 0.0,
         (unsigned long long)r.work);

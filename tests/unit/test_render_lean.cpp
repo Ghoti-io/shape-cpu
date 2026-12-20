@@ -21,6 +21,11 @@ using stroke_gate::Ops;
 #include <thread>
 #include <vector>
 
+#ifndef M_PI
+// The C runtime MinGW compiles strict C++ against does not declare it.
+#define M_PI 3.14159265358979323846
+#endif
+
 using namespace sh;
 
 namespace {

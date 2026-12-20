@@ -41,6 +41,11 @@
 #include <string>
 #include <vector>
 
+#ifndef M_PI
+// The C runtime MinGW compiles strict C++ against does not declare it.
+#define M_PI 3.14159265358979323846
+#endif
+
 namespace {
 
 const GSHSCENE_Filter_Input kPrev = {GSHSCENE_FILTER_INPUT_PREVIOUS, 0};

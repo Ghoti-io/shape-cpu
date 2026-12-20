@@ -10,6 +10,7 @@
  */
 
 #include "test_helpers.h"
+#include "test_capture.h"
 
 #include "coverage_helpers.h"
 #include "dump_sink.h"
@@ -123,35 +124,31 @@ TEST(CoverageAccess, AtAndTotalAreZeroForNullAndOutside) {
 TEST(CoverageDump, IsTheStatedLine) {
   const known::Hand & k = known::hands()[3];   // negative-origin
   Hand h(k, 0);
-  char* buf = nullptr;
-  size_t size = 0;
-  FILE * f = open_memstream(&buf, &size);
-  ASSERT_NE(f, nullptr);
-  ASSERT_EQ(gshcpu_coverage_dump(&h.c, f), GSHCPU_OK);
-  std::fclose(f);
+  capture::Stream captured;
+  ASSERT_NE(captured.get(), nullptr);
+  ASSERT_EQ(gshcpu_coverage_dump(&h.c, captured.get()), GSHCPU_OK);
+  const std::string text = captured.finish();
+  const char * buf = text.c_str();
   char want[256];
   std::snprintf(want, sizeof want,
       "gshcpu.coverage 1 3x2 at -2147483648,2147483647 fill=even-odd total=%llu hash=%016llx\n",
       (unsigned long long)(0 + 1 + 2 + 253 + 254 + 255), (unsigned long long)k.hash);
   EXPECT_STREQ(buf, want);
-  std::free(buf);
 }
 
 TEST(CoverageDump, TheHashIsPaddedToSixteenDigits) {
   const known::Hand & k = known::hands()[5];   // zero-leading-hash-digit
   ASSERT_EQ(k.hash >> 60, 0u) << "the fixture is meant to have a leading zero digit";
   Hand h(k, 0);
-  char * buf = nullptr;
-  size_t size = 0;
-  FILE * f = open_memstream(&buf, &size);
-  ASSERT_NE(f, nullptr);
-  ASSERT_EQ(gshcpu_coverage_dump(&h.c, f), GSHCPU_OK);
-  std::fclose(f);
+  capture::Stream captured;
+  ASSERT_NE(captured.get(), nullptr);
+  ASSERT_EQ(gshcpu_coverage_dump(&h.c, captured.get()), GSHCPU_OK);
+  const std::string text = captured.finish();
+  const char * buf = text.c_str();
   char want[64];
   std::snprintf(want, sizeof want, "hash=%016llx\n", (unsigned long long)k.hash);
   EXPECT_NE(std::strstr(buf, want), nullptr) << buf;
   EXPECT_EQ(std::strstr(buf, want)[std::strlen(want)], '\0');
-  std::free(buf);
 }
 
 TEST(CoverageDump, AFailingOrMissingStreamIsReported) {
