@@ -447,7 +447,7 @@ def convolve(img, pr, W, H, r):
                 out.append(premultiply([clamp01(sm[0] / div + bias), clamp01(sm[1] / div + bias), clamp01(sm[2] / div + bias), a]))
             else:
                 a = clamp01(sm[3] / div + bias)
-                px = [max(F(0), min(sm[c] / div + bias * a, a)) for c in range(3)]
+                px = [max(F(0), min(sm[c] / div + bias, a)) for c in range(3)]
                 out.append(px + [a])
     return out
 
@@ -850,7 +850,9 @@ def run_filter(case):
             else:
                 out = morphology(ins[0][0], max(rx, 0), max(ry, 0), pr["op"] == "dilate", W, H)
         elif kind == "convolve":
-            out = convolve(ins[0][0], pr, W, H, pixel_rect(m, ins[0][1], 0, W, H))
+            edge = ins[0][1] if pr["edge"] == "none" else apply_sub(pr, ins[0][1])
+            r = pixel_rect(m, edge, 0, W, H)
+            out = convolve(ins[0][0], pr, W, H, r) if r[2] > r[0] and r[3] > r[1] else [[F(0)] * 4 for _ in range(W * H)]
         elif kind == "turb":
             out = turbulence_img(pr, m, W, H, apply_sub(pr, default))
         elif kind in ("diffuse", "specular"):
@@ -1009,6 +1011,10 @@ def cases():
         out.append(case("convolve-" + edge, [{"kind": "convolve", "inputs": [PREV], "order": (3, 3), "target": (1, 1),
                                               "kernel": [0, 1, 0, 1, -4, 1, 0, 1, 0], "divisor": 1, "bias": F(1, 4),
                                               "edge": edge, "preserve": False}], space="srgb"))
+    for edge in ("none", "duplicate", "wrap", "mirror"):
+        out.append(case("convolve-own-subregion-" + edge, [{"kind": "convolve", "inputs": [PREV], "order": (5, 1), "target": (0, 0),
+                                                            "kernel": [1, 0, 0, 0, 0], "divisor": 1, "edge": edge, "preserve": False,
+                                                            "sub": [2, 1, 4, 3]}], w=10, h=6, space="srgb"))
     out.append(case("convolve-preserve-alpha", [{"kind": "convolve", "inputs": [PREV], "order": (2, 2), "target": (0, 1),
                                                  "kernel": [1, 2, 3, 4], "divisor": 10, "bias": F(1, 20), "edge": "duplicate",
                                                  "preserve": True}], space="srgb"))

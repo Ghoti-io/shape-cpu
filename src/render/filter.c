@@ -687,6 +687,10 @@ static void edge_pixel(const double * in, size_t w, const long r[4], long x, lon
   memcpy(out, &in[PIX * ((size_t)y * w + (size_t)x)], PIX * sizeof(double));
 }
 
+/*
+ * The bias is added to every channel of the premultiplied sum, alpha among them. Filter Effects 1 adds `bias * ALPHA_X,Y` to color, ALPHA being
+ * the result's; Chromium and Firefox add the bias itself, and so does this.
+ */
 static void prim_convolve(const GSHSCENE_Filter_Primitive * pr, const double * in, double * out, size_t w, size_t h, const long r[4]) {
   for (size_t j = 0; j < h; j++) {
     for (size_t i = 0; i < w; i++) {
@@ -716,7 +720,7 @@ static void prim_convolve(const GSHSCENE_Filter_Primitive * pr, const double * i
         const double a = clamp01(sum[3] / pr->divisor + pr->bias);
         o[3] = a;
         for (int c = 0; c < 3; c++) {
-          const double v = sum[c] / pr->divisor + pr->bias * a;
+          const double v = sum[c] / pr->divisor + pr->bias;
           o[c] = !(v > 0.0) ? 0.0 : (v > a ? a : v);
         }
       }
@@ -1458,8 +1462,15 @@ static GSHCPU_Result run_primitive(Env * e, size_t i) {
         break;
       }
       case GSHSCENE_FILTER_CONVOLVE_MATRIX: {
+        /* The edge is the edge of the primitive's own subregion, where Chromium and Firefox extend from (Filter Effects 1 says the input is
+           extended). With no edge mode they part: Chromium reads the input wherever it has pixels, as this does, and Firefox cuts it too. */
+        const Rect2 edge = pr->edge_mode == (uint32_t)GSHSCENE_FILTER_EDGE_NONE ? sub_in[0] : apply_subregion(pr, sub_in[0]);
         long r[4];
-        pixel_rect(e, sub_in[0], 0, r);
+        pixel_rect(e, edge, 0, r);
+        if (r[2] <= r[0] || r[3] <= r[1]) { /* nothing to extend; the result's own subregion is empty too */
+          memset(out, 0, e->pixels * PIX * sizeof(double));
+          break;
+        }
         prim_convolve(pr, in0, out, e->w, e->h, r);
         break;
       }

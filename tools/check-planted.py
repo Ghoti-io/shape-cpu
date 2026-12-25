@@ -2744,11 +2744,12 @@ PLANTS_FH = [
     ('ffh-morphology-radius-rounding', 'src', FLT, 'long rx = whole_px(dx);', 'long rx = (long)dx;', FH),
     # convolve, tile
     ('ffh-convolve-unflipped', 'src', FLT, 'const double k = pr->values[(size_t)(pr->order_y - 1u - ky) * pr->order_x + (pr->order_x - 1u - kx)];', 'const double k = pr->values[(size_t)ky * pr->order_x + kx];', FH),
-    ('ffh-convolve-bias', 'src', FLT, 'const double v = sum[c] / pr->divisor + pr->bias * a;', 'const double v = sum[c] / pr->divisor + pr->bias;', FH),
+    ('ffh-convolve-bias', 'src', FLT, 'const double v = sum[c] / pr->divisor + pr->bias;', 'const double v = sum[c] / pr->divisor + pr->bias * a;', FH),
     ('ffh-convolve-preserved-alpha', 'src', FLT, 'const double a = in[PIX * (j * w + i) + 3];\n        double u[4]', 'const double a = 1.0;\n        double u[4]', FH),
     ('ffh-convolve-wrap', 'src', FLT, 'long mx = (x - r[0]) % (r[2] - r[0]);', 'long mx = x % (r[2] - r[0]);', FH),
     ('ffh-convolve-duplicate', 'src', FLT, 'x = x < r[0] ? r[0] : (x >= r[2] ? r[2] - 1 : x);', 'x = x < r[0] ? r[0] : (x >= r[2] ? r[2] : x);', FH),
-    ('ffh-convolve-region-rounding', 'src', FLT, 'pixel_rect(e, sub_in[0], 0, r);\n        prim_convolve(', 'pixel_rect(e, sub_in[0], 1, r);\n        prim_convolve(', FH),
+    ('ffh-convolve-region-rounding', 'src', FLT, 'pixel_rect(e, edge, 0, r);', 'pixel_rect(e, edge, 1, r);', FH),
+    ('ffh-convolve-edge-of-the-input', 'src', FLT, 'const Rect2 edge = pr->edge_mode == (uint32_t)GSHSCENE_FILTER_EDGE_NONE ? sub_in[0] : apply_subregion(pr, sub_in[0]);', 'const Rect2 edge = sub_in[0];', FH),
     ('ffh-tile-phase', 'src', FLT, 'long mx = ((long)i - r[0]) % rw;', 'long mx = (long)i % rw;', FH),
     ('ffh-tile-rounding', 'src', FLT, 'pixel_rect(e, sub_in[0], 1, r);\n        prim_tile(', 'pixel_rect(e, sub_in[0], 0, r);\n        prim_tile(', FH),
     # displacement

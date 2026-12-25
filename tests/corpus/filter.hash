@@ -34,10 +34,10 @@ render filter-morphology rgba8 fe8bd95012a40a03
 render filter-morphology rgba8-premultiplied 40d42c62f2df022b
 render filter-morphology rgbaf32 c9452ff678a6f94a
 render filter-morphology rgbaf32-premultiplied 534649ddb3550a2c
-render filter-convolve rgba8 c4ad1bf00640f65c
-render filter-convolve rgba8-premultiplied 4860ebda68cedeb8
-render filter-convolve rgbaf32 c883f9c5f450fdfd
-render filter-convolve rgbaf32-premultiplied 7c1cab496ee0bc22
+render filter-convolve rgba8 a6fe78d1a0040e85
+render filter-convolve rgba8-premultiplied 4305d406b4fcc37b
+render filter-convolve rgbaf32 5c9e6382a9d4e4cd
+render filter-convolve rgbaf32-premultiplied f820788d421629d0
 render filter-tile-image-displace rgba8 1e9a4134bf031aad
 render filter-tile-image-displace rgba8-premultiplied 126e9801bafbebd0
 render filter-tile-image-displace rgbaf32 2fe5e50c191b1fa9
@@ -102,5 +102,5 @@ render filter-mirror-edges rgba8 76e9526c201939d1
 render filter-mirror-edges rgba8-premultiplied e7e7b0eeb9ee1510
 render filter-mirror-edges rgbaf32 2a9c4d99de04eefd
 render filter-mirror-edges rgbaf32-premultiplied 9fade4dffc035d04
-hash e93abab848f5f892
+hash ea6d6ac2d28ced81
 count 100
