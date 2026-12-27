@@ -560,6 +560,10 @@ TEST(RenderFilterSink, ATurbulencesSeedIsTruncatedTowardZeroBeforeTheGeneratorGe
   EXPECT_EQ(noise(-2.5), noise(-2.0)) << "toward zero: -2.5 is -2, not -3";
   EXPECT_NE(noise(-2.5), noise(-3.0));
   EXPECT_NE(noise(-2.5), noise(2.0)) << "and a negative seed is not its magnitude";
+  // A seed past the generator's range is brought into it: the most it takes is 2147483646, and a huge negative one is taken modulo that.
+  EXPECT_EQ(noise(3000000000.0), noise(2147483646.0));
+  EXPECT_EQ(noise(1e300), noise(2147483646.0));
+  EXPECT_EQ(noise(-2147483646.0), noise(0.0)) << "a multiple of the modulus is as 0 is";
 }
 
 TEST(RenderFilterSink, TheCallersMemoryIsExactAndTheRenderFromItIsTheSame) {

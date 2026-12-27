@@ -793,13 +793,14 @@ static long noise_random(long seed) {
 
 /** The reference implementation of the standard's turbulence: the lattice and the gradients from the seed. */
 static void noise_init(Noise * nz, double seed_value) {
-  long seed = (long)(seed_value < 0 ? gmath_ceil(seed_value) : gmath_floor(seed_value)); /* the seed is truncated toward zero (Filter Effects 1, feTurbulence `seed`) */
-  if (seed <= 0) {
-    seed = -(seed % (RAND_M - 1)) + 1;
+  double whole = seed_value < 0 ? gmath_ceil(seed_value) : gmath_floor(seed_value); /* the seed is truncated toward zero (Filter Effects 1, feTurbulence `seed`) */
+  if (whole <= 0) {
+    whole = -gmath_fmod(whole, (double)(RAND_M - 1)) + 1; /* (in double: a seed may be past what a `long` holds) */
   }
-  if (seed > RAND_M - 1) {
-    seed = RAND_M - 1;
+  if (whole > (double)(RAND_M - 1)) {
+    whole = (double)(RAND_M - 1);
   }
+  long seed = (long)whole;
   for (int k = 0; k < 4; k++) {
     for (int i = 0; i < NOISE_B; i++) {
       nz->lattice[i] = i;
