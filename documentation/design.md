@@ -197,6 +197,23 @@ tolerance of `1e-12` (`GSHCPU_RENDER_GRADIENT_TOLERANCE`); all 343 exact cases a
 point the oracle says draws nothing is drawn as nothing. No dithering: the goldens are bit-identical on every
 target.
 
+### Meshes (shape-scene's ME1 to ME7)
+
+A mesh paint takes its colors from a **band** of 16 rows of the fill's rectangle, made when a row outside the band is
+asked for: each element whose control points' box meets the band is tessellated by `gshscene_mesh_tessellate` at 0.125
+pixel under the composed chain, and its triangles are rasterized into the band in order, a later one over an earlier
+one (ME3). A pixel center is inside a triangle by the sign of three orientations, boundary included, each the filtered
+double or, where that cannot tell, `gshgeom_orient2d`'s exact answer: two triangles with a shared edge leave no center
+between them, and two patches with a shared side share its chords (ME5). The color at a center is made from the
+triangle's `(u, v)` there: the corners' interpolants or parameter weighted (ME4), converted to the layer's space. The
+path's coverage weighs it as any paint, so the fill's outline is antialiased and the mesh's is not.
+
+The bands are a function of the rectangle and the map, so damage changes no pixel. The band is part of the layout: a
+render in the caller's memory allocates nothing. **Before any pixel** the work of the fill is counted over the whole
+render's rectangle (`max_image_work`, core.h); past it, or where a patch needs more than the `2^8` cells a side
+`gshscene_mesh_tessellate` makes, the item is refused (`RESOURCE_LIMIT`). Mesh layers are doubles: corner colors may
+leave `[0, 1]`. The counting tessellates once and each band tessellates the elements it meets again.
+
 ### The planar projective item
 
 A picture drawn through a 3 by 3 homography onto a convex polygon (shape-scene's `projective.h`, PJ1 to PJ12; render.h's PX1 to PX7) is

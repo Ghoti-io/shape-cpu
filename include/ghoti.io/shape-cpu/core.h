@@ -229,7 +229,9 @@ typedef struct GSHCPU_Limits {
   uint64_t max_area_pixel_work;
   /**
    * The most texels and cells the `AREA` filter visits for one item over the whole render of it: the pixel bound times the
-   * pixels the item can reach.  Past it the item is refused as above.  0 is ::GSHCPU_LIMITS_DEFAULT_MAX_IMAGE_WORK (2^30),
+   * pixels the item can reach.  It bounds a mesh fill or stroke too: a unit for an element and each band of 16 rows, for each
+   * triangle of the flattened patches in each band it meets, and for each pixel center of each triangle's box, counted before
+   * any pixel is drawn.  Past it the item is refused as above.  0 is ::GSHCPU_LIMITS_DEFAULT_MAX_IMAGE_WORK (2^30),
    * `UINT64_MAX` no cap.  A `uint64_t` whatever the target.  It enters the sink's declared cancel bound: cancellation is
    * between units, and one image item can take this long.  Read by the sink; the coverage functions ignore it.
    */

@@ -173,6 +173,7 @@ typedef struct Layout {
   size_t gradients;          /* the gradient fills of the expansion, a picture's counted where it is drawn */
   size_t stops;              /* their stops */
   size_t table;              /* the resolved table's slots: a power of two at least twice the gradient fills */
+  int meshes;                /* the expansion holds a mesh paint: a band of rows of its colors */
   int aligned;               /* the expansion holds a stroke that aligns: three more coverage arrays (SC5) */
   int strokes;               /* the expansion holds a stroke: the exact step's memory (UC9) */
   int other;                 /* it holds a fill, or a stroke painted with a gradient */
@@ -182,7 +183,7 @@ typedef struct Layout {
   size_t acc_bytes;          /* the cell accumulator: one for each of the three parts when something aligns (UC8); with a fast coverage, room for the lean cover's bands */
   size_t acc_exact;          /* ... the part of it the dense sweeps write */
   size_t at_walk, at_maps, at_stop, at_frames, at_clips, at_root, at_layers, at_touched, at_coverage, at_clip_memory,
-      at_acc, at_exact, at_table, at_pool, at_tables, at_items; /* offsets from the aligned base */
+      at_acc, at_exact, at_table, at_pool, at_tables, at_band, at_items; /* offsets from the aligned base */
   size_t at_cov_aligned, at_cov_clip, at_cov_result; /* the aligned stroke's arrays */
   size_t tex_slots;          /* PJ4: maps beyond the chain's, where a texel pass keeps the enclosing instances' maps it neutralizes */
   size_t fixed;              /* the bytes before the items' arena, the alignment slack included */
@@ -308,6 +309,7 @@ typedef struct Run {
   int caller;                /* CALLER_MEMORY: nothing allocated, so no cache */
   uint32_t union_tests_lo;   /* CU19: the comparisons the union pushes of this render have cost so far, low half; the two halves sit in the Run's padding, so a list with no union lays out as it did (CU20) */
   Resolved * resolved;       /* the gradients resolved so far (S17), open addressing on the id */
+  double * band;             /* the mesh paint's band of rows; one mesh paints at a time */
   GSHCPU_Stop * pool;        /* their stops */
   double * tables;           /* TABLE_SLOTS color tables (gradient.c), when the layout has gradients */
   Table_Key table_key[TABLE_SLOTS];
@@ -455,6 +457,7 @@ typedef struct Need {
   size_t pdepth, pmaps;      /* PC5: the deepest nest of patterns in it, and the most chain slots the tiles of the nest take */
   size_t xdepth;             /* PJ4: the deepest nest of projective items in it (each draws its picture on a texel grid) */
   int aligned, strokes, other, wide, ok, general;
+  int meshes;                /* it holds a mesh paint */
 } Need;
 
 /**
@@ -479,6 +482,7 @@ typedef struct Nest {
   size_t pdepth_max;         /* the deepest nest of patterns met */
   size_t pmaps_max;          /* the most chain slots the tiles of one nest take */
   size_t xdepth_max;         /* the deepest nest of projective items met */
+  int meshes;                /* a fill or stroke in the list is painted with a mesh */
 } Nest;
 
 /** @p a plus @p b, saturating at SIZE_MAX. */
@@ -558,7 +562,7 @@ static int mask_need(const GSHSCENE_Resource * picture, Need * out, Nest * nest)
     return out->ok;
   }
   /* The picture is its own isolated, non-knockout group (MK2): the knockout groups around the masked group are not its ancestors. */
-  Nest sub = {nest->memo, nest->cache, 0, 0, 0, 0, nest->bits, 0, 0, 0, 0, 0};
+  Nest sub = {nest->memo, nest->cache, 0, 0, 0, 0, nest->bits, 0, 0, 0, 0, 0, 0};
   gshcpu_stroke_cache_count(nest->cache, offsetof(GSHCPU_Render_Counters, mask_pictures));
   out->ok = nesting(gshscene_resource_picture(picture), &out->groups, &out->clips, &out->gradients, &out->stops, &out->aligned,
       &out->strokes, &out->other, &out->wide, &out->general, &out->ag, &out->fg, &sub);
@@ -567,6 +571,7 @@ static int mask_need(const GSHSCENE_Resource * picture, Need * out, Nest * nest)
   out->pdepth = sub.pdepth_max;
   out->pmaps = sub.pmaps_max;
   out->xdepth = sub.xdepth_max;
+  out->meshes = sub.meshes;
   gshcpu_memo_add(nest->memo, id, out);
   return out->ok;
 }
@@ -585,7 +590,7 @@ static int pattern_need(const GSHSCENE_Resource * pattern, Need * out, Nest * ne
   if (gshcpu_memo_find(nest->memo, id, out)) {
     return out->ok;
   }
-  Nest sub = {nest->memo, nest->cache, 0, 0, 0, 0, nest->bits, 0, 0, 0, 0, 0};
+  Nest sub = {nest->memo, nest->cache, 0, 0, 0, 0, nest->bits, 0, 0, 0, 0, 0, 0};
   out->ok = nesting(gshscene_resource_picture(pt.tile), &out->groups, &out->clips, &out->gradients, &out->stops, &out->aligned,
       &out->strokes, &out->other, &out->wide, &out->general, &out->ag, &out->fg, &sub);
   nest->oom = nest->oom || sub.oom;
@@ -593,6 +598,7 @@ static int pattern_need(const GSHSCENE_Resource * pattern, Need * out, Nest * ne
   out->pdepth = sub.pdepth_max;
   out->pmaps = sub.pmaps_max;
   out->xdepth = sub.xdepth_max;
+  out->meshes = sub.meshes;
   gshcpu_memo_add(nest->memo, id, out);
   return out->ok;
 }
@@ -649,6 +655,17 @@ static int nesting(const GSHSCENE_List * list, size_t * groups, size_t * clips, 
        * the byte layers' compositor has no source that is not one color; an image is composited into double layers. */
       *wide = *wide || item->paint.kind == GSHSCENE_PAINT_IMAGE;
     }
+    GSHSCENE_Mesh mesh;
+    if ((item->kind == GSHSCENE_ITEM_FILL || item->kind == GSHSCENE_ITEM_STROKE) && item->paint.kind == GSHSCENE_PAINT_MESH &&
+        gshscene_resource_mesh(item->paint.resource, &mesh) == GSHSCENE_OK) {
+      /* ME1: a color line is resolved as a gradient's is; a mesh's values may leave [0, 1], so it is composited in doubles. */
+      if (mesh.stop_count) {
+        ok = ok && gcu_safe_add_size(*gradients, 1u, gradients) && gcu_safe_add_size(*stops, mesh.stop_count, stops);
+      }
+      nest->meshes = 1;
+      *wide = 1;
+      *other = 1;
+    }
     GSHSCENE_Stroke_Style style;
     if (item->kind == GSHSCENE_ITEM_FILL ||
         (item->kind == GSHSCENE_ITEM_STROKE && (item->paint.kind == GSHSCENE_PAINT_GRADIENT || item->paint.kind == GSHSCENE_PAINT_IMAGE))) {
@@ -661,6 +678,7 @@ static int nesting(const GSHSCENE_List * list, size_t * groups, size_t * clips, 
       GSHSCENE_Pattern pt;
       ok = pattern_need(item->paint.resource, &pn, nest) && ok;
       nest->patterned = 1;
+      nest->meshes = nest->meshes || pn.meshes;
       *wide = 1;
       *other = 1;
       if (gshscene_resource_pattern(item->paint.resource, &pt) == GSHSCENE_OK) {
@@ -744,6 +762,7 @@ static int nesting(const GSHSCENE_List * list, size_t * groups, size_t * clips, 
           nest->pmaps_max = pn.pmaps > nest->pmaps_max ? pn.pmaps : nest->pmaps_max;
           nest->xdepth_max = pn.xdepth > nest->xdepth_max ? pn.xdepth : nest->xdepth_max;
           nest->patterned = nest->patterned || pn.pdepth > 0;
+          nest->meshes = nest->meshes || pn.meshes;
           *general = *general || pn.general;
           ok = ok && gcu_safe_add_size(*gradients, pn.gradients, gradients) && gcu_safe_add_size(*stops, pn.stops, stops);
           *aligned = *aligned || pn.aligned;
@@ -812,6 +831,7 @@ static int nesting(const GSHSCENE_List * list, size_t * groups, size_t * clips, 
         nest->pdepth_max = pn.pdepth > nest->pdepth_max ? pn.pdepth : nest->pdepth_max;
         nest->patterned = nest->patterned || pn.pdepth > 0;
         *general = *general || pn.general;
+        nest->meshes = nest->meshes || pn.meshes;
         ok = ok && gcu_safe_add_size(*gradients, pn.gradients, gradients) && gcu_safe_add_size(*stops, pn.stops, stops);
         *aligned = *aligned || pn.aligned;
         *strokes = *strokes || pn.strokes;
@@ -947,7 +967,7 @@ static GSHCPU_Result layout(const Cpu_Sink * cs, const GSHSCENE_List * list, con
   L->levels = L->walk / (sizeof(const GSHSCENE_List *) + sizeof(size_t));
   /* The count of the mask pictures (MC5) shares its memo with the walks of the pictures: each picture is walked once, however
    * many pictures there are. */
-  Nest nest = {NULL, cs->cache, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0};
+  Nest nest = {NULL, cs->cache, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0, 0};
   if (!counted_nesting(cs, list, L, G, &nest, request)) {
     /* The stack of open groups found no room: an allocator that failed, or a workspace too short to hold it (nothing is allocated). */
     return nest.oom && !(request->flags & GSHSCENE_RENDER_CALLER_MEMORY) ? GSHCPU_ERR_OOM : GSHCPU_ERR_LIMIT;
@@ -1018,6 +1038,7 @@ static GSHCPU_Result layout(const Cpu_Sink * cs, const GSHSCENE_List * list, con
       L->acc_bytes = lean > L->acc_bytes ? lean : L->acc_bytes;
     }
   }
+  L->meshes = nest.meshes;
   L->table = 0;
   if (L->gradients) {
     L->table = 1;
@@ -1048,7 +1069,8 @@ static GSHCPU_Result layout(const Cpu_Sink * cs, const GSHSCENE_List * list, con
       place(&at, L->exact_bytes, &L->at_exact) &&
       place(&at, mul3(L->table, sizeof(Resolved), 1), &L->at_table) &&
       place(&at, mul3(L->stops, sizeof(GSHCPU_Stop), 1), &L->at_pool) &&
-      place(&at, L->gradients ? TABLE_SLOTS * (GSHCPU_RENDER_GRADIENT_TABLE + 1u) * 4u * sizeof(double) : 0, &L->at_tables);
+      place(&at, L->gradients ? TABLE_SLOTS * (GSHCPU_RENDER_GRADIENT_TABLE + 1u) * 4u * sizeof(double) : 0, &L->at_tables) &&
+      place(&at, L->meshes ? mul3(L->width, 4u * GSHCPU_RENDER_MESH_ROWS, sizeof(double)) : 0, &L->at_band);
   L->at_items = at;
   if (!ok || !gcu_safe_add_size(at, CARVE_ALIGN - 1u, &L->fixed)) {
     return GSHCPU_ERR_LIMIT;
@@ -2096,6 +2118,9 @@ static GSHSCENE_Result op_caps(void * impl, const GSHSCENE_Target * target, GSHS
   for (uint32_t k = GSHSCENE_GRADIENT_LINEAR; k < GSHSCENE_GRADIENT_KIND_COUNT; k++) {
     out->gradient_kinds |= UINT32_C(1) << k;
   }
+  for (uint32_t k = GSHSCENE_MESH_TRIANGLES; k < GSHSCENE_MESH_KIND_COUNT; k++) {
+    out->mesh_kinds |= UINT32_C(1) << k;
+  }
   out->gradient_extends = GSHSCENE_GRADIENT_EXTENDS_ALL; /* every mode at either end */
   /* IC1: an image paint, every filter, every edge mode, every format, filtered in a space of its own. */
   out->image_filters = (UINT32_C(1) << GSHSCENE_IMAGE_FILTER_COUNT) - 1u;
@@ -2397,9 +2422,15 @@ static void source_of(const Run * run, const GSHSCENE_Item * item, const Frame *
   paint_source(run, &item->paint, frame, s);
 }
 
+/** The conversion of the stops of a gradient, or of a mesh's color line. */
+static GSHSCENE_Result (*stops_resolver(const GSHSCENE_Resource * resource))(const GSHSCENE_Resource *, const GSHSCENE_Color *,
+    const GSHSCENE_Resource *, const GSHSCENE_Color_Space *, GSHSCENE_Color_Space *, GSHSCENE_Resolved_Stop *, size_t) {
+  return gshscene_resource_kind(resource) == GSHSCENE_RESOURCE_MESH ? gshscene_mesh_resolve_stops : gshscene_gradient_resolve;
+}
+
 /**
- * The gradient's stops, resolved and made interpolants once per render (S17, G3, G4): found by id, or resolved into
- * the pool now.  @return ::GSHSCENE_OK; ::GSHSCENE_ERR_INTERNAL where the resolve fails (the plan refused that).
+ * A gradient's or a mesh color line's stops, resolved and made interpolants once per render (S17, G3, G4): found by id, or
+ * resolved into the pool now.  @return ::GSHSCENE_OK; ::GSHSCENE_ERR_INTERNAL where the resolve fails (the plan refused that).
  */
 static GSHSCENE_Result resolved_of(Run * run, const GSHSCENE_Resource * resource, const GSHSCENE_Gradient * g,
     const Resolved ** out) {
@@ -2414,7 +2445,7 @@ static GSHSCENE_Result resolved_of(Run * run, const GSHSCENE_Resource * resource
   if (!e->used) {
     GSHSCENE_Color_Space space;
     if (g->stop_count > run->layout.stops - run->pooled ||
-        gshscene_gradient_resolve(resource, &run->foreground, run->palette, gshscene_job_target_space(run->job), &space,
+        stops_resolver(resource)(resource, &run->foreground, run->palette, gshscene_job_target_space(run->job), &space,
             run->pool + run->pooled, run->layout.stops - run->pooled) != GSHSCENE_OK) {
       return GSHSCENE_ERR_INTERNAL;
     }
@@ -2448,6 +2479,8 @@ typedef struct Painter {
   Frame * frame;
   int gradient;
   int image;                 /* an image paint (IC1 to IC8): im is its sampler */
+  int mesh;                  /* a mesh paint (ME1 to ME7): ms makes its colors */
+  GSHCPU_Mesh ms;
   int refused;               /* painter_begin refused the item (or the render stops under strict) */
   double src[4];             /* a solid paint's source */
   GSHCPU_Gradient gr;
@@ -2570,6 +2603,60 @@ static GSHSCENE_Result image_begin(Painter * p, Run * run, const GSHSCENE_Item *
 }
 
 /**
+ * A mesh paint made ready (ME1 to ME7): its map composed with the chain, the work of it bounded over the whole render's
+ * rectangle before any pixel (by `max_image_work`, so that no damage changes what is refused), its color line resolved.
+ */
+static GSHSCENE_Result mesh_begin(Painter * p, Run * run, const GSHSCENE_Item * item, const size_t * chain, size_t count,
+    Frame * frame, GSHCPU_Rect rect, GSHCPU_Rect whole) {
+  if (gshcpu_render_rect_empty(whole)) {
+    p->refused = 1;
+    return GSHSCENE_OK;
+  }
+  GSHSCENE_Mesh m;
+  if (gshscene_resource_mesh(item->paint.resource, &m) != GSHSCENE_OK) {
+    return GSHSCENE_ERR_INTERNAL;
+  }
+  GSHGEOM_Map composed;
+  run->maps[count - 1] = item->map;
+  run->maps[count] = m.map;
+  uint64_t work = 0;
+  if (gshgeom_map_compose_chain(run->maps, count + 1, target_map(run), &composed) != GSHGEOM_OK ||
+      !gshcpu_render_mesh_fits(item->paint.resource, &composed, whole, run->cs->max_image_work, &work)) {
+    p->refused = 1;
+    return refuse(run, item, chain, count);
+  }
+  if (cur_pat(run) && cur_pat(run)->guard) {
+    uint64_t cell = 0;
+    if (!gshcpu_render_mesh_fits(item->paint.resource, &composed, cur_pat(run)->cur_qbox, run->cs->max_image_work, &cell)) {
+      cur_pat(run)->abort_tier = 1; /* PC9: the whole cell, which the window cannot vouch for */
+    }
+  }
+  const GSHSCENE_Color_Space * target_space = gshscene_job_target_space(run->job);
+  const GSHSCENE_Color_Space space = gshscene_color_space_is_target(&m.space) ? *target_space : m.space;
+  const GSHCPU_Stop * stops = NULL;
+  if (m.stop_count) {
+    const Resolved * e = NULL;
+    GSHSCENE_Result r = resolved_of(run, item->paint.resource,
+        &(const GSHSCENE_Gradient){.stop_count = m.stop_count, .premultiplied = m.premultiplied}, &e);
+    if (r != GSHSCENE_OK) {
+      return r;
+    }
+    stops = run->pool + e->first;
+  }
+  if ((size_t)(rect.x1 - rect.x0) > run->layout.width ||
+      gshcpu_render_mesh_prepare(&p->ms, item->paint.resource, &composed, stops, &space, &frame->space, target_space,
+          &run->foreground, run->palette, item->paint.rgba[3], rect, run->band) != GSHCPU_OK) {
+    p->refused = 1;
+    return refuse(run, item, chain, count);
+  }
+  if (!quiet_of(run)) {
+    widen_w(run, frame, rect, whole);
+  }
+  run->work += (uint64_t)(rect.x1 - rect.x0) * (uint64_t)(rect.y1 - rect.y0);
+  return GSHSCENE_OK;
+}
+
+/**
  * Make the paint of @p item ready to paint @p rect (the pixels of the item that meet what it can reach; @p whole the
  * render's), widening the frame to it.  A composed map past the double range, or a rectangle (the whole render's: S4) mapped
  * outside G14's domain, is the sink's own limit (S6): @p p->refused is set and the result is refuse()'s.
@@ -2583,6 +2670,7 @@ static GSHSCENE_Result painter_begin(Painter * p, Run * run, const GSHSCENE_Item
   p->table8 = NULL;
   p->gradient = item->paint.kind == GSHSCENE_PAINT_GRADIENT;
   p->image = item->paint.kind == GSHSCENE_PAINT_IMAGE;
+  p->mesh = item->paint.kind == GSHSCENE_PAINT_MESH;
   p->pattern = 0;
   count_general_fill(run, frame);
   if (item->paint.kind == GSHSCENE_PAINT_PATTERN) {
@@ -2590,6 +2678,9 @@ static GSHSCENE_Result painter_begin(Painter * p, Run * run, const GSHSCENE_Item
   }
   if (p->image) {
     return image_begin(p, run, item, chain, count, frame, rect, whole);
+  }
+  if (p->mesh) {
+    return mesh_begin(p, run, item, chain, count, frame, rect, whole);
   }
   if (!p->gradient) {
     source_of(run, item, frame, p->src);
@@ -2828,6 +2919,20 @@ static void painter_span(void * ctx, int64_t y, int64_t x, size_t n, const uint8
       painter_pixel(run, frame, px, y, m, s);
     }
     run->work += p->im.visits - before; /* the texels and cells AREA visited (IC9) */
+    return;
+  }
+  if (p->mesh) {
+    for (size_t i = 0; i < n; i++) {
+      if (m8[i] == 0) {
+        continue;
+      }
+      const int64_t px = x + (int64_t)i;
+      uint32_t m = clipped ? weigh_clips(run, frame->clip_base, run->clip_count, m8[i], px, y) : m8[i];
+      double s[4];
+      if (m != 0 && gshcpu_render_mesh_at(&p->ms, px, y, s)) {
+        painter_pixel(run, frame, px, y, m, s);
+      }
+    }
     return;
   }
   if (!p->gradient) {
@@ -3269,6 +3374,7 @@ static GSHSCENE_Result stroke_item(Run * run, const GSHSCENE_Item * item, const 
   uint8_t * cov = run->coverage;
   GSHCPU_Exact * exact = cs->tiers & GSHCPU_RENDER_TIER_EXACT ? run->exact : NULL; /* UC1 to UC11 (off only as a gate's control) */
   int solid = item->paint.kind != GSHSCENE_PAINT_GRADIENT && item->paint.kind != GSHSCENE_PAINT_IMAGE && item->paint.kind != GSHSCENE_PAINT_PATTERN;
+  solid = solid && item->paint.kind != GSHSCENE_PAINT_MESH;
   /* AA2: a stroke that asks for no antialiasing is covered by the centers of its pixels whichever tier it would take (the sweeps are areas). */
   const int center = item->antialias != (uint32_t)GSHSCENE_ANTIALIAS_AREA;
   if (solid && !center && cs->fast && (cs->tiers & GSHCPU_RENDER_TIER_SPARSE) && gshcpu_render_stroke_sparse_ok(&s, cs->max_deposits, NULL)) {
@@ -5762,6 +5868,9 @@ static int painter_source(Painter * p, int64_t x, int64_t y, double s[4]) {
     gshcpu_render_image_at(&p->im, (double)(int32_t)x + 0.5, (double)(int32_t)y + 0.5, s);
     return 1;
   }
+  if (p->mesh) {
+    return gshcpu_render_mesh_at(&p->ms, x, y, s);
+  }
   if (!p->gradient) {
     memcpy(s, p->src, 4u * sizeof(double));
     return 1;
@@ -6662,6 +6771,19 @@ static void tile_facts(const GSHSCENE_List * list, unsigned depth, Tile_Facts * 
             f->reads_fg = f->reads_fg || paint_reads_fg(&g.stops[k].color);
           }
         }
+      } else if (item->paint.kind == GSHSCENE_PAINT_MESH) {
+        GSHSCENE_Mesh m;
+        if (gshscene_resource_mesh(item->paint.resource, &m) != GSHSCENE_OK) {
+          f->reads_fg = 1;
+        } else {
+          const size_t n = m.colors ? m.element_count * gshscene_mesh_corners(m.kind) : 0;
+          for (size_t k = 0; k < n; k++) {
+            f->reads_fg = f->reads_fg || paint_reads_fg(&m.colors[k]);
+          }
+          for (size_t k = 0; k < m.stop_count; k++) {
+            f->reads_fg = f->reads_fg || paint_reads_fg(&m.stops[k].color);
+          }
+        }
       } else if (item->paint.kind == GSHSCENE_PAINT_IMAGE) {
         f->reads_fg = f->reads_fg ||
             gshscene_resource_image_paint(item->paint.resource, &ip) != GSHSCENE_OK || (ip.tint && paint_reads_fg(ip.tint));
@@ -6831,6 +6953,7 @@ static GSHSCENE_Result pattern_begin(Painter * p, Run * run, const GSHSCENE_Item
   p->period = 0;
   p->gradient = 0;
   p->image = 0;
+  p->mesh = 0;
   p->refused = 0;
   p->run = run;
   p->frame = frame;
@@ -7423,6 +7546,7 @@ static GSHSCENE_Result op_begin(void * impl, GSHSCENE_Job * job) {
   run->resolved = (Resolved *)(void *)(base + L.at_table);
   run->pool = (GSHCPU_Stop *)(void *)(base + L.at_pool);
   run->tables = (double *)(void *)(base + L.at_tables);
+  run->band = (double *)(void *)(base + L.at_band);
   memset(run->resolved, 0, L.table * sizeof *run->resolved); /* the gradient fills' slots, never the region */
   if (caller) {
     /* The items' geometry from the rest of the workspace. */

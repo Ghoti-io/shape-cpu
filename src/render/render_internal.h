@@ -45,6 +45,7 @@
 #include <ghoti.io/shape-scene/projective.h>
 #include <ghoti.io/shape-scene/list.h>
 #include <ghoti.io/shape-scene/mask.h>
+#include <ghoti.io/shape-scene/mesh.h>
 #include <ghoti.io/shape-scene/paint.h>
 #include <ghoti.io/shape-scene/resource.h>
 #include <ghoti.io/shape-scene/sink.h>
@@ -915,6 +916,53 @@ void gshcpu_render_gradient_table_row(const GSHCPU_Gradient * g, double qx0, dou
 
 /** Turn the vector kernel of ::gshcpu_render_gradient_table_row off (0) or on (1, the default): a test's way to compare it with its scalar twin. */
 void gshcpu_render_gradient_vector(int enable);
+
+/* --- meshes (mesh.c; shape-scene's mesh.h, ME1 to ME7) -------------------------------------- */
+
+/** The rows a mesh's colors are made for at once. */
+#define GSHCPU_RENDER_MESH_ROWS 16
+/** The most a flattened patch is from its surface, in pixels. */
+#define GSHCPU_RENDER_MESH_TOLERANCE 0.125
+
+/** A mesh prepared for one fill: the composed map, its color line, and the band of rows last made. */
+typedef struct GSHCPU_Mesh {
+  const GSHSCENE_Resource * resource;
+  GSHSCENE_Mesh m;
+  GSHGEOM_Map composed;             /* mesh space to the frame's pixels */
+  GSHCPU_Gradient line;             /* the color line, when the corners carry parameters */
+  GSHCPU_Convert conv;              /* the interpolation space to the layer's */
+  double alpha;                     /* the paint's alpha multiplier */
+  const GSHSCENE_Color * foreground;
+  const GSHSCENE_Resource * palette;
+  const GSHSCENE_Color_Space * target_space;
+  GSHCPU_Rect rect;                 /* the pixels the fill may ask for */
+  double * band;                    /* GSHCPU_RENDER_MESH_ROWS rows of rect's width: premultiplied sources, alpha -1 for nothing */
+  int64_t band_y;                   /* the first row of the band; INT64_MIN before the first */
+} GSHCPU_Mesh;
+
+/**
+ * Prepare @p out to paint @p rect with @p resource under @p composed (the mesh's map first), its color line's interpolants
+ * @p stops (NULL with corner colors), @p space the interpolation space and @p layer the layer's.  @p band holds
+ * `4 * GSHCPU_RENDER_MESH_ROWS` doubles a column of @p rect.
+ *
+ * @return ::GSHCPU_OK; ::GSHCPU_ERR_LIMIT where the composed map takes a point out of the doubles.
+ */
+GSHCPU_Result gshcpu_render_mesh_prepare(GSHCPU_Mesh * out, const GSHSCENE_Resource * resource,
+    const GSHGEOM_Map * composed, const GSHCPU_Stop * stops, const GSHSCENE_Color_Space * space,
+    const GSHSCENE_Color_Space * layer, const GSHSCENE_Color_Space * target_space, const GSHSCENE_Color * foreground,
+    const GSHSCENE_Resource * palette, double alpha, GSHCPU_Rect rect, double * band);
+
+/**
+ * Nonzero if painting @p rect with the mesh takes no more than @p limit: a unit for an element and each band of rows it is
+ * looked at for, for each triangle of each band it meets, and for each pixel center of each triangle's box; and no patch
+ * needs more cells than gshscene_mesh_tessellate makes.  A function of the mesh, the map and the rectangle only.
+ * @p work gets the units when it fits.
+ */
+int gshcpu_render_mesh_fits(const GSHSCENE_Resource * resource, const GSHGEOM_Map * composed, GSHCPU_Rect rect,
+    uint64_t limit, uint64_t * work);
+
+/** The premultiplied source in the layer's space at the center of pixel (@p x, @p y); 0 where the mesh paints nothing. */
+int gshcpu_render_mesh_at(GSHCPU_Mesh * g, int64_t x, int64_t y, double s[4]);
 
 /* --- images (image.c; masks-images-patterns story I3) -------------------------------------- */
 
