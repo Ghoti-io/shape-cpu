@@ -192,6 +192,7 @@ TEST(RenderGradientCaps, EveryKindIsDrawnInItsStatedSpace) {
     ASSERT_EQ(gshscene_sink_caps(sink.sink, &t, &caps), GSHSCENE_OK);
     EXPECT_EQ(caps.gradient_kinds, (1u << GSHSCENE_GRADIENT_LINEAR) | (1u << GSHSCENE_GRADIENT_RADIAL) |
         (1u << GSHSCENE_GRADIENT_SWEEP));
+    EXPECT_EQ(caps.gradient_extends, GSHSCENE_GRADIENT_EXTENDS_ALL);
     EXPECT_TRUE(caps.flags & GSHSCENE_CAP_GRADIENT_SPACES);
   }
 }
@@ -894,6 +895,73 @@ TEST(RenderGradientParts, TheLargestRootWithAPositiveRadiusIsTaken) {
   double t = 0;
   ASSERT_EQ(gshcpu_render_gradient_param(&gr, 4.0, 0.0, &t), 1);
   EXPECT_EQ(t, -0.5);
+}
+
+// G4, G5: the ends of the line are part of it, whatever the ends' modes, in the evaluation and in the table's rows.
+TEST(RenderGradientParts, TheEndsOfTheLineBelongToTheLine) {
+  GSHGEOM_Map id = matrix(1, 0, 0, 1, 0, 0);
+  GSHCPU_Convert same;
+  GSHSCENE_Color_Space space{};
+  gshcpu_render_convert_prepare(&same, &space, &space);
+  const size_t n = GSHCPU_RENDER_GRADIENT_TABLE;
+  // A line from (0, 0) to (1, 0) whose stops are at `offsets`, one colored channel each in turn.
+  const auto prepare = [&](std::vector<double> offsets, uint32_t start, uint32_t end, std::vector<GSHCPU_Stop> & stops) {
+    stops.assign(offsets.size(), GSHCPU_Stop{});
+    for (size_t i = 0; i < offsets.size(); i++) {
+      stops[i].offset = offsets[i];
+      stops[i].rgba[i] = 1.0;
+      stops[i].rgba[3] = 1.0;
+    }
+    gshcpu_render_gradient_stops(stops.data(), stops.size(), 0);
+    GSHSCENE_Gradient g{};
+    g.kind = GSHSCENE_GRADIENT_LINEAR;
+    g.p1[0] = 1.0;
+    g.extend_start = start;
+    g.extend_end = end;
+    g.stop_count = stops.size();
+    GSHCPU_Gradient gr;
+    EXPECT_EQ(gshcpu_render_gradient_prepare(&gr, &g, stops.data(), &id, 1.0), GSHCPU_OK);
+    return gr;
+  };
+  const auto row = [](const GSHCPU_Gradient & gr, double x) {
+    const uint8_t covered = 255;
+    uint32_t index = 0;
+    gshcpu_render_gradient_table_row(&gr, x, 0.0, 1, &covered, &index);
+    return index;
+  };
+  std::vector<GSHCPU_Stop> stops;
+  // Not extended: the offset of each end is still drawn, and the next double past it is not.
+  GSHCPU_Gradient gr = prepare({0.25, 0.75}, GSHSCENE_EXTEND_NONE, GSHSCENE_EXTEND_NONE, stops);
+  double t = 0;
+  for (double x : {0.25, 0.75}) {
+    EXPECT_EQ(gshcpu_render_gradient_param(&gr, x, 0.0, &t), 1) << x;
+    EXPECT_NE(row(gr, x), GSHCPU_RENDER_GRADIENT_NONE) << x;
+  }
+  for (double x : {std::nextafter(0.25, 0.0), std::nextafter(0.75, 1.0)}) {
+    EXPECT_EQ(gshcpu_render_gradient_param(&gr, x, 0.0, &t), 0) << x;
+    EXPECT_EQ(row(gr, x), GSHCPU_RENDER_GRADIENT_NONE) << x;
+  }
+  // A repeated end wraps only past the offset: at it the row reads the last stop, not the first again.
+  gr = prepare({0.25, 0.75}, GSHSCENE_EXTEND_PAD, GSHSCENE_EXTEND_REPEAT, stops);
+  EXPECT_EQ(row(gr, 0.75), n);
+  // A step at the first offset: the table's first entry is what lies before the line when the start pads, and the color at
+  // the offset (the last stop given there) when positions before it take no entry of their own.
+  std::vector<double> table(4u * (n + 1u));
+  for (uint32_t start = 0; start < GSHSCENE_EXTEND_COUNT; start++) {
+    gr = prepare({0.25, 0.25, 0.75}, start, GSHSCENE_EXTEND_PAD, stops);
+    gshcpu_render_gradient_table(&gr, &same, table.data());
+    const size_t want = start == GSHSCENE_EXTEND_PAD ? 0 : 1;
+    for (size_t k = 0; k < 3; k++) {
+      EXPECT_EQ(table[k], k == want ? 1.0 : 0.0) << "start " << start << ", channel " << k;
+    }
+  }
+  // All stops at one offset: a step, padded on both sides, in the rows too.
+  gr = prepare({0.5, 0.5}, GSHSCENE_EXTEND_PAD, GSHSCENE_EXTEND_PAD, stops);
+  gshcpu_render_gradient_table(&gr, &same, table.data());
+  EXPECT_EQ(table[0], 1.0);
+  EXPECT_EQ(table[4u * n + 1u], 1.0);
+  EXPECT_EQ(row(gr, 0.25), 0u);
+  EXPECT_EQ(row(gr, 0.75), n);
 }
 
 // P2-4: a parameter past the double's reach is taken at that end, and no NaN reaches a color.

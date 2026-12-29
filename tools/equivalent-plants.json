@@ -1987,7 +1987,7 @@
 "rs-2283-lt",
 "srcl",
 "src/render/sink.c",
-"2728:<",
+"2729:<",
 "<=",
 [
 "testRender_vectors",
@@ -2019,7 +2019,7 @@
 "rs-2416-lt",
 "srcl",
 "src/render/sink.c",
-"2865:<",
+"2866:<",
 "<=",
 [
 "testRender_vectors",
@@ -2051,7 +2051,7 @@
 "rs-2481-gt",
 "srcl",
 "src/render/sink.c",
-"2930:nt > ru",
+"2931:nt > ru",
 "nt >= ru",
 [
 "testRender_vectors",
@@ -2083,7 +2083,7 @@
 "rs-2730-gt",
 "srcl",
 "src/render/sink.c",
-"3185:ts > ru",
+"3186:ts > ru",
 "ts >= ru",
 [
 "testRender_vectors",
@@ -2115,7 +2115,7 @@
 "rs-3028-lt",
 "srcl",
 "src/render/sink.c",
-"3497:<",
+"3498:<",
 "<=",
 [
 "testRender_vectors",
@@ -2147,7 +2147,7 @@
 "rs-3116-gt",
 "srcl",
 "src/render/sink.c",
-"3585:el > 25",
+"3586:el > 25",
 "el >= 25",
 [
 "testRender_vectors",
@@ -2179,7 +2179,7 @@
 "rs-3704-lt",
 "srcl",
 "src/render/sink.c",
-"4461:<",
+"4462:<",
 "<=",
 [
 "testRender_vectors",
@@ -2211,7 +2211,7 @@
 "rs-3815-del",
 "srcl",
 "src/render/sink.c",
-"4567:f->group.composite = GSHSCENE_COMPOSITE_SRC_OVER;",
+"4568:f->group.composite = GSHSCENE_COMPOSITE_SRC_OVER;",
 ";",
 [
 "testRender_vectors",
@@ -2243,7 +2243,7 @@
 "rs-3816-del",
 "srcl",
 "src/render/sink.c",
-"4568:f->group.isolation = GSHSCENE_ISOLATION_ISOLATED;",
+"4569:f->group.isolation = GSHSCENE_ISOLATION_ISOLATED;",
 ";",
 [
 "testRender_vectors",
@@ -2275,7 +2275,7 @@
 "rs-4274-lt",
 "srcl",
 "src/render/sink.c",
-"5629:<",
+"5630:<",
 "<=",
 [
 "testRender_vectors",
@@ -2307,7 +2307,7 @@
 "rs-5326-del",
 "srcl",
 "src/render/sink.c",
-"6998:f->group.composite = GSHSCENE_COMPOSITE_SRC_OVER;",
+"6999:f->group.composite = GSHSCENE_COMPOSITE_SRC_OVER;",
 ";",
 [
 "testRender_vectors",
@@ -2339,7 +2339,7 @@
 "rs-5327-del",
 "srcl",
 "src/render/sink.c",
-"6999:f->group.isolation = GSHSCENE_ISOLATION_ISOLATED;",
+"7000:f->group.isolation = GSHSCENE_ISOLATION_ISOLATED;",
 ";",
 [
 "testRender_vectors",
@@ -2371,7 +2371,7 @@
 "rs-5895-gt",
 "srcl",
 "src/render/sink.c",
-"7581:on > GS",
+"7582:on > GS",
 "on >= GS",
 [
 "testRender_vectors",
@@ -2403,7 +2403,7 @@
 "rs-5927-del",
 "srcl",
 "src/render/sink.c",
-"7616:ops.thread_affine = 0;",
+"7617:ops.thread_affine = 0;",
 ";",
 [
 "testRender_vectors",
@@ -3459,7 +3459,7 @@
 "rs-4636-gt2",
 "srcl",
 "src/render/sink.c",
-"4636:al > ru",
+"4637:al > ru",
 "al >= ru",
 [
 "testRender_vectors",

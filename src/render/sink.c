@@ -2096,6 +2096,7 @@ static GSHSCENE_Result op_caps(void * impl, const GSHSCENE_Target * target, GSHS
   for (uint32_t k = GSHSCENE_GRADIENT_LINEAR; k < GSHSCENE_GRADIENT_KIND_COUNT; k++) {
     out->gradient_kinds |= UINT32_C(1) << k;
   }
+  out->gradient_extends = GSHSCENE_GRADIENT_EXTENDS_ALL; /* every mode at either end */
   /* IC1: an image paint, every filter, every edge mode, every format, filtered in a space of its own. */
   out->image_filters = (UINT32_C(1) << GSHSCENE_IMAGE_FILTER_COUNT) - 1u;
   out->image_extends = (UINT32_C(1) << GSHSCENE_IMAGE_EXTEND_COUNT) - 1u;

@@ -1075,6 +1075,7 @@ RGR = "src/render/gradient.c"
 GRT = ["testRender_gradient"] + RT
 PLANTS += [
     ("rgr-cap-kinds", "src", RS, "  for (uint32_t k = GSHSCENE_GRADIENT_LINEAR; k < GSHSCENE_GRADIENT_KIND_COUNT; k++) {", "  for (uint32_t k = GSHSCENE_GRADIENT_LINEAR; k < GSHSCENE_GRADIENT_SWEEP; k++) {", GRT),
+    ("rgr-cap-ends", "src", RS, "  out->gradient_extends = GSHSCENE_GRADIENT_EXTENDS_ALL;", "  out->gradient_extends = GSHSCENE_GRADIENT_EXTENDS_DIFFERENT;", GRT),
     ("rgr-cap-spaces", "src", RS, "GSHSCENE_CAP_GLYPHS_FROM_FONT | GSHSCENE_CAP_GRADIENT_SPACES;", "GSHSCENE_CAP_GLYPHS_FROM_FONT;", GRT),
     ("rgr-notice-drawn", "src", RS, '          : gshscene_paint_notice(item, run->maps, count - 1, &run->job->target.map)) {', '          : 0) {', GRT),
     ("rgr-sample-corner", "src", RS, "(double)(int32_t)px + 0.5, (double)(int32_t)y + 0.5, color)", "(double)(int32_t)px, (double)(int32_t)y, color)", GRT),
