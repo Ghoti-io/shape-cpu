@@ -21,6 +21,8 @@
 #include <ghoti.io/shape-geometry/shape-geometry.h>
 #include <ghoti.io/shape-scene/shape-scene.h>
 
+#include <ghoti.io/shape-geometry/orient.h>
+
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -492,6 +494,312 @@ TEST(RenderMesh, AStrokeAndAPatternTileTakeTheSameColors) {
         ASSERT_NEAR(d.at(x, y)[k], whole.at(x % 16, y % 16)[k], 1e-6) << x << " " << y;
       }
     }
+  }
+}
+
+/* Coverage against the exact predicate, for corners off the pixel grid and on it. */
+TEST(RenderMesh, ExactlyTheCentersInsideATriangleArePainted) {
+  const double t[3][3][2] = {{{10.3, 5.7}, {50.4, 8.2}, {20.6, 49.7}}, {{10.5, 5.5}, {50.5, 8.5}, {20.5, 49.5}},
+      {{7.7, 40.2}, {60.9, 41.1}, {33.3, 47.6}}};
+  for (const auto & v : t) {
+    Mesh m(GSHSCENE_MESH_TRIANGLES);
+    m.add({v[0][0], v[0][1], v[1][0], v[1][1], v[2][0], v[2][1]}, RGB);
+    Canvas c(m);
+    const Drawn d = c.draw();
+    for (uint32_t y = 0; y < 64; y++) {
+      for (uint32_t x = 0; x < 64; x++) {
+        int plus = 0, minus = 0;
+        for (int k = 0; k < 3; k++) {
+          const double * a = v[k];
+          const double * b = v[(k + 1) % 3];
+          int sign = 0;
+          gshgeom_orient2d(GSHGEOM_Point{a[0], a[1], 0}, GSHGEOM_Point{b[0], b[1], 0}, GSHGEOM_Point{x + 0.5, y + 0.5, 0}, &sign);
+          plus += sign > 0;
+          minus += sign < 0;
+        }
+        ASSERT_EQ(d.at(x, y)[3], plus && minus ? 0.0f : 1.0f) << x << " " << y;
+      }
+    }
+  }
+}
+
+/* A side that passes every center of a diagonal by less than the rounding of the plain determinant. */
+TEST(RenderMesh, ASideJustBesideACenterLeavesItOut) {
+  const double low = 64.0 - std::ldexp(1.0, -46);
+  for (const std::vector<double> & xy : {std::vector<double>{0, 0, 64, low, 64, 0}, std::vector<double>{0, 0, 64, 0, 64, low},
+           std::vector<double>{0, 0, low, 64, 0, 64}, std::vector<double>{0, 0, 0, 64, low, 64}}) {
+    Mesh m(GSHSCENE_MESH_TRIANGLES);
+    m.add(xy, RGB);
+    Canvas c(m);
+    const Drawn d = c.draw();
+    for (uint32_t i = 0; i < 64; i++) {
+      ASSERT_EQ(d.at(i, i)[3], 0.0f) << i;
+    }
+  }
+}
+
+TEST(RenderMesh, ATriangleWithNoAreaPaintsNothing) {
+  const std::vector<GSHSCENE_Paint> red = {color(1, 0, 0), color(1, 0, 0), color(1, 0, 0)};
+  Mesh m(GSHSCENE_MESH_TRIANGLES);
+  m.add({0, 0, 64, 0, 0, 64}, red).add({0.5, 0.5, 20.5, 20.5, 10.5, 10.5}, RGB);
+  Canvas c(m);
+  const Drawn d = c.draw();
+  for (uint32_t i = 0; i < 20; i++) {
+    ASSERT_EQ(d.at(i, i)[0], 1.0f) << i;
+    ASSERT_EQ(d.at(i, i)[3], 1.0f) << i;
+  }
+}
+
+TEST(RenderMesh, AColorLineTakesThePaintAlphaAndThePremultiplication) {
+  Mesh m(GSHSCENE_MESH_TRIANGLES);
+  m.add({0, 0, 64, 0, 0, 640}, {});
+  m.params = {0, 1, 0};
+  m.stops = {{0.0, color(1, 0, 0, 0)}, {1.0, color(0, 1, 0, 1)}};
+  m.m.premultiplied = 1;
+  Canvas c(m, 64, 64, 0.5);
+  const Drawn d = c.draw();
+  EXPECT_NEAR(d.at(32, 0)[0], 0.0, 1e-4) << "a transparent stop gives no color";
+  EXPECT_NEAR(d.at(32, 0)[1], 0.5 * 32.5 / 64.0, 0.01);
+  EXPECT_NEAR(d.at(32, 0)[3], 0.5 * 32.5 / 64.0, 0.01);
+}
+
+TEST(RenderMesh, TheMeshMapPlacesIt) {
+  Mesh m(GSHSCENE_MESH_TRIANGLES);
+  m.add({0, 0, 8, 0, 0, 8}, RGB);
+  m.m.map.m[0][0] = 2.0;
+  m.m.map.t[0] = 20.0;
+  Canvas c(m);
+  const Drawn d = c.draw();
+  EXPECT_EQ(d.at(2, 1)[3], 0.0f);
+  EXPECT_EQ(d.at(22, 1)[3], 1.0f);
+  EXPECT_EQ(d.at(32, 1)[3], 1.0f);
+}
+
+TEST(RenderMesh, AClipWeighsItsPixels) {
+  Mesh m = lattice(3, 11);
+  Canvas c(m);
+  const Drawn whole = c.draw();
+  GSHSCENE_Paint p{};
+  p.kind = GSHSCENE_PAINT_MESH;
+  p.resource = c.s.held[0];
+  p.rgba[3] = 1.0;
+  GSHSCENE_List * l = c.s.open();
+  ASSERT_EQ(gshscene_list_clip_push(l, c.s.rect(8, 8, 32.5, 40), nullptr, GSHGEOM_FILL_NONZERO, 0, 0.0), GSHSCENE_OK);
+  ASSERT_EQ(gshscene_list_fill(l, c.s.rect(0, 0, 64, 64), nullptr, GSHGEOM_FILL_NONZERO, &p, 0, 0.0), GSHSCENE_OK);
+  ASSERT_EQ(gshscene_list_clip_pop(l), GSHSCENE_OK);
+  ASSERT_EQ(gshscene_list_close(l), GSHSCENE_OK);
+  c.list = l;
+  const Drawn d = c.draw();
+  EXPECT_EQ(d.at(4, 20)[3], 0.0f);
+  EXPECT_EQ(d.at(20, 20)[3], 1.0f);
+  EXPECT_NEAR(d.at(32, 20)[3], 0.5, 0.005);
+  EXPECT_NEAR(d.at(32, 20)[0], 0.5 * whole.at(32, 20)[0], 0.005);
+}
+
+/* One triangle over a 64 by 64 canvas: the element and its 4 bands, the triangle and its 4096 centers, and its 5 bands met. */
+TEST(RenderMesh, TheWorkOfAFillIsCountedAsDocumented) {
+  Mesh m(GSHSCENE_MESH_TRIANGLES);
+  m.add({0, 0, 200, 0, 0, 200}, RGB);
+  Canvas c(m);
+  GSHCPU_Limits limits;
+  gshcpu_limits_default(&limits);
+  const uint64_t work = (1 + 4) + (1 + 64 * 64) + 5;
+  limits.max_image_work = work;
+  EXPECT_EQ(c.draw(&limits).refused, 0u);
+  limits.max_image_work = work - 1;
+  EXPECT_EQ(c.draw(&limits).resource_limits, 1u);
+}
+
+namespace {
+
+size_t workspace_of(Canvas & c, GSHSCENE_List * list, uint32_t width) {
+  RasterRef raster(rf_raster(GSHCPU_FORMAT_RGBAF32_PREMULTIPLIED, width, 4));
+  ReportRef report;
+  GSHSCENE_Sink * sink = nullptr;
+  EXPECT_EQ(gshcpu_sink_create(nullptr, nullptr, nullptr, &sink), GSHCPU_OK);
+  GSHSCENE_Target t = target_of(raster.raster);
+  GSHSCENE_Render_Request req = request_of(list, &t, report.report);
+  req.flags = GSHSCENE_RENDER_CALLER_MEMORY;
+  size_t need = 0;
+  EXPECT_EQ(gshscene_sink_workspace_bytes(sink, &req, &need), GSHSCENE_OK);
+  EXPECT_EQ(gshscene_sink_destroy(sink), GSHSCENE_OK);
+  (void)c;
+  return need;
+}
+
+}  // namespace
+
+/* The band of rows is counted in the memory a render needs wherever the walk can reach a mesh. */
+TEST(RenderMesh, TheWorkspaceHoldsTheBandWhereverAMeshIsReached) {
+  Mesh m = lattice(1, 12);
+  Canvas c(m);
+  const uint32_t W = 4096;
+  const size_t band = (size_t)W * 4 * 16 * sizeof(double);
+  auto list = [&](auto && record) {
+    GSHSCENE_List * l = c.s.open();
+    record(l);
+    EXPECT_EQ(gshscene_list_close(l), GSHSCENE_OK);
+    return l;
+  };
+  auto held = [&](const GSHSCENE_Resource * r) {
+    c.s.held.push_back(r);
+    return r;
+  };
+  auto picture = [&](GSHSCENE_List * l) {
+    const GSHSCENE_Resource * r = nullptr;
+    EXPECT_EQ(gshscene_store_intern_picture(c.s.store, l, &r), GSHSCENE_OK);
+    return held(r);
+  };
+  auto fill = [&](GSHSCENE_List * l, const GSHSCENE_Paint & paint) {
+    EXPECT_EQ(gshscene_list_fill(l, c.s.rect(0, 0, 4, 4), nullptr, GSHGEOM_FILL_NONZERO, &paint, 0, 0.0), GSHSCENE_OK);
+  };
+  auto tile = [&](const GSHSCENE_Paint & paint) {
+    GSHSCENE_Pattern pt;
+    gshscene_pattern_init(&pt);
+    pt.tile = picture(list([&](GSHSCENE_List * l) { fill(l, paint); }));
+    pt.w = pt.h = pt.x_step = pt.y_step = 4;
+    const GSHSCENE_Resource * r = nullptr;
+    EXPECT_EQ(gshscene_store_intern_pattern(c.s.store, &pt, &r), GSHSCENE_OK);
+    GSHSCENE_Paint pp{};
+    pp.kind = GSHSCENE_PAINT_PATTERN;
+    pp.resource = held(r);
+    pp.rgba[3] = 1.0;
+    return pp;
+  };
+  auto masked = [&](GSHSCENE_List * l, const GSHSCENE_Paint & inside) {
+    GSHSCENE_Mask mask{};
+    mask.picture = picture(list([&](GSHSCENE_List * t) { fill(t, inside); }));
+    mask.mode = GSHSCENE_MASK_ALPHA;
+    const GSHSCENE_Resource * r = nullptr;
+    ASSERT_EQ(gshscene_store_intern_mask(c.s.store, &mask, &r), GSHSCENE_OK);
+    GSHSCENE_Group g{};
+    g.opacity = 1.0;
+    g.composite = GSHSCENE_COMPOSITE_SRC_OVER;
+    g.soft_mask = held(r);
+    ASSERT_EQ(gshscene_list_group_push(l, &g, 0, 0.0), GSHSCENE_OK);
+    fill(l, color(0, 0, 0));
+    ASSERT_EQ(gshscene_list_group_pop(l), GSHSCENE_OK);
+  };
+  GSHSCENE_Paint mesh{};
+  mesh.kind = GSHSCENE_PAINT_MESH;
+  mesh.resource = c.s.held[0];
+  mesh.rgba[3] = 1.0;
+  const GSHSCENE_Paint plain = color(1, 0, 0);
+  auto grows = [&](auto && make) { return workspace_of(c, list([&](GSHSCENE_List * l) { make(l, mesh); }), W) >=
+      workspace_of(c, list([&](GSHSCENE_List * l) { make(l, plain); }), W) + band; };
+  EXPECT_TRUE(grows([&](GSHSCENE_List * l, const GSHSCENE_Paint & p) { fill(l, p); })) << "a fill";
+  EXPECT_TRUE(grows([&](GSHSCENE_List * l, const GSHSCENE_Paint & p) { fill(l, tile(p)); })) << "a pattern's tile";
+  EXPECT_TRUE(grows([&](GSHSCENE_List * l, const GSHSCENE_Paint & p) { fill(l, tile(tile(p))); })) << "a tile in a tile";
+  EXPECT_TRUE(grows([&](GSHSCENE_List * l, const GSHSCENE_Paint & p) { masked(l, p); })) << "a mask";
+  EXPECT_TRUE(grows([&](GSHSCENE_List * l, const GSHSCENE_Paint & p) { masked(l, tile(p)); })) << "a tile in a mask";
+  EXPECT_TRUE(grows([&](GSHSCENE_List * l, const GSHSCENE_Paint & p) {
+    const GSHSCENE_Paint of = p;
+    fill(l, tile(color(0, 0, 0)));
+    GSHSCENE_List * inner = c.s.open();
+    masked(inner, of);
+    EXPECT_EQ(gshscene_list_close(inner), GSHSCENE_OK);
+    fill(l, color(0, 0, 0));
+    const double h[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+    const double quad[8] = {0, 0, 4, 0, 4, 4, 0, 4};
+    const int32_t window[4] = {0, 0, 4, 4};
+    ASSERT_EQ(gshscene_list_projective(l, picture(inner), window, h, quad, 4, GSHSCENE_IMAGE_FILTER_LINEAR,
+                  GSHSCENE_IMAGE_FILTER_LINEAR, 0, 0.0), GSHSCENE_OK);
+  })) << "a projective picture";
+
+  /* and a color line's stops are in the pool */
+  auto lined = [&](size_t stops) {
+    Mesh line(GSHSCENE_MESH_TRIANGLES);
+    line.add({0, 0, 4, 0, 0, 4}, {});
+    line.params = {0, 1, 0};
+    for (size_t i = 0; i < stops; i++) {
+      line.stops.push_back({(double)i, color(0, 0, 0)});
+    }
+    const GSHSCENE_Resource * r = nullptr;
+    EXPECT_EQ(gshscene_store_intern_mesh(c.s.store, line.get(), &r), GSHSCENE_OK);
+    GSHSCENE_Paint p = mesh;
+    p.resource = held(r);
+    return workspace_of(c, list([&](GSHSCENE_List * l) { fill(l, p); }), 64);
+  };
+  EXPECT_GE(lined(1002), lined(2) + 1000 * 5 * sizeof(double));
+}
+
+TEST(RenderMesh, AHalfTransparentCornerIsStoredPremultiplied) {
+  const std::vector<GSHSCENE_Paint> red = {color(1, 0, 0, 0.25), color(1, 0, 0, 0.25), color(1, 0, 0, 0.25)};
+  Mesh m(GSHSCENE_MESH_TRIANGLES);
+  m.add({0, 0, 64, 0, 0, 64}, red);
+  Canvas c(m);
+  EXPECT_EQ(c.draw().at(5, 5)[0], 0.25f);
+}
+
+TEST(RenderMesh, TheWorkOfEveryElementAddsUp) {
+  Mesh m(GSHSCENE_MESH_TRIANGLES);
+  m.add({0, 0, 200, 0, 0, 200}, RGB).add({0, 0, 200, 0, 0, 200}, RGB);
+  Canvas c(m);
+  GSHCPU_Limits limits;
+  gshcpu_limits_default(&limits);
+  const uint64_t one = (1 + 4) + (1 + 64 * 64) + 5;
+  limits.max_image_work = 2 * one;
+  EXPECT_EQ(c.draw(&limits).refused, 0u);
+  limits.max_image_work = 2 * one - 1;
+  EXPECT_EQ(c.draw(&limits).resource_limits, 1u);
+}
+
+/* A tile is kept between renders by what it reads; a mesh in it may read the list's foreground, by a corner or by a stop. */
+TEST(RenderMesh, ATileThatReadsTheForegroundIsDrawnAgainForAnother) {
+  for (int stopped = 0; stopped < 2; stopped++) {
+    GSHSCENE_Paint fg{};
+    fg.kind = GSHSCENE_PAINT_FOREGROUND;
+    fg.rgba[3] = 1.0;
+    Mesh m(GSHSCENE_MESH_TRIANGLES);
+    if (stopped) {
+      m.add({0, 0, 16, 0, 0, 16}, {}).add({16, 0, 16, 16, 0, 16}, {});
+      m.params = {0, 0, 0, 0, 0, 0};
+      m.stops = {{0.0, fg}};
+    } else {
+      m.add({0, 0, 16, 0, 0, 16}, {fg, fg, fg}).add({16, 0, 16, 16, 0, 16}, {fg, fg, fg});
+    }
+    Canvas c(m);
+    GSHSCENE_Paint p{};
+    p.kind = GSHSCENE_PAINT_MESH;
+    p.resource = c.s.held[0];
+    p.rgba[3] = 1.0;
+    GSHSCENE_List * tile = c.s.open();
+    ASSERT_EQ(gshscene_list_fill(tile, c.s.rect(0, 0, 16, 16), nullptr, GSHGEOM_FILL_NONZERO, &p, 0, 0.0), GSHSCENE_OK);
+    ASSERT_EQ(gshscene_list_close(tile), GSHSCENE_OK);
+    GSHSCENE_Pattern pt;
+    gshscene_pattern_init(&pt);
+    const GSHSCENE_Resource * picture = nullptr;
+    ASSERT_EQ(gshscene_store_intern_picture(c.s.store, tile, &picture), GSHSCENE_OK);
+    c.s.held.push_back(picture);
+    pt.tile = picture;
+    pt.w = pt.h = pt.x_step = pt.y_step = 16;
+    const GSHSCENE_Resource * pattern = nullptr;
+    ASSERT_EQ(gshscene_store_intern_pattern(c.s.store, &pt, &pattern), GSHSCENE_OK);
+    c.s.held.push_back(pattern);
+    GSHSCENE_Paint pp{};
+    pp.kind = GSHSCENE_PAINT_PATTERN;
+    pp.resource = pattern;
+    pp.rgba[3] = 1.0;
+
+    GSHSCENE_Sink * sink = nullptr;
+    ASSERT_EQ(gshcpu_sink_create(nullptr, nullptr, nullptr, &sink), GSHCPU_OK);
+    for (int green = 0; green < 2; green++) {
+      GSHSCENE_List * l = c.s.open();
+      const GSHSCENE_Color colors = {{green ? 0.0 : 1.0, green ? 1.0 : 0.0, 0.0, 1.0}, {}};
+      ASSERT_EQ(gshscene_list_set_foreground(l, &colors), GSHSCENE_OK);
+      ASSERT_EQ(gshscene_list_fill(l, c.s.rect(0, 0, 64, 64), nullptr, GSHGEOM_FILL_NONZERO, &pp, 0, 0.0), GSHSCENE_OK);
+      ASSERT_EQ(gshscene_list_close(l), GSHSCENE_OK);
+      RasterRef raster(rf_raster(GSHCPU_FORMAT_RGBAF32_PREMULTIPLIED, 64, 64));
+      std::memset(gimg_raster_pixels(raster.raster), 0, gimg_raster_stride_bytes(raster.raster) * 64);
+      ReportRef report;
+      GSHSCENE_Target t = target_of(raster.raster);
+      GSHSCENE_Render_Request req = request_of(l, &t, report.report);
+      ASSERT_EQ(gshscene_sink_render(sink, &req), GSHSCENE_OK);
+      const std::string bytes = raster.bytes();
+      const float * px = reinterpret_cast<const float *>(bytes.data()) + 4 * (64 * 40 + 40);
+      EXPECT_EQ(px[green], 1.0f) << stopped << " " << green;
+    }
+    EXPECT_EQ(gshscene_sink_destroy(sink), GSHSCENE_OK);
   }
 }
 

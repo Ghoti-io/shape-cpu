@@ -3300,6 +3300,56 @@ def object_equivalence_main(plants):
     return counts
 
 
+# The mesh paint (src/render/mesh.c and its use in sink.c): hand-planted, tests tests/unit/test_render_mesh.cpp.
+MSH = "src/render/mesh.c"
+MSK = "src/render/sink.c"
+MT = ["testRender_mesh"]
+PLANTS += [
+    ("me-centers-first", "src", MSH, "const double first = gmath_ceil(min - 0.5);", "const double first = gmath_ceil(min);", MT),
+    ("me-centers-last", "src", MSH, "const double last = gmath_floor(max - 0.5);", "const double last = gmath_floor(max - 1.0);", MT),
+    ("me-centers-inclusive", "src", MSH, "(last >= (double)(hi - 1) ? hi : (int64_t)last + 1);", "(last >= (double)(hi - 1) ? hi : (int64_t)last);", MT),
+    ("me-side-bound", "src", MSH, "  if (det > bound) {\n    *sign = 1;", "  if (det > -bound) {\n    *sign = 1;", MT),
+    ("me-side-exact", "src", MSH, "if (gshgeom_orient2d(pa, pb, pc, sign) != GSHGEOM_OK) {", "if (gshgeom_orient2d(pa, pb, pc, sign) == GSHGEOM_OK) {", MT),
+    ("me-edge-exclusive", "src", MSH, "if ((s0 < 0 || s1 < 0 || s2 < 0) && (s0 > 0 || s1 > 0 || s2 > 0)) {", "if (!(s0 > 0 && s1 > 0 && s2 > 0) && !(s0 < 0 && s1 < 0 && s2 < 0)) {", MT),
+    ("me-degenerate", "src", MSH, "if ((!s0 && !s1 && !s2) || sum == 0.0 || sum - sum != 0.0) {", "if (0) {", MT),
+    ("me-bary-u", "src", MSH, "const double u = (a0 * v[0].u + a1 * v[1].u + a2 * v[2].u) / sum;", "const double u = (a0 * v[0].u + a2 * v[1].u + a1 * v[2].u) / sum;", MT),
+    ("me-unpremultiply", "src", MSH, "c[k] = c[3] > 0.0 ? c[k] / c[3] : 0.0;", "c[k] = c[k];", MT),
+    ("me-premultiply-corner", "src", MSH, "f.corner[i][k] *= f.corner[i][3];", "f.corner[i][k] *= 1.0;", MT),
+    ("me-alpha-corner", "src", MSH, "    c[3] *= g->alpha;\n", "", MT),
+    ("me-alpha-line", "src", MSH, "return gshcpu_render_gradient_prepare(&out->line, &g, stops, &g.map, alpha);", "return gshcpu_render_gradient_prepare(&out->line, &g, stops, &g.map, 1.0);", MT),
+    ("me-line-premultiplied", "src", MSH, "g.premultiplied = out->m.premultiplied;", "g.premultiplied = 0;", MT),
+    ("me-convert", "src", MSH, "gshcpu_render_convert_prepare(&out->conv, space, layer);", "(void)space, gshcpu_render_convert_prepare(&out->conv, layer, layer);", MT),
+    ("me-store-premultiplied", "src", MSH, "s[0] = c[0] * c[3];", "s[0] = c[0];", MT),
+    ("me-param-element", "src", MSH, "f.params = g->m.params + corners * e;", "f.params = g->m.params;", MT),
+    ("me-element-order", "src", MSH, "  for (size_t e = 0; e < g->m.element_count; e++) {\n    double box[4];\n    int64_t x0, x1, y0, y1;\n    if (gshscene_mesh_element_bounds(g->resource, e,", "  for (size_t r = 0; r < g->m.element_count; r++) {\n    const size_t e = g->m.element_count - 1u - r;\n    double box[4];\n    int64_t x0, x1, y0, y1;\n    if (gshscene_mesh_element_bounds(g->resource, e,", MT),
+    ("me-band-reset", "src", MSH, "g->band[4u * p + 3u] = -1.0;", "g->band[4u * p + 3u] = g->band[4u * p + 3u];", MT),
+    ("me-band-reuse", "src", MSH, "if (band != g->band_y) {", "if (g->band_y == INT64_MIN) {", MT),
+    ("me-unpainted", "src", MSH, "  if (v[3] < 0.0) {\n    return 0;", "  if (v[3] < -2.0) {\n    return 0;", MT),
+    ("me-cost-limit", "src", MSH, "c->total += 1u + (uint64_t)(x1 - x0) * (uint64_t)(y1 - y0);", "c->total += 1u;", MT),
+    ("me-cost-element", "src", MSH, "c.total += 1u + bands;", "c.total += 0u * bands;", MT),
+    ("me-cost-bands", "src", MSH, "c.total += c.triangles * met;", "c.total += 0u * met;", MT),
+    ("me-cost-final", "src", MSH, "    if (c.total > c.limit) {\n      return 0;\n    }\n  }\n  *work", "  }\n  *work", MT),
+    ("me-caps", "src", MSK, "out->mesh_kinds |= UINT32_C(1) << k;", "out->mesh_kinds |= UINT32_C(1) << GSHSCENE_MESH_TRIANGLES;", MT),
+    ("me-nest-fill", "src", MSK, "      nest->meshes = 1;\n      *wide = 1;", "      *wide = 1;", MT),
+    ("me-nest-stops", "src", MSK, "ok = ok && gcu_safe_add_size(*gradients, 1u, gradients) && gcu_safe_add_size(*stops, mesh.stop_count, stops);", "ok = ok && gcu_safe_add_size(*gradients, 1u, gradients);", MT),
+    ("me-nest-picture-mask", "srcl", MSK, "574:out->meshes = sub.meshes;", "out->meshes = 0;", MT),
+    ("me-nest-picture-tile", "srcl", MSK, "601:out->meshes = sub.meshes;", "out->meshes = 0;", MT),
+    ("me-nest-pattern-paint", "srcl", MSK, "681:nest->meshes = nest->meshes || pn.meshes;", "(void)pn;", MT),
+    ("me-nest-group-mask", "srcl", MSK, "765:nest->meshes = nest->meshes || pn.meshes;", "(void)pn;", MT),
+    ("me-nest-projective", "srcl", MSK, "834:nest->meshes = nest->meshes || pn.meshes;", "(void)pn;", MT),
+    ("me-fits-refuse", "src", MSK, "!gshcpu_render_mesh_fits(item->paint.resource, &composed, whole, run->cs->max_image_work, &work)) {", "(work = 0, !gshcpu_render_mesh_fits(item->paint.resource, &composed, whole, UINT64_MAX, &work))) {", MT),
+    ("me-map-mesh", "src", MSK, "run->maps[count] = m.map;\n  uint64_t work = 0;", "gshgeom_map_identity(2, &run->maps[count]);\n  uint64_t work = 0;", MT),
+    ("me-space-target", "src", MSK, "const GSHSCENE_Color_Space space = gshscene_color_space_is_target(&m.space) ? *target_space : m.space;", "const GSHSCENE_Color_Space space = *target_space;", MT),
+    ("me-paint-alpha", "src", MSK, "&run->foreground, run->palette, item->paint.rgba[3], rect, run->band) != GSHCPU_OK) {", "&run->foreground, run->palette, 1.0, rect, run->band) != GSHCPU_OK) {", MT),
+    ("me-resolver", "src", MSK, "== GSHSCENE_RESOURCE_MESH ? gshscene_mesh_resolve_stops : gshscene_gradient_resolve;", "== GSHSCENE_RESOURCE_MESH + 1 ? gshscene_mesh_resolve_stops : gshscene_gradient_resolve;", MT),
+    ("me-span-clip", "src", MSK, "      uint32_t m = clipped ? weigh_clips(run, frame->clip_base, run->clip_count, m8[i], px, y) : m8[i];\n      double s[4];\n      if (m != 0 && gshcpu_render_mesh_at", "      uint32_t m = m8[i];\n      double s[4];\n      if (m != 0 && gshcpu_render_mesh_at", MT),
+    ("me-stroke-solid", "src", MSK, "  solid = solid && item->paint.kind != GSHSCENE_PAINT_MESH;\n", "", MT),
+    ("me-source", "src", MSK, "  if (p->mesh) {\n    return gshcpu_render_mesh_at(&p->ms, x, y, s);\n  }\n", "", MT),
+    ("me-tile-colors-fg", "src", MSK, "f->reads_fg = f->reads_fg || paint_reads_fg(&m.colors[k]);", "f->reads_fg = f->reads_fg;", MT),
+    ("me-tile-stops-fg", "src", MSK, "f->reads_fg = f->reads_fg || paint_reads_fg(&m.stops[k].color);", "f->reads_fg = f->reads_fg;", MT),
+]
+
+
 # Plants whose text moved with the code they plant (tools/reanchored-plants.json: the same defects, re-found in the code as it stands by
 # matching the lines of the old text against the file; each is run like any other and must be caught).  They replace the entries of the
 # same id above.
