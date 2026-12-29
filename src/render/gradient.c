@@ -218,11 +218,32 @@ void gshcpu_render_gradient_stops(GSHCPU_Stop * stops, size_t count, uint32_t pr
 
 static void row_f_template(GSHCPU_Gradient * g);
 
+static int repeating_mode(uint32_t mode) {
+  return mode == GSHSCENE_EXTEND_REPEAT || mode == GSHSCENE_EXTEND_REFLECT;
+}
+
+/** G5, G9, G10: whether either end repeats or reflects the line. */
+static int either_repeats(const GSHSCENE_Gradient * g) {
+  return repeating_mode(g->extend_start) || repeating_mode(g->extend_end);
+}
+
+/** G5: whether the parameter @p t is past an end of the line that is not extended. */
+static inline int unextended(const GSHCPU_Gradient * g, double t) {
+  return g->count != 0 && /* no stops: transparent everywhere, and no line to have ends (G4) */
+      ((t < g->o_first && g->extend_start == GSHSCENE_EXTEND_NONE) || (t > g->o_last && g->extend_end == GSHSCENE_EXTEND_NONE));
+}
+
+/** Whether both ends pad: the case the single-precision rows are written for. */
+static int pads_both_ends(const GSHCPU_Gradient * g) {
+  return g->extend_start == GSHSCENE_EXTEND_PAD && g->extend_end == GSHSCENE_EXTEND_PAD;
+}
+
 GSHCPU_Result gshcpu_render_gradient_prepare(GSHCPU_Gradient * out, const GSHSCENE_Gradient * g,
     const GSHCPU_Stop * stops, const GSHGEOM_Map * composed, double alpha) {
   memset(out, 0, sizeof *out);
   out->kind = g->kind;
-  out->extend = g->extend;
+  out->extend_start = g->extend_start;
+  out->extend_end = g->extend_end;
   out->premultiplied = g->premultiplied;
   out->stops = stops;
   out->count = g->stop_count;
@@ -308,12 +329,12 @@ GSHCPU_Result gshcpu_render_gradient_prepare(GSHCPU_Gradient * out, const GSHSCE
           out->turn = TWO_PI;
           break;
       }
-      out->degenerate = g->a0 == g->a1 && g->extend != GSHSCENE_EXTEND_PAD;
+      out->degenerate = g->a0 == g->a1 && either_repeats(g);
       break;
     }
   }
-  /* G5: two or more stops at one offset under repeat or reflect draw nothing. */
-  if (out->count >= 2 && out->period == 0.0 && g->extend != GSHSCENE_EXTEND_PAD) {
+  /* G5: two or more stops at one offset, with repeat or reflect at either end, draw nothing. */
+  if (out->count >= 2 && out->period == 0.0 && either_repeats(g)) {
     out->degenerate = 1;
   }
   row_f_template(out);
@@ -388,9 +409,10 @@ static inline int radial_param(const GSHCPU_Gradient * g, double px, double py, 
         w[nw++] = u > v ? v : u;
       }
     }
-    /* The largest w whose radius is positive. */
+    /* The largest w whose radius is positive and whose circle is painted: none past an end that is not extended
+     * (ISO 32000-1 8.7.4.5.4: an earlier circle shows where a later one is not painted). */
     for (int i = 0; i < nw; i++) {
-      if (g->r0 + w[i] * g->dr > 0.0) {
+      if (g->r0 + w[i] * g->dr > 0.0 && !unextended(g, w[i])) {
         *t = w[i];
         return 1;
       }
@@ -404,19 +426,19 @@ int gshcpu_render_gradient_param(const GSHCPU_Gradient * g, double px, double py
   }
   if (g->kind == GSHSCENE_GRADIENT_LINEAR) {
     *t = ((px - g->p[0]) * g->n[0] + (py - g->p[1]) * g->n[1]) / g->den;
-    return 1;
+    return !unextended(g, *t);
   }
   if (g->kind == GSHSCENE_GRADIENT_RADIAL) {
     return radial_param(g, px, py, t);
   }
   double theta = angle_of(g, px - g->p[0], py - g->p[1]);
   if (g->a0 == g->a1) {
-    /* G9: pad's step at a0 (repeat and reflect drew nothing above). */
+    /* G9: the step at a0 (repeat and reflect drew nothing above). */
     *t = theta < g->a0 ? -GSHCPU_RENDER_T_LIMIT : GSHCPU_RENDER_T_LIMIT;
-    return 1;
+    return !unextended(g, *t);
   }
   *t = (theta - g->a0) / (g->a1 - g->a0);
-  return 1;
+  return !unextended(g, *t);
 }
 
 /* --- the color ----------------------------------------------------------------------------------------------- */
@@ -468,8 +490,10 @@ void gshcpu_render_gradient_color(const GSHCPU_Gradient * g, double t, double ou
   if (g->count == 1) {
     copy4(c, g->stops[0].rgba);
   } else if (g->count >= 2) {
-    if (g->period == 0.0 || g->extend == GSHSCENE_EXTEND_PAD) {
-      /* G5: pad, and the step of P = 0 (repeat and reflect at P = 0 drew nothing above). */
+    const uint32_t mode = t < g->o_first ? g->extend_start : g->extend_end; /* of the side t is on, where past an end */
+    if (g->period == 0.0 || (mode != GSHSCENE_EXTEND_REPEAT && mode != GSHSCENE_EXTEND_REFLECT)) {
+      /* G5: pad, and the step of P = 0 (repeat and reflect at P = 0 drew nothing above; past an end that is not
+       * extended the parameter gives nothing, so no color is asked there). */
       if (t < g->o_first) {
         copy4(c, g->stops[0].rgba);
       } else {
@@ -478,7 +502,7 @@ void gshcpu_render_gradient_color(const GSHCPU_Gradient * g, double t, double ou
     } else {
       if (t < g->o_first || t > g->o_last) {
         double x = t - g->o_first;
-        if (g->extend == GSHSCENE_EXTEND_REPEAT) {
+        if (mode == GSHSCENE_EXTEND_REPEAT) {
           x = x - gmath_floor(x / g->period) * g->period;
         } else {
           double twice = 2.0 * g->period;
@@ -520,7 +544,7 @@ void gshcpu_render_gradient_table(const GSHCPU_Gradient * g, const GSHCPU_Conver
   const size_t n = GSHCPU_RENDER_GRADIENT_TABLE;
   for (size_t k = 0; k <= n; k++) {
     double t = g->period > 0.0 ? g->o_first + g->period * ((double)k / (double)n) : g->o_first;
-    if (k == 0 && (g->period == 0.0 || g->extend == GSHSCENE_EXTEND_PAD)) {
+    if (k == 0 && (g->period == 0.0 || g->extend_start == GSHSCENE_EXTEND_PAD)) {
       t = g->o_first - 1.0; /* before the line: the first stop, as a pad holds it */
     } else if (k == n) {
       t = g->o_last;
@@ -555,9 +579,12 @@ static inline uint32_t table_point(double u) {
   return (uint32_t)(int32_t)u; /* 32-bit: no x87 (AD-17) */
 }
 
-/** The table index of the parameter @p t. */
+/** The table index of the parameter @p t, or ::GSHCPU_RENDER_GRADIENT_NONE past an end that is not extended. */
 static inline uint32_t table_index(const GSHCPU_Gradient * g, double t) {
   const uint32_t n = GSHCPU_RENDER_GRADIENT_TABLE;
+  if (unextended(g, t)) {
+    return GSHCPU_RENDER_GRADIENT_NONE;
+  }
   if (!(t >= -GSHCPU_RENDER_T_LIMIT)) {
     return 0;
   }
@@ -567,9 +594,10 @@ static inline uint32_t table_index(const GSHCPU_Gradient * g, double t) {
   if (!(g->period > 0.0)) {
     return t < g->o_first ? 0u : n; /* a step: the first stop before the offset, the last from it */
   }
-  if (g->extend != GSHSCENE_EXTEND_PAD && (t < g->o_first || t > g->o_last)) {
+  const uint32_t mode = t < g->o_first ? g->extend_start : g->extend_end;
+  if (mode != GSHSCENE_EXTEND_PAD && (t < g->o_first || t > g->o_last)) { /* (NONE returned above) */
     double x = t - g->o_first;
-    if (g->extend == GSHSCENE_EXTEND_REPEAT) {
+    if (mode == GSHSCENE_EXTEND_REPEAT) {
       x = x - table_floor(x * g->inv_period) * g->period;
     } else {
       double twice = 2.0 * g->period;
@@ -880,7 +908,7 @@ void gshcpu_render_gradient_table_row(const GSHCPU_Gradient * g, double qx0, dou
     }
     return;
   }
-  const int padded = g->period > 0.0 && g->extend == GSHSCENE_EXTEND_PAD;
+  const int padded = g->period > 0.0 && pads_both_ends(g);
   if (padded && g->kind == GSHSCENE_GRADIENT_LINEAR && g->dt_dx - g->dt_dx == 0.0) {
     /* The offset on the line is affine in the pixel: its value at the first center, and a step that is the gradient's. */
     double px0, py0, t0 = 0.0;

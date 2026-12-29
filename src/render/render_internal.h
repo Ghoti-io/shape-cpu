@@ -847,7 +847,7 @@ typedef struct GSHCPU_Row_F {
 /** A gradient prepared for one fill: its inverse map, its kind's constants and its color line. */
 typedef struct GSHCPU_Gradient {
   uint32_t kind;
-  uint32_t extend;
+  uint32_t extend_start, extend_end; /* G5: each end's mode */
   uint32_t premultiplied;
   uint32_t unit;             /* sweep: the angle unit */
   int degenerate;            /* G10 by this sink's arithmetic (the plan's notice skips these first) */

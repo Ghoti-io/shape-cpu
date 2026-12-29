@@ -461,7 +461,9 @@ static const GSHSCENE_Resource * gradient_of(Input * in, GSHSCENE_Store * store)
     g.angle_unit = next(in) % GSHGEOM_ANGLE_UNIT_COUNT;
     g.a0 = v[2], g.a1 = v[3];
   }
-  g.extend = next(in) % GSHSCENE_EXTEND_COUNT;
+  const uint8_t modes = next(in); /* one mode for both ends, and apart for the high bytes */
+  g.extend_start = modes % 4;
+  g.extend_end = modes < 192 ? g.extend_start : (modes / 4) % 4;
   g.premultiplied = next(in) & 1u;
   g.space = gradient_space(next(in));
   const uint8_t mk = next(in);

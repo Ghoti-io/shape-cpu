@@ -624,7 +624,7 @@ static inline GSHSCENE_Gradient rf_linear(double x0, double y0, double x1, doubl
   g.p1[1] = y1;
   g.d[0] = dx;
   g.d[1] = dy;
-  g.extend = extend;
+  g.extend_start = g.extend_end = extend;
   return g;
 }
 
@@ -639,7 +639,7 @@ static inline GSHSCENE_Gradient rf_radial(double c0x, double c0y, double r0, dou
   g.c1[0] = c1x;
   g.c1[1] = c1y;
   g.r1 = r1;
-  g.extend = extend;
+  g.extend_start = g.extend_end = extend;
   return g;
 }
 
@@ -652,7 +652,7 @@ static inline GSHSCENE_Gradient rf_sweep(double cx, double cy, uint32_t unit, do
   g.angle_unit = unit;
   g.a0 = a0;
   g.a1 = a1;
-  g.extend = extend;
+  g.extend_start = g.extend_end = extend;
   return g;
 }
 

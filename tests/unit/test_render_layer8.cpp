@@ -217,7 +217,7 @@ GSHGEOM_Map map_of(double a, double b, double c, double d, double e, double f) {
 
 GSHSCENE_Gradient gradient_of(int kind, const GSHGEOM_Map & id) {
   GSHSCENE_Gradient gs{};
-  gs.extend = GSHSCENE_EXTEND_PAD;
+  gs.extend_start = gs.extend_end = GSHSCENE_EXTEND_PAD;
   gs.stop_count = 3;
   switch (kind) {
     case 0:

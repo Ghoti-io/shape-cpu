@@ -2435,7 +2435,7 @@
 "rd-600-lt",
 "srcl",
 "src/render/gradient.c",
-"600:<",
+"628:<",
 "<=",
 [
 "testRender_vectors",

@@ -81,7 +81,8 @@ GSHSCENE_Gradient content_of(const gradient_vectors::VCase & c, std::vector<GSHS
     g.a1 = c.geom[3];
     g.angle_unit = (uint32_t)c.unit;
   }
-  g.extend = (uint32_t)c.extend;
+  g.extend_start = (uint32_t)c.extend_start;
+  g.extend_end = (uint32_t)c.extend_end;
   g.premultiplied = (uint32_t)c.premultiplied;
   g.map = map_of(c.chain[c.chain_count - 1]);
   stops.clear();
@@ -265,6 +266,11 @@ TEST(RenderGradientVectors, TheEvaluationAgreesWithTheOracleWithinTheStatedToler
     if (!c.drawn) {
       EXPECT_EQ(got, 0) << c.name << ": the oracle draws nothing here (reason " << c.reason << ")";
       EXPECT_EQ(gshcpu_render_gradient_at(&gr, c.q[0], c.q[1], out), 0) << c.name;
+      // The fast fill coverage's rows draw nothing there too.
+      const uint8_t covered = 255;
+      uint32_t index = 0;
+      gshcpu_render_gradient_table_row(&gr, c.q[0], c.q[1], 1, &covered, &index);
+      EXPECT_EQ(index, GSHCPU_RENDER_GRADIENT_NONE) << c.name;
       nothing++;
       continue;
     }
@@ -346,7 +352,7 @@ TEST(RenderGradientVectors, ATableRowOfASweepIsExactOnItsAxes) {
     g.center[1] = 4.5;
     g.angle_unit = unit;
     g.a1 = unit == (uint32_t)GSHGEOM_ANGLE_DEGREES ? 360.0 : 6.283185307179586;
-    g.extend = extend;
+    g.extend_start = g.extend_end = extend;
     g.map = map;
     g.stop_count = stops.size();
     g.stops = stops.data();
@@ -397,7 +403,7 @@ TEST(RenderGradientSink, EachPixelIsTheSourceAtItsCenterUnderTheComposedChain) {
       Store s;
       GSHSCENE_Gradient g{};
       g.kind = kind;
-      g.extend = extend;
+      g.extend_start = g.extend_end = extend;
       g.space = kind == GSHSCENE_GRADIENT_RADIAL ? p3 : lin;
       g.premultiplied = extend == GSHSCENE_EXTEND_REFLECT ? 1u : 0u;
       if (kind == GSHSCENE_GRADIENT_LINEAR) {
@@ -593,7 +599,7 @@ TEST(RenderGradientSink, WhatDrawsNothingLeavesTheTargetAsItWas) {
   angles.kind = GSHSCENE_GRADIENT_SWEEP;
   angles.angle_unit = GSHGEOM_ANGLE_DEGREES;
   angles.a0 = angles.a1 = 45;
-  angles.extend = GSHSCENE_EXTEND_REPEAT;
+  angles.extend_start = angles.extend_end = GSHSCENE_EXTEND_REPEAT;
   cases.push_back({angles, "a0 = a1 under repeat"});
   GSHSCENE_Gradient flat{};
   flat.kind = GSHSCENE_GRADIENT_LINEAR;
@@ -617,6 +623,74 @@ TEST(RenderGradientSink, WhatDrawsNothingLeavesTheTargetAsItWas) {
       ASSERT_EQ(gshscene_sink_render(sink.sink, &req), GSHSCENE_OK) << c.second;
       EXPECT_EQ(r.bytes(), fresh.bytes()) << c.second;
       EXPECT_EQ(report.summary().by_class[GSHSCENE_ENTRY_NOTICE], 1u) << c.second;
+    }
+  }
+}
+
+// G5 and G8, the case PDF's two booleans need (ISO 32000-1 8.7.4.5.4): circles (4.5, 8.5) r 2 and (10.5, 8.5) r 4.  The
+// center of pixel (10, 8) lies on the circle of w = 1/2 and on the circle of w = 2.  Extended at the end, the later circle
+// paints it; not extended, the earlier one does, which a transparent stop at the end could not say.  The center of pixel
+// (18, 8) lies only on circles past the end (w = 3/2 and w = 4): not extended, it keeps the backdrop.  Both coverages.
+TEST(RenderGradientSink, AnEarlierCircleShowsWhereALaterOneIsNotExtended) {
+  const GSHSCENE_Paint red = solid_in(1, 0, 0, 1, GSHSCENE_Color_Space{});
+  const GSHSCENE_Paint blue = solid_in(0, 0, 1, 1, GSHSCENE_Color_Space{});
+  for (uint64_t coverage : {(uint64_t)GSHCPU_FILL_COVERAGE_EXACT, (uint64_t)GSHCPU_FILL_COVERAGE_FAST}) {
+    for (uint32_t end : {(uint32_t)GSHSCENE_EXTEND_PAD, (uint32_t)GSHSCENE_EXTEND_NONE}) {
+      for (uint32_t start : {(uint32_t)GSHSCENE_EXTEND_PAD, (uint32_t)GSHSCENE_EXTEND_NONE}) {
+        Store s;
+        GSHSCENE_Gradient g{};
+        g.kind = GSHSCENE_GRADIENT_RADIAL;
+        g.c0[0] = 4.5;
+        g.c0[1] = 8.5;
+        g.r0 = 2;
+        g.c1[0] = 10.5;
+        g.c1[1] = 8.5;
+        g.r1 = 4;
+        g.extend_start = start;
+        g.extend_end = end;
+        const GSHSCENE_Resource * gradient = intern(s, g, {GSHSCENE_Gradient_Stop{0, red}, GSHSCENE_Gradient_Stop{1, blue}});
+        GSHSCENE_List * l = s.open();
+        GSHSCENE_Paint p = gradient_paint(gradient, 1.0);
+        ASSERT_EQ(gshscene_list_fill(l, s.rect(0, 0, 24, 17), nullptr, GSHGEOM_FILL_NONZERO, &p, 0, 0.0), GSHSCENE_OK);
+        ASSERT_EQ(gshscene_list_close(l), GSHSCENE_OK);
+        for (GSHCPU_Format format : RF_FORMATS) {
+          GSHCPU_Limits limits{};
+          gshcpu_limits_default(&limits);
+          limits.fill_coverage = coverage;
+          SinkRef sink(&limits);
+          RasterRef r(rf_raster(format, 24, 17));
+          RasterRef fresh(rf_raster(format, 24, 17));
+          GSHSCENE_Target t = target_of(r.raster);
+          ReportRef report;
+          GSHSCENE_Render_Request req = request_of(l, &t, report.report);
+          ASSERT_EQ(gshscene_sink_render(sink.sink, &req), GSHSCENE_OK);
+          const auto pixel = [](const RasterRef & raster, size_t x, size_t y, double out[4], GSHCPU_Format f) {
+            gshcpu_render_load(f, (const unsigned char *)gimg_raster_pixels_const(raster.raster) +
+                    y * gimg_raster_stride_bytes(raster.raster), x, out);
+          };
+          const std::string where = "coverage " + std::to_string((int)coverage) + " start " + std::to_string(start) + " end " +
+              std::to_string(end) + " format " + std::to_string((int)format);
+          double got[4], want_[4], beyond[4], backdrop[4];
+          pixel(r, 10, 8, got, format);
+          pixel(r, 18, 8, beyond, format);
+          pixel(fresh, 18, 8, backdrop, format);
+          want_[0] = end == GSHSCENE_EXTEND_NONE ? 0.5 : 0.0;
+          want_[1] = 0.0;
+          want_[2] = end == GSHSCENE_EXTEND_NONE ? 0.5 : 1.0;
+          want_[3] = 1.0;
+          for (int k = 0; k < 4; k++) {
+            EXPECT_NEAR(got[k], want_[k], 0.01) << where << " component " << k;
+          }
+          if (end == GSHSCENE_EXTEND_NONE) {
+            for (int k = 0; k < 4; k++) {
+              EXPECT_EQ(beyond[k], backdrop[k]) << where << " component " << k;
+            }
+          } else {
+            EXPECT_NEAR(beyond[2], 1.0, 0.01) << where;
+            EXPECT_NEAR(beyond[3], 1.0, 0.01) << where;
+          }
+        }
+      }
     }
   }
 }
@@ -838,7 +912,7 @@ TEST(RenderGradientParts, AParameterPastTheRangeIsTakenAtItsEnd) {
     GSHSCENE_Gradient g{};
     g.kind = GSHSCENE_GRADIENT_LINEAR;
     g.p1[0] = 1;
-    g.extend = extend;
+    g.extend_start = g.extend_end = extend;
     g.stop_count = 3;
     GSHCPU_Gradient gr;
     ASSERT_EQ(gshcpu_render_gradient_prepare(&gr, &g, stops, &id, 1.0), GSHCPU_OK);

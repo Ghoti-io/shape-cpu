@@ -136,7 +136,7 @@ struct Scene {
             g.p1[0] = op.p1[0];
             g.p1[1] = op.p1[1];
             gshgeom_map_identity(2, &g.map);
-            g.extend = GSHSCENE_EXTEND_PAD;
+            g.extend_start = g.extend_end = GSHSCENE_EXTEND_PAD;
             std::vector<GSHSCENE_Gradient_Stop> stops;
             for (int s = 0; s < op.stop_count; s++) {
               GSHSCENE_Gradient_Stop gs{};
