@@ -537,7 +537,7 @@ TEST(RenderWithin, BandsWriteWhatTheWholeRenderWrites) {
         EXPECT_EQ(gshscene_report_count(report.report), entries) << RF_FIXTURES[i].name;
         if (bands > 1) {
           banded++;
-          EXPECT_LE(took, budget) << RF_FIXTURES[i].name;
+          EXPECT_LE(took, budget - 2u * (budget / 8u)) << RF_FIXTURES[i].name; // the rest is the stroke cache's
           // The caller's memory: the query asks for the banded need, and the render fits it.
           GSHSCENE_Sink * within = nullptr;
           ASSERT_EQ(gshcpu_sink_create_within(nullptr, nullptr, nullptr, budget, &within), GSHCPU_OK);
@@ -563,6 +563,40 @@ TEST(RenderWithin, BandsWriteWhatTheWholeRenderWrites) {
   }
   EXPECT_GT(banded, RF_FIXTURE_COUNT) << "the fixtures are divisible for the most part";
   printf("banded %zu, drawn whole %zu\n", banded, one);
+}
+
+// The stroke cache is under the budget: a sink with a budget holds at most an eighth of it (twice that is set aside), where a sink without one
+// holds all the outlines of the render, and the pixels are the same.
+TEST(RenderWithin, TheStrokeCacheIsWithinTheBudget) {
+  size_t checked = 0;
+  for (size_t i = 0; i < RF_FIXTURE_COUNT; i++) {
+    Fixture fx(i);
+    SinkRef sink;
+    ReportRef report;
+    RasterRef whole(rf_raster(GSHCPU_FORMAT_RGBA8_STRAIGHT, RF_WIDTH, RF_HEIGHT));
+    GSHSCENE_Target t = target_of(whole.raster, &fx.ctx.target_map);
+    GSHSCENE_Render_Request req = request_of(fx.list, &t, report.report);
+    ASSERT_EQ(gshscene_sink_render(sink.sink, &req), GSHSCENE_OK);
+    uint64_t all = 0;
+    ASSERT_EQ(gshscene_sink_static_bytes(sink.sink, &all), GSHSCENE_OK);
+    if (!all) {
+      continue;
+    }
+    checked++;
+    const size_t budget = (size_t)all * 4u; // its eighth is half of what the render's outlines take
+    GSHSCENE_Sink * within = nullptr;
+    ASSERT_EQ(gshcpu_sink_create_within(nullptr, nullptr, nullptr, budget, &within), GSHCPU_OK);
+    RasterRef part(rf_raster(GSHCPU_FORMAT_RGBA8_STRAIGHT, RF_WIDTH, RF_HEIGHT));
+    GSHSCENE_Target pt = target_of(part.raster, &fx.ctx.target_map);
+    req.target = &pt;
+    ASSERT_EQ(gshscene_sink_render(within, &req), GSHSCENE_OK);
+    uint64_t held = 0;
+    ASSERT_EQ(gshscene_sink_static_bytes(within, &held), GSHSCENE_OK);
+    EXPECT_LE(held, budget / 8u) << RF_FIXTURES[i].name;
+    EXPECT_EQ(part.bytes(), whole.bytes()) << RF_FIXTURES[i].name;
+    ASSERT_EQ(gshscene_sink_destroy(within), GSHSCENE_OK);
+  }
+  EXPECT_GT(checked, 0u) << "no fixture leaves anything in the cache";
 }
 
 /* --- readback (S15) ------------------------------------------------------------------------------------- */

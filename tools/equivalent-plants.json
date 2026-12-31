@@ -2371,7 +2371,7 @@
 "rs-5895-gt",
 "srcl",
 "src/render/sink.c",
-"7879:on > GS",
+"7878:on > GS",
 "on >= GS",
 [
 "testRender_vectors",
@@ -2403,7 +2403,7 @@
 "rs-5927-del",
 "srcl",
 "src/render/sink.c",
-"7914:ops.thread_affine = 0;",
+"7927:ops.thread_affine = 0;",
 ";",
 [
 "testRender_vectors",

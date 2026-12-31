@@ -1181,9 +1181,12 @@ GSHCPU_API GSHCPU_Result gshcpu_sink_create_with_executor(const GSHCPU_Allocator
  * each fill and stroke can touch; a later band passes over those that miss it, so the geometry is mostly made once.  The report is
  * that of one render.
  *
- * The budget bounds the block and that record.  It does not count an item's geometry, which follows the item and not the target
- * (`GSHCPU_Limits.max_points` and its like bound it), nor the stroke cache (`max_cache_bytes`).  With `CALLER_MEMORY` the
- * workspace gshscene_sink_workspace_bytes() asks for is the banded one.
+ * The budget is shared by the block with that record and the stroke cache.  The cache is bounded to an eighth of the budget
+ * (`max_cache_bytes` if that is smaller), and because what its entries have allocated can be twice what it counts, twice that
+ * bound is set aside: the block and the record take what is left, at least three quarters of the budget.  The budget does not
+ * count the geometry of the item being drawn, which follows the item and not the target (`GSHCPU_Limits.max_points` and its
+ * like bound it).  With `CALLER_MEMORY` the size gshscene_sink_workspace_bytes() gives is the banded one, with the
+ * same bands, although such a render does not use the cache.
  *
  * A render is made in one piece, over the budget, where bands would not be the same render: `STRICT` (it stops at a unit, and
  * the target holds the units before it), a cancel token or a `progress` (they count the units of one render); and where a row

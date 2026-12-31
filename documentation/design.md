@@ -1008,9 +1008,14 @@ projective items are never passed over. The first band draws everything, so it m
 
 Drawn in one piece, over the budget: `STRICT` (it stops at a unit with the units before it in the target, which bands do not give), a cancel token
 or `progress` (they count the units of one render, and a cancel leaves a prefix of paint order), a list a row of which takes what the whole does
-(a filter, a projective item: computed over the whole target), and a budget below what does not grow with the rows. The budget does not count an
-item's geometry (the item's size, not the target's) or the stroke cache (`max_cache_bytes`). A cache too small to hold a page's outlines makes a
-stroke that crosses a band's edge again for each band it crosses.
+(a filter, a projective item: computed over the whole target), and a budget below what does not grow with the rows.
+
+The stroke cache is under the budget, because a page of stroked text fills it (up to its 64 MiB default) and it lives as long as the sink. It
+is bounded to an eighth of the budget, or `max_cache_bytes` if that is less. The cache counts the points and subpaths an entry uses, and an
+outline's arrays grow by doubling, so what is allocated can be twice the count: twice the bound is set aside and the block gets the rest, at
+least three quarters. A small cache costs little time within one render, since a later band draws only what reaches it; a stroke that crosses a
+band's edge is made again if it has been dropped. The geometry of the item being drawn is not counted: it follows the item, not the target, and
+is given back when the item is done.
 
 ### Geometry
 

@@ -105241,7 +105241,7 @@
 "rs-5885-and",
 "srcl",
 "src/render/sink.c",
-"7869:&&",
+"7868:&&",
 "||",
 [
 "testRender_vectors",
@@ -105273,7 +105273,7 @@
 "rs-5885-eq",
 "srcl",
 "src/render/sink.c",
-"7869:==",
+"7868:==",
 "!=",
 [
 "testRender_vectors",
@@ -105305,7 +105305,7 @@
 "rs-5886-and",
 "srcl",
 "src/render/sink.c",
-"7870:&&",
+"7869:&&",
 "||",
 [
 "testRender_vectors",
@@ -105337,7 +105337,7 @@
 "rs-5886-eq",
 "srcl",
 "src/render/sink.c",
-"7870:==",
+"7869:==",
 "!=",
 [
 "testRender_vectors",
@@ -105369,7 +105369,7 @@
 "rs-5887-neg",
 "srcl",
 "src/render/sink.c",
-"7871:(executor && executor->start && executor->wait && executor->threads > 1u)",
+"7870:(executor && executor->start && executor->wait && executor->threads > 1u)",
 "(!(executor && executor->start && executor->wait && executor->threads > 1u))",
 [
 "testRender_vectors",
@@ -105401,7 +105401,7 @@
 "rs-5892-and",
 "srcl",
 "src/render/sink.c",
-"7876:&&",
+"7875:&&",
 "||",
 [
 "testRender_vectors",
@@ -105433,7 +105433,7 @@
 "rs-5894-and",
 "srcl",
 "src/render/sink.c",
-"7878:&&",
+"7877:&&",
 "||",
 [
 "testRender_vectors",
@@ -105465,7 +105465,7 @@
 "rs-5894-del",
 "srcl",
 "src/render/sink.c",
-"7878:cs->max_dimension = limits && limits->max_dimension ? limits->max_dimension : GSHCPU_LIMITS_DEFAULT_MAX_DIMENSION;",
+"7877:cs->max_dimension = limits && limits->max_dimension ? limits->max_dimension : GSHCPU_LIMITS_DEFAULT_MAX_DIMENSION;",
 ";",
 [
 "testRender_vectors",
@@ -105497,7 +105497,7 @@
 "rs-5895-neg",
 "srcl",
 "src/render/sink.c",
-"7879:(cs->max_dimension > GSHCPU_MAX_DIMENSION_CEILING)",
+"7878:(cs->max_dimension > GSHCPU_MAX_DIMENSION_CEILING)",
 "(!(cs->max_dimension > GSHCPU_MAX_DIMENSION_CEILING))",
 [
 "testRender_vectors",
@@ -105529,7 +105529,7 @@
 "rs-5898-and",
 "srcl",
 "src/render/sink.c",
-"7882:&&",
+"7881:&&",
 "||",
 [
 "testRender_vectors",
@@ -105561,7 +105561,7 @@
 "rs-5898-del",
 "srcl",
 "src/render/sink.c",
-"7882:cs->max_bytes = limits && limits->max_bytes ? limits->max_bytes : GSHCPU_LIMITS_DEFAULT_MAX_BYTES;",
+"7881:cs->max_bytes = limits && limits->max_bytes ? limits->max_bytes : GSHCPU_LIMITS_DEFAULT_MAX_BYTES;",
 ";",
 [
 "testRender_vectors",
@@ -105593,7 +105593,7 @@
 "rs-5899-and",
 "srcl",
 "src/render/sink.c",
-"7883:&&",
+"7882:&&",
 "||",
 [
 "testRender_vectors",
@@ -105625,7 +105625,7 @@
 "rs-5899-del",
 "srcl",
 "src/render/sink.c",
-"7883:cs->max_deposits = limits && limits->max_deposits ? limits->max_deposits : GSHCPU_LIMITS_DEFAULT_MAX_DEPOSITS;",
+"7882:cs->max_deposits = limits && limits->max_deposits ? limits->max_deposits : GSHCPU_LIMITS_DEFAULT_MAX_DEPOSITS;",
 ";",
 [
 "testRender_vectors",
@@ -105657,7 +105657,7 @@
 "rs-5900-and",
 "srcl",
 "src/render/sink.c",
-"7884:&&",
+"7883:&&",
 "||",
 [
 "testRender_vectors",
@@ -105689,7 +105689,7 @@
 "rs-5902-and",
 "srcl",
 "src/render/sink.c",
-"7886:&&",
+"7885:&&",
 "||",
 [
 "testRender_vectors",
@@ -105721,7 +105721,7 @@
 "rs-5904-and",
 "srcl",
 "src/render/sink.c",
-"7888:&&",
+"7887:&&",
 "||",
 [
 "testRender_vectors",
@@ -105753,7 +105753,7 @@
 "rs-5906-and",
 "srcl",
 "src/render/sink.c",
-"7890:&&",
+"7889:&&",
 "||",
 [
 "testRender_vectors",
@@ -105785,7 +105785,7 @@
 "rs-5906-del",
 "srcl",
 "src/render/sink.c",
-"7890:cs->max_image_work = limits && limits->max_image_work ? limits->max_image_work : GSHCPU_LIMITS_DEFAULT_MAX_IMAGE_WORK;",
+"7889:cs->max_image_work = limits && limits->max_image_work ? limits->max_image_work : GSHCPU_LIMITS_DEFAULT_MAX_IMAGE_WORK;",
 ";",
 [
 "testRender_vectors",
@@ -105817,7 +105817,7 @@
 "rs-5907-and",
 "srcl",
 "src/render/sink.c",
-"7891:&&",
+"7890:&&",
 "||",
 [
 "testRender_vectors",
@@ -105849,7 +105849,7 @@
 "rs-5907-del",
 "srcl",
 "src/render/sink.c",
-"7891:cs->max_pattern_cells = limits && limits->max_pattern_cells ? limits->max_pattern_cells : GSHCPU_LIMITS_DEFAULT_MAX_PATTERN_CELLS;",
+"7890:cs->max_pattern_cells = limits && limits->max_pattern_cells ? limits->max_pattern_cells : GSHCPU_LIMITS_DEFAULT_MAX_PATTERN_CELLS;",
 ";",
 [
 "testRender_vectors",
@@ -105881,7 +105881,7 @@
 "rs-5908-and",
 "srcl",
 "src/render/sink.c",
-"7892:&&",
+"7891:&&",
 "||",
 [
 "testRender_vectors",
@@ -105913,7 +105913,7 @@
 "rs-5908-del",
 "srcl",
 "src/render/sink.c",
-"7892:cs->max_hatch_lines = limits && limits->max_hatch_lines ? limits->max_hatch_lines : GSHCPU_LIMITS_DEFAULT_MAX_HATCH_LINES;",
+"7891:cs->max_hatch_lines = limits && limits->max_hatch_lines ? limits->max_hatch_lines : GSHCPU_LIMITS_DEFAULT_MAX_HATCH_LINES;",
 ";",
 [
 "testRender_vectors",
@@ -105945,7 +105945,7 @@
 "rs-5909-and",
 "srcl",
 "src/render/sink.c",
-"7893:&&",
+"7892:&&",
 "||",
 [
 "testRender_vectors",
@@ -105977,7 +105977,7 @@
 "rs-5909-del",
 "srcl",
 "src/render/sink.c",
-"7893:cs->max_union_tests = limits && limits->max_union_tests ? limits->max_union_tests : GSHCPU_LIMITS_DEFAULT_MAX_UNION_TESTS;",
+"7892:cs->max_union_tests = limits && limits->max_union_tests ? limits->max_union_tests : GSHCPU_LIMITS_DEFAULT_MAX_UNION_TESTS;",
 ";",
 [
 "testRender_vectors",
@@ -106009,7 +106009,7 @@
 "rs-5910-and",
 "srcl",
 "src/render/sink.c",
-"7894:&&",
+"7893:&&",
 "||",
 [
 "testRender_vectors",
@@ -106041,7 +106041,7 @@
 "rs-5910-del",
 "srcl",
 "src/render/sink.c",
-"7894:cs->max_union_pieces = limits && limits->max_union_pieces ? limits->max_union_pieces : GSHCPU_LIMITS_DEFAULT_MAX_UNION_PIECES;",
+"7893:cs->max_union_pieces = limits && limits->max_union_pieces ? limits->max_union_pieces : GSHCPU_LIMITS_DEFAULT_MAX_UNION_PIECES;",
 ";",
 [
 "testRender_vectors",
@@ -106073,7 +106073,7 @@
 "rs-5911-and",
 "srcl",
 "src/render/sink.c",
-"7895:&&",
+"7894:&&",
 "||",
 [
 "testRender_vectors",
@@ -106105,7 +106105,7 @@
 "rs-5911-del",
 "srcl",
 "src/render/sink.c",
-"7895:cs->union_members = scene_limits && scene_limits->max_clip_members ? scene_limits->max_clip_members : GSHSCENE_LIMITS_DEFAULT_MAX_CLIP_MEMBERS;",
+"7894:cs->union_members = scene_limits && scene_limits->max_clip_members ? scene_limits->max_clip_members : GSHSCENE_LIMITS_DEFAULT_MAX_CLIP_MEMBERS;",
 ";",
 [
 "testRender_vectors",
@@ -106137,7 +106137,7 @@
 "rs-5912-del",
 "srcl",
 "src/render/sink.c",
-"7896:gshgeom_limits_default(&cs->geometry);",
+"7895:gshgeom_limits_default(&cs->geometry);",
 ";",
 [
 "testRender_vectors",
@@ -106169,7 +106169,7 @@
 "rs-5913-and",
 "srcl",
 "src/render/sink.c",
-"7897:&&",
+"7896:&&",
 "||",
 [
 "testRender_vectors",
@@ -106201,7 +106201,7 @@
 "rs-5913-neg",
 "srcl",
 "src/render/sink.c",
-"7897:(limits && limits->max_points)",
+"7896:(limits && limits->max_points)",
 "(!(limits && limits->max_points))",
 [
 "testRender_vectors",
@@ -106233,7 +106233,7 @@
 "rs-5914-del",
 "srcl",
 "src/render/sink.c",
-"7898:cs->geometry.max_points = limits->max_points;",
+"7897:cs->geometry.max_points = limits->max_points;",
 ";",
 [
 "testRender_vectors",
@@ -106265,7 +106265,7 @@
 "rs-5916-neg",
 "srcl",
 "src/render/sink.c",
-"7900:(limits)",
+"7899:(limits)",
 "(!(limits))",
 [
 "testRender_vectors",
@@ -106297,7 +106297,7 @@
 "rs-5917-del",
 "srcl",
 "src/render/sink.c",
-"7901:cs->geometry.max_dash_steps = limits->max_dash_steps;",
+"7900:cs->geometry.max_dash_steps = limits->max_dash_steps;",
 ";",
 [
 "testRender_vectors",

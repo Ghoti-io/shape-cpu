@@ -78,7 +78,7 @@ typedef struct Cpu_Sink {
   size_t elements;                  /* the most path elements a stored resource may hold: SC11's term */
   uint64_t max_area_pixel_work;     /* IC9: the most texels and cells one pixel of AREA visits */
   uint64_t max_image_work;          /* IC9: the most one image item visits over the whole render */
-  size_t draw_budget;               /* the most the working block takes, by drawing in bands; 0: draw whole */
+  size_t draw_budget;               /* the most the block takes: the caller's budget less the cache's share; 0: draw whole */
   /* The band being drawn (a render in bands; NULL, NULL and 0 otherwise). Here and not in the Run, whose size is part of
    * what a render of one piece takes. */
   int64_t * band_rows;       /* two for each unit: the device rows a fill or a stroke of it can touch */
@@ -7862,7 +7862,6 @@ static GSHCPU_Result sink_make(const GSHCPU_Allocator * alloc, const GSHSCENE_Li
     return GSHCPU_ERR_OOM;
   }
   cs->alloc = *alloc;
-  cs->draw_budget = draw_budget;
   cs->observer = observer;
   cs->observer_ctx = observer_ctx;
   cs->tiers = tiers;
@@ -7903,7 +7902,21 @@ static GSHCPU_Result sink_make(const GSHCPU_Allocator * alloc, const GSHSCENE_Li
       cs->geometry.max_work = limits->max_work;
     }
   }
-  GSHCPU_Result cr = gshcpu_stroke_cache_create(&cs->alloc, limits ? limits->max_cache_bytes : 0, cs->counters, &cs->cache);
+  uint64_t cache_bytes = limits ? limits->max_cache_bytes : 0;
+  if (draw_budget) {
+    /* The budget is the block's and the cache's together.  The cache counts what its entries use; what they have allocated can
+     * be twice that (an outline's arrays grow by doubling), so an eighth of the budget is accounted and a quarter set aside. */
+    const uint64_t most = draw_budget / 8u ? draw_budget / 8u : 1u;
+    if (!cache_bytes) {
+      cache_bytes = GSHCPU_LIMITS_DEFAULT_MAX_CACHE_BYTES;
+    }
+    if (cache_bytes > most) {
+      cache_bytes = most;
+    }
+    const size_t set_aside = 2u * (size_t)cache_bytes;
+    cs->draw_budget = draw_budget > set_aside ? draw_budget - set_aside : 1u; /* not 0, which is no budget */
+  }
+  GSHCPU_Result cr = gshcpu_stroke_cache_create(&cs->alloc, cache_bytes, cs->counters, &cs->cache);
   if (cr != GSHCPU_OK) {
     alloc->free_fn(alloc->ctx, cs);
     return cr;
