@@ -78,6 +78,12 @@ typedef struct Cpu_Sink {
   size_t elements;                  /* the most path elements a stored resource may hold: SC11's term */
   uint64_t max_area_pixel_work;     /* IC9: the most texels and cells one pixel of AREA visits */
   uint64_t max_image_work;          /* IC9: the most one image item visits over the whole render */
+  size_t draw_budget;               /* the most the working block takes, by drawing in bands; 0: draw whole */
+  /* The band being drawn (a render in bands; NULL, NULL and 0 otherwise). Here and not in the Run, whose size is part of
+   * what a render of one piece takes. */
+  int64_t * band_rows;       /* two for each unit: the device rows a fill or a stroke of it can touch */
+  const size_t * band_chain; /* the chain of the unit of the list being drawn, as the walk gives it */
+  int band_later;            /* a band below the first: the report is written, and an item that misses it is passed over */
   uint64_t max_pattern_cells;       /* PC8: the most copies of one use of a pattern, summed over the nesting */
   uint64_t max_hatch_lines;         /* HX12: the most lines of one hatch fill */
   uint64_t max_union_tests;         /* CU19: the most box comparisons of the predicate over all the union pushes of a render */
@@ -328,7 +334,22 @@ typedef struct Run {
   size_t done;
   size_t groups_open;
   uint64_t work;
+  /* A render in bands (documentation/design.md, "Drawing within a budget"); all zero in a render of one piece. */
 } Run;
+
+/** Note the rows the unit of the list being drawn can touch, over the whole render; not a unit of a mask or of a tile. */
+static void record_rows(Run * run, const size_t * chain, int64_t y0, int64_t y1) {
+  if (run->cs->band_rows && chain == run->cs->band_chain) {
+    run->cs->band_rows[2u * run->processed] = y0;
+    run->cs->band_rows[2u * run->processed + 1u] = y1;
+  }
+}
+
+/** Whether the unit of the list being drawn is known to touch no row of this band. */
+static int misses_band(const Run * run, const size_t * chain) {
+  return run->cs->band_later && chain == run->cs->band_chain &&
+      (run->cs->band_rows[2u * run->processed] >= run->layout.region.y1 || run->cs->band_rows[2u * run->processed + 1u] <= run->layout.region.y0);
+}
 
 /**
  * One pass of a pattern's tile (PC2): the lattice picture of one use drawn into a layer, and what the pass keeps while it draws the
@@ -1958,6 +1979,71 @@ static GSHCPU_Result measure_items(const Cpu_Sink * cs, const GSHSCENE_List * li
   return GSHCPU_OK;
 }
 
+/** How a render is cut into bands: `rows` is 0 for a render of one piece, and `record` is then 0. */
+typedef struct Bands {
+  int64_t rows;          /* the height of each band but the last */
+  size_t record;         /* bytes of the record of the units, before the block */
+  Layout L;              /* the first band's layout, whose block no other band's passes */
+  Mask_Layout M;
+  Gen_Layout G;
+} Bands;
+
+/** The target of @p request with its damage set to the rows [@p y, @p y + @p rows) of @p region. */
+static GSHSCENE_Target band_target(const GSHSCENE_Target * target, const GSHCPU_Rect * region, int64_t y, int64_t rows, GSHSCENE_Rect * damage) {
+  GSHSCENE_Target t = *target;
+  damage->x0 = region->x0;
+  damage->x1 = region->x1;
+  damage->y0 = y;
+  damage->y1 = region->y1 - y > rows ? y + rows : region->y1;
+  t.damage = damage;
+  return t;
+}
+
+/**
+ * The bands of @p request, whose layout in one piece is @p whole: none when the sink has no budget, the block is within it, what the
+ * request asks cannot be kept in bands, or one row takes more than the budget (a filter or a projective item, which the whole target
+ * is computed for, or a budget smaller than the tables).
+ */
+static GSHCPU_Result bands_of(const Cpu_Sink * cs, const GSHSCENE_Render_Request * request, const Layout * whole, Bands * out) {
+  memset(out, 0, sizeof *out);
+  const int64_t height = whole->region.y1 - whole->region.y0;
+  if (!cs->draw_budget || whole->fixed <= cs->draw_budget || height < 2 || whole->region.x1 <= whole->region.x0 ||
+      (request->flags & GSHSCENE_RENDER_STRICT) || request->cancel || request->progress || cs->observer) {
+    return GSHCPU_OK;
+  }
+  const size_t record = align_up(mul3(gshscene_list_expansion(request->list), 2u * sizeof(int64_t), 1));
+  if (record >= cs->draw_budget) {
+    return GSHCPU_OK;
+  }
+  /* The block grows with the rows: the most rows within the budget, by halving. */
+  int64_t low = 0, high = height - 1;
+  while (low < high) {
+    const int64_t rows = low + (high - low + 1) / 2;
+    Layout L;
+    Mask_Layout M;
+    Gen_Layout G;
+    GSHSCENE_Rect damage;
+    const GSHSCENE_Target t = band_target(request->target, &whole->region, whole->region.y0, rows, &damage);
+    const GSHCPU_Result r = layout(cs, request->list, &t, &L, &M, &G, request);
+    if (r != GSHCPU_OK) {
+      return r;
+    }
+    if (L.fixed <= cs->draw_budget - record) {
+      low = rows;
+      out->L = L;
+      out->M = M;
+      out->G = G;
+    } else {
+      high = rows - 1;
+    }
+  }
+  if (low) {
+    out->rows = low;
+    out->record = record;
+  }
+  return GSHCPU_OK;
+}
+
 /**
  * The workspace (S9): the fixed block and the most any item's geometry takes.  A render's own sizing
  * (`CALLER_MEMORY` in the flags) allocates nothing, not even to size itself: it measures inside the caller's
@@ -1973,6 +2059,18 @@ static GSHCPU_Result need_of(const Cpu_Sink * cs, const GSHSCENE_Render_Request 
   if (r != GSHCPU_OK) {
     return r;
   }
+  /* Drawn in bands, the block is a band's, and the record of the units is before it.  The items are measured against the whole
+   * target, which takes no less than any band of it. */
+  Bands bands;
+  r = bands_of(cs, request, &L, &bands);
+  if (r != GSHCPU_OK) {
+    return r;
+  }
+  if (bands.rows) {
+    L = bands.L;
+    M = bands.M;
+    G = bands.G;
+  }
   size_t peak = 0;
   GSHCPU_Arena arena;
   if (request->flags & GSHSCENE_RENDER_CALLER_MEMORY) {
@@ -1985,7 +2083,7 @@ static GSHCPU_Result need_of(const Cpu_Sink * cs, const GSHSCENE_Render_Request 
     gshcpu_render_arena_init(&arena, base + L.at_items, request->workspace_bytes - L.fixed);
     r = measure_items(cs, request->list, request->target, &L, &M, base, &arena, &peak);
     if (r == GSHCPU_OK) {
-      return gcu_safe_add_size(L.fixed, peak, out) ? GSHCPU_OK : GSHCPU_ERR_LIMIT;
+      return gcu_safe_add_size(L.fixed, peak, out) && gcu_safe_add_size(*out, bands.record, out) ? GSHCPU_OK : GSHCPU_ERR_LIMIT;
     }
     if (r != GSHCPU_ERR_OOM) {
       return r;
@@ -2005,7 +2103,7 @@ static GSHCPU_Result need_of(const Cpu_Sink * cs, const GSHSCENE_Render_Request 
   if (r != GSHCPU_OK) {
     return r;
   }
-  return gcu_safe_add_size(L.fixed, peak, out) ? GSHCPU_OK : GSHCPU_ERR_LIMIT;
+  return gcu_safe_add_size(L.fixed, peak, out) && gcu_safe_add_size(*out, bands.record, out) ? GSHCPU_OK : GSHCPU_ERR_LIMIT;
 }
 
 /* --- the operations ----------------------------------------------------------------------------- */
@@ -2163,10 +2261,11 @@ static GSHSCENE_Result op_workspace_bytes(void * impl, const GSHSCENE_Render_Req
 
 /** Refused while drawing (S6): the entry; under strict the render stops here, else the item's block is skipped. */
 static GSHSCENE_Result refuse_as(Run * run, const GSHSCENE_Item * item, const size_t * chain, size_t count, GSHSCENE_Reason reason) {
+  record_rows(run, chain, 0, 0);
   if (cur_pat(run)) {
     return GSHSCENE_ERR_LIMIT; /* PC8: inside a tile the sink's limit refuses the use that is painted with the pattern, not the unit */
   }
-  GSHSCENE_Result r = gshscene_job_report(run->job, GSHSCENE_ENTRY_REFUSED, reason, chain, count);
+  GSHSCENE_Result r = run->cs->band_later ? GSHSCENE_OK : gshscene_job_report(run->job, GSHSCENE_ENTRY_REFUSED, reason, chain, count);
   if (r != GSHSCENE_OK) {
     return r;
   }
@@ -3075,7 +3174,7 @@ static GSHSCENE_Result shape(Run * run, const GSHSCENE_Item * item, const size_t
     if (!g.notes[i].entry_class) {
       continue;
     }
-    GSHSCENE_Result e = gshscene_job_report_glyph(run->job, (GSHSCENE_Entry_Class)g.notes[i].entry_class,
+    GSHSCENE_Result e = run->cs->band_later ? GSHSCENE_OK : gshscene_job_report_glyph(run->job, (GSHSCENE_Entry_Class)g.notes[i].entry_class,
         (GSHSCENE_Reason)g.notes[i].reason, chain, count, i);
     if (e == GSHSCENE_OK && g.notes[i].entry_class == GSHSCENE_ENTRY_REFUSED &&
         (run->request->flags & GSHSCENE_RENDER_STRICT)) {
@@ -3180,6 +3279,9 @@ static GSHSCENE_Result fill(Run * run, const GSHSCENE_Item * item, const size_t 
   Span_Paint sp = {item, chain, count, frame, {0}, 0};
   GSHSCENE_Result r = shape(run, item, chain, count, reach_of(run, frame->clip_base, run->clip_count),
       whole_reach_of(run, frame->clip_base, run->clip_count), run->coverage, &rect, &whole, &sp);
+  if (r == GSHSCENE_OK) {
+    record_rows(run, chain, whole.y0, whole.y1);
+  }
   if (sp.taken) {
     return r; /* painted as it was swept, or refused by its paint */
   }
@@ -3309,7 +3411,7 @@ static uint64_t expansion_work(const Run * run, const GSHSCENE_Item * item, cons
 static GSHSCENE_Result report_run_notes(Run * run, const GSHCPU_Stroke * s, const size_t * chain, size_t count) {
   for (size_t i = 0; i < s->note_count; i++) {
     const GSHCPU_Run_Note * n = &s->notes[i];
-    GSHSCENE_Result e = gshscene_job_report_glyph(
+    GSHSCENE_Result e = run->cs->band_later ? GSHSCENE_OK : gshscene_job_report_glyph(
         run->job, (GSHSCENE_Entry_Class)n->entry_class, (GSHSCENE_Reason)n->reason, chain, count, (size_t)n->index);
     if (e == GSHSCENE_OK && n->entry_class == GSHSCENE_ENTRY_REFUSED && (run->request->flags & GSHSCENE_RENDER_STRICT)) {
       memcpy(run->stop, chain, count * sizeof *chain);
@@ -3362,6 +3464,7 @@ static GSHSCENE_Result stroke_item(Run * run, const GSHSCENE_Item * item, const 
   }
   if (!s.drawn) {
     gshcpu_render_stroke_close(cache, &s);
+    record_rows(run, chain, 0, 0);
     return GSHSCENE_OK; /* an EMPTY or NOT_INVERTIBLE outline (a run of no outlines): the notes are reported, nothing is drawn */
   }
   run->work += expansion_work(run, item, &s);
@@ -3369,6 +3472,10 @@ static GSHSCENE_Result stroke_item(Run * run, const GSHSCENE_Item * item, const 
   GSHCPU_Rect wreach = whole_reach_of(run, frame->clip_base, run->clip_count);
   GSHCPU_Rect rect;
   GSHCPU_Rect whole;
+  if (run->cs->band_rows) {
+    gshcpu_render_stroke_rects(&s, reach, wreach, &rect, &whole);
+    record_rows(run, chain, whole.y0, whole.y1);
+  }
   uint64_t cells = 0;
   GSHCPU_Result r;
   uint8_t * cov = run->coverage;
@@ -4312,7 +4419,7 @@ static GSHSCENE_Result union_report_glyphs(Run * run, const GSHSCENE_Item * item
         if (!g.notes[gi].entry_class) {
           continue;
         }
-        e = gshscene_job_report_part(run->job, (GSHSCENE_Entry_Class)g.notes[gi].entry_class, (GSHSCENE_Reason)g.notes[gi].reason,
+        e = run->cs->band_later ? GSHSCENE_OK : gshscene_job_report_part(run->job, (GSHSCENE_Entry_Class)g.notes[gi].entry_class, (GSHSCENE_Reason)g.notes[gi].reason,
             chain, count, gi, code);
         if (e == GSHSCENE_OK && g.notes[gi].entry_class == GSHSCENE_ENTRY_REFUSED &&
             (run->request->flags & GSHSCENE_RENDER_STRICT)) {
@@ -7323,6 +7430,9 @@ static GSHSCENE_Result unit(Run * run, const GSHSCENE_Item * item, const size_t 
   switch (item->kind) {
     case GSHSCENE_ITEM_FILL: {
       GSHSCENE_Item hatched;
+      if (misses_band(run, chain)) {
+        return GSHSCENE_OK;
+      }
       if (hatch_fill_item(item, &hatched)) {
         /* HX13: drawn as a stroke of its lines; the chain, the clips and the layer are the fill's. */
         return cur_pat(run) ? pat_stroke(run, &hatched, chain, count) : stroke(run, &hatched, chain, count);
@@ -7330,6 +7440,9 @@ static GSHSCENE_Result unit(Run * run, const GSHSCENE_Item * item, const size_t 
       return cur_pat(run) ? pat_fill(run, item, chain, count) : fill(run, item, chain, count);
     }
     case GSHSCENE_ITEM_STROKE:
+      if (misses_band(run, chain)) {
+        return GSHSCENE_OK;
+      }
       return cur_pat(run) ? pat_stroke(run, item, chain, count) : stroke(run, item, chain, count);
     case GSHSCENE_ITEM_CLIP_PUSH:
       return cur_pat(run) ? pat_clip_push(run, item, chain, count) : clip_push(run, item, chain, count);
@@ -7381,8 +7494,8 @@ static const char * reason_of(GSHSCENE_Result result) {
   }
 }
 
-/** Write what is done (the prefix), hand the result to the contract, free the memory. */
-static void finish(Run * run, GSHSCENE_Result result, void * memory) {
+/** Write what is done (the prefix) of a band or of the whole render; the result, which the batch may still change. */
+static GSHSCENE_Result finish(Run * run, GSHSCENE_Result result) {
   Cpu_Sink * cs = run->cs;
   if (run->batch) {
     /* The strokes queued are drawn, whatever stopped the render: they are the prefix it reports as done. */
@@ -7418,43 +7531,21 @@ static void finish(Run * run, GSHSCENE_Result result, void * memory) {
           (size_t)(d.x1 - d.x0));
     }
   }
-  GSHSCENE_Job * job = run->job;
-  gshscene_job_set_frame_bytes(job, run->layout.fixed);
-  gshscene_job_complete(job, result, run->stop, run->stop_count, result == GSHSCENE_OK ? NULL : reason_of(result));
-  if (memory) {
-    cs->alloc.free_fn(cs->alloc.ctx, memory);
-  }
+  return result;
 }
 
-static GSHSCENE_Result op_begin(void * impl, GSHSCENE_Job * job) {
-  Cpu_Sink * cs = impl;
+/**
+ * Draw the units of the list into the region @p L lays out, with the block at @p raw.  @p rows and @p later are a banded render's
+ * (NULL and 0 for one piece).  The result and, in @p stopped, the run that holds where it stopped.
+ */
+static GSHSCENE_Result draw(Cpu_Sink * cs, GSHSCENE_Job * job, const Layout * layout_of, const Mask_Layout * mask_of, const Gen_Layout * gen_of,
+    unsigned char * raw, size_t raw_bytes, int64_t * rows, int later, Run ** stopped) {
   const GSHSCENE_Render_Request * request = gshscene_job_request(job);
   const GSHSCENE_Target * target = request->target;
-  if ((request->flags & GSHSCENE_RENDER_CALLER_MEMORY) == 0) {
-    gshcpu_stroke_cache_begin_render(cs->cache); /* what this render keeps is not evicted for what it keeps later (SC7) */
-  }
-  Layout L;
-  Mask_Layout M;
-  Gen_Layout G;
-  GSHCPU_Result lr = layout(cs, request->list, target, &L, &M, &G, request);
-  if (lr != GSHCPU_OK) {
-    return scene_result(lr);
-  }
-  void * memory = NULL;
-  unsigned char * raw;
-  size_t raw_bytes;
-  int caller = (request->flags & GSHSCENE_RENDER_CALLER_MEMORY) != 0;
-  if (caller) {
-    raw = request->workspace; /* the contract layer has checked it holds the need */
-    raw_bytes = request->workspace_bytes;
-  } else {
-    memory = cs->alloc.malloc_fn(cs->alloc.ctx, L.fixed);
-    if (!memory) {
-      return GSHSCENE_ERR_OOM;
-    }
-    raw = memory;
-    raw_bytes = L.fixed;
-  }
+  const int caller = (request->flags & GSHSCENE_RENDER_CALLER_MEMORY) != 0;
+  const Layout L = *layout_of;
+  const Mask_Layout M = *mask_of;
+  const Gen_Layout G = *gen_of;
   unsigned char * base = (unsigned char *)(((uintptr_t)raw + (CARVE_ALIGN - 1u)) & ~(uintptr_t)(CARVE_ALIGN - 1u));
   Run * run = (Run *)(void *)base;
   memset(run, 0, sizeof *run);
@@ -7462,6 +7553,8 @@ static GSHSCENE_Result op_begin(void * impl, GSHSCENE_Job * job) {
   run->job = job;
   run->request = request;
   run->layout = L;
+  cs->band_rows = rows;
+  cs->band_later = later;
   run->raster = target->surface;
   run->format = gshcpu_format_of(run->raster);
   run->pixels = gimg_raster_pixels(run->raster);
@@ -7557,9 +7650,6 @@ static GSHSCENE_Result op_begin(void * impl, GSHSCENE_Job * job) {
   }
   if (gshscene_expansion_init(&run->walk, request->list, base + L.at_walk, L.walk) != GSHSCENE_OK ||
       gshscene_list_foreground(request->list, &run->foreground) != GSHSCENE_OK) {
-    if (memory) {
-      cs->alloc.free_fn(cs->alloc.ctx, memory);
-    }
     return GSHSCENE_ERR_INTERNAL;
   }
   run->palette = gshscene_list_palette(request->list);
@@ -7590,8 +7680,10 @@ static GSHSCENE_Result op_begin(void * impl, GSHSCENE_Job * job) {
   const GSHSCENE_Item * item;
   const size_t * chain;
   size_t count;
+  *stopped = run;
   while (gshscene_expansion_next(&run->walk, &item, &chain, &count)) {
     run->work = 0;
+    cs->band_chain = chain;
     GSHSCENE_Result r = unit(run, item, chain, count);
     gshscene_job_work(job, run->work);
     if (r != GSHSCENE_OK) {
@@ -7599,19 +7691,99 @@ static GSHSCENE_Result op_begin(void * impl, GSHSCENE_Job * job) {
         memcpy(run->stop, chain, count * sizeof *chain);
         run->stop_count = count;
       }
-      finish(run, r, memory);
-      return GSHSCENE_OK;
+      return finish(run, r);
     }
     run->processed++;
     if (run->groups_open == 0) {
       run->done = run->processed;
     }
     if (gshscene_job_unit(job, run->processed, run->done)) {
-      finish(run, GSHSCENE_ERR_CANCELLED, memory);
-      return GSHSCENE_OK;
+      return finish(run, GSHSCENE_ERR_CANCELLED);
     }
   }
-  finish(run, GSHSCENE_OK, memory);
+  return finish(run, GSHSCENE_OK);
+}
+
+static GSHSCENE_Result op_begin(void * impl, GSHSCENE_Job * job) {
+  Cpu_Sink * cs = impl;
+  const GSHSCENE_Render_Request * request = gshscene_job_request(job);
+  const GSHSCENE_Target * target = request->target;
+  const int caller = (request->flags & GSHSCENE_RENDER_CALLER_MEMORY) != 0;
+  if (!caller) {
+    gshcpu_stroke_cache_begin_render(cs->cache); /* what this render keeps is not evicted for what it keeps later (SC7) */
+  }
+  Layout L;
+  Mask_Layout M;
+  Gen_Layout G;
+  GSHCPU_Result lr = layout(cs, request->list, target, &L, &M, &G, request);
+  if (lr != GSHCPU_OK) {
+    return scene_result(lr);
+  }
+  Bands bands;
+  lr = bands_of(cs, request, &L, &bands);
+  if (lr != GSHCPU_OK) {
+    return scene_result(lr);
+  }
+  const GSHCPU_Rect region = L.region;
+  const size_t fixed = bands.rows ? bands.L.fixed : L.fixed;
+  void * memory = NULL;
+  unsigned char * raw;
+  size_t raw_bytes;
+  if (caller) {
+    raw = request->workspace; /* the contract layer has checked it holds the need */
+    raw_bytes = request->workspace_bytes;
+  } else {
+    memory = cs->alloc.malloc_fn(cs->alloc.ctx, bands.record + fixed);
+    if (!memory) {
+      return GSHSCENE_ERR_OOM;
+    }
+    raw = memory;
+    raw_bytes = bands.record + fixed;
+  }
+  int64_t * rows = NULL;
+  if (bands.rows) {
+    /* The record is before the block, aligned: the block keeps its own room to align itself. */
+    const size_t skew = (size_t)(-(uintptr_t)raw & (CARVE_ALIGN - 1u));
+    rows = (int64_t *)(void *)(raw + skew);
+    for (size_t i = 0; i < gshscene_list_expansion(request->list); i++) {
+      rows[2u * i] = INT64_MIN; /* not known: the unit is drawn */
+      rows[2u * i + 1u] = INT64_MAX;
+    }
+    raw += bands.record;
+    raw_bytes -= bands.record;
+  }
+  Run * run = NULL;
+  GSHSCENE_Result result = GSHSCENE_OK;
+  size_t drawn = 0;
+  if (!bands.rows) {
+    result = draw(cs, job, &L, &M, &G, raw, raw_bytes, NULL, 0, &run);
+    drawn = 1;
+  } else {
+    for (int64_t y = region.y0; result == GSHSCENE_OK && y < region.y1; y += bands.rows, drawn++) {
+      GSHSCENE_Rect damage;
+      const GSHSCENE_Target t = band_target(target, &region, y, bands.rows, &damage);
+      /* The layout takes scratch from the caller's memory too: it is given the room after the record. */
+      GSHSCENE_Render_Request sizing = *request;
+      if (caller) {
+        sizing.workspace = raw;
+        sizing.workspace_bytes = raw_bytes;
+      }
+      lr = layout(cs, request->list, &t, &L, &M, &G, &sizing);
+      result = lr != GSHCPU_OK ? scene_result(lr) : draw(cs, job, &L, &M, &G, raw, raw_bytes, rows, y != region.y0, &run);
+    }
+  }
+  gshscene_job_set_frame_bytes(job, bands.record + fixed);
+  gshscene_job_set_impl_value(job, drawn);
+  if (!run) {
+    if (memory) {
+      cs->alloc.free_fn(cs->alloc.ctx, memory);
+    }
+    return result;
+  }
+  gshscene_job_complete(job, result, run->stop, run->stop_count, result == GSHSCENE_OK ? NULL : reason_of(result));
+  if (memory) {
+    cs->alloc.free_fn(cs->alloc.ctx, memory);
+  }
   return GSHSCENE_OK;
 }
 
@@ -7659,7 +7831,7 @@ int gshcpu_sink_is(const GSHSCENE_Sink * sink) {
 }
 
 static GSHCPU_Result sink_make(const GSHCPU_Allocator * alloc, const GSHSCENE_Limits * scene_limits, const GSHCPU_Limits * limits,
-    unsigned tiers, GSHCPU_Render_Counters * counters, GSHCPU_Render_Observer observer, void * observer_ctx,
+    size_t draw_budget, unsigned tiers, GSHCPU_Render_Counters * counters, GSHCPU_Render_Observer observer, void * observer_ctx,
     const GSHCPU_Executor * executor, GSHSCENE_Sink ** out) {
   if (!out) {
     return GSHCPU_ERR_INVALID;
@@ -7690,6 +7862,7 @@ static GSHCPU_Result sink_make(const GSHCPU_Allocator * alloc, const GSHSCENE_Li
     return GSHCPU_ERR_OOM;
   }
   cs->alloc = *alloc;
+  cs->draw_budget = draw_budget;
   cs->observer = observer;
   cs->observer_ctx = observer_ctx;
   cs->tiers = tiers;
@@ -7757,21 +7930,26 @@ static GSHCPU_Result sink_make(const GSHCPU_Allocator * alloc, const GSHSCENE_Li
   return GSHCPU_OK;
 }
 
+GSHCPU_Result gshcpu_sink_create_within(const GSHCPU_Allocator * alloc, const GSHSCENE_Limits * scene_limits,
+    const GSHCPU_Limits * limits, size_t draw_budget, GSHSCENE_Sink ** out) {
+  return sink_make(alloc, scene_limits, limits, draw_budget, GSHCPU_RENDER_TIERS_ALL, NULL, NULL, NULL, NULL, out);
+}
+
 GSHCPU_Result gshcpu_render_sink_create_tiered(const GSHCPU_Allocator * alloc, const GSHSCENE_Limits * scene_limits,
     const GSHCPU_Limits * limits, unsigned tiers, GSHCPU_Render_Counters * counters, GSHCPU_Render_Observer observer,
     void * observer_ctx, GSHSCENE_Sink ** out) {
-  return sink_make(alloc, scene_limits, limits, tiers, counters, observer, observer_ctx, NULL, out);
+  return sink_make(alloc, scene_limits, limits, 0, tiers, counters, observer, observer_ctx, NULL, out);
 }
 
 GSHCPU_Result gshcpu_render_sink_create_with_executor(const GSHCPU_Allocator * alloc, const GSHSCENE_Limits * scene_limits,
     const GSHCPU_Limits * limits, unsigned tiers, GSHCPU_Render_Counters * counters, const GSHCPU_Executor * executor,
     GSHSCENE_Sink ** out) {
-  return sink_make(alloc, scene_limits, limits, tiers, counters, NULL, NULL, executor, out);
+  return sink_make(alloc, scene_limits, limits, 0, tiers, counters, NULL, NULL, executor, out);
 }
 
 GSHCPU_Result gshcpu_sink_create_with_executor(const GSHCPU_Allocator * alloc, const GSHSCENE_Limits * scene_limits,
     const GSHCPU_Limits * limits, const GSHCPU_Executor * executor, GSHSCENE_Sink ** out) {
-  return sink_make(alloc, scene_limits, limits, GSHCPU_RENDER_TIERS_ALL, NULL, NULL, NULL, executor, out);
+  return sink_make(alloc, scene_limits, limits, 0, GSHCPU_RENDER_TIERS_ALL, NULL, NULL, NULL, executor, out);
 }
 
 GSHCPU_Result gshcpu_render_sink_create_observed(const GSHCPU_Allocator * alloc, const GSHSCENE_Limits * scene_limits,

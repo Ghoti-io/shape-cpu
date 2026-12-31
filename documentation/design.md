@@ -993,6 +993,25 @@ empty list touches none of the block and a small item on a large target its own
 pixels (`RenderMemory.ARenderTouchesThePixelsItsUnitsReachNotTheRegion` counts
 the bytes of a workspace a render writes).
 
+### Drawing within a budget
+
+A sink made by `gshcpu_sink_create_within` keeps its block within a budget: where the block of a render would pass it, the render is made in
+horizontal bands, top to bottom, and each band is a render whose damage is its rows, so S4 is what says the pixels are the same. The bands are
+full width, one block serves them all, and the root's rows are read from the target and written back by their own band only.
+
+The loop is inside the sink, not a caller's loop over damage rectangles, for the cost. Geometry is the expensive part of a page of text (a
+synthetic bold face is a stroke of every glyph), and a caller's loop makes all of it again for every band, and again for every size it asks
+`gshscene_sink_workspace_bytes` about: a page of a long document took five times as long that way. The sink sizes a band from the layout alone,
+which reads no geometry, and in the first band notes for each fill and stroke of the list the device rows it can touch over the whole render (two
+`int64` a unit, within the budget); a later band passes over a fill or a stroke that misses it. Clip and group pushes, instances, masks, tiles and
+projective items are never passed over. The first band draws everything, so it meets every refusal, and the later bands write no report entry.
+
+Drawn in one piece, over the budget: `STRICT` (it stops at a unit with the units before it in the target, which bands do not give), a cancel token
+or `progress` (they count the units of one render, and a cancel leaves a prefix of paint order), a list a row of which takes what the whole does
+(a filter, a projective item: computed over the whole target), and a budget below what does not grow with the rows. The budget does not count an
+item's geometry (the item's size, not the target's) or the stroke cache (`max_cache_bytes`). A cache too small to hold a page's outlines makes a
+stroke that crosses a band's edge again for each band it crosses.
+
 ### Geometry
 
 The maps are composed root to leaf with `gshgeom_map_compose_chain` (the

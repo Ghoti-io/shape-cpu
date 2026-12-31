@@ -488,6 +488,83 @@ TEST(RenderDamage, ADamageOutsideTheExtentDrawsNothing) {
   EXPECT_EQ(report.summary().units_done, gshscene_list_expansion(fx.list));
 }
 
+/* --- drawing within a budget ----------------------------------------------------------------------------- */
+
+namespace {
+
+/** A render of @p req on a sink of its own with @p budget: the result, the pixels already in the target; the bands it took. */
+size_t drawn_within(size_t budget, const GSHSCENE_Render_Request & req, uint64_t * frame_bytes) {
+  GSHSCENE_Sink * sink = nullptr;
+  EXPECT_EQ(gshcpu_sink_create_within(nullptr, nullptr, nullptr, budget, &sink), GSHCPU_OK);
+  GSHSCENE_Job job{};
+  EXPECT_EQ(gshscene_sink_begin(sink, &req, &job), GSHSCENE_OK);
+  EXPECT_EQ(gshscene_sink_wait(sink, &job), GSHSCENE_OK);
+  GSHSCENE_Report_Summary sum{};
+  EXPECT_EQ(gshscene_report_summary(req.report, &sum), GSHSCENE_OK);
+  if (frame_bytes) {
+    *frame_bytes = sum.frame_bytes;
+  }
+  const size_t bands = (size_t)gshscene_job_impl_value(&job);
+  EXPECT_EQ(gshscene_sink_destroy(sink), GSHSCENE_OK);
+  return bands;
+}
+
+} // namespace
+
+// Every fixture on every format, under budgets from a row or two to all but the whole, with the sink's memory and with the caller's: the
+// pixels and the report's refusals are those of the render in one piece, and a banded block is within the budget. A list one row of which
+// takes what the whole does (a filter) is drawn in one piece.
+TEST(RenderWithin, BandsWriteWhatTheWholeRenderWrites) {
+  size_t banded = 0, one = 0;
+  for (size_t i = 0; i < RF_FIXTURE_COUNT; i++) {
+    Fixture fx(i);
+    for (GSHCPU_Format format : RF_FORMATS) {
+      SinkRef sink;
+      ReportRef report;
+      RasterRef whole(rf_raster(format, RF_WIDTH, RF_HEIGHT));
+      GSHSCENE_Target t = target_of(whole.raster, &fx.ctx.target_map);
+      GSHSCENE_Render_Request req = request_of(fx.list, &t, report.report);
+      ASSERT_EQ(gshscene_sink_render(sink.sink, &req), GSHSCENE_OK);
+      const GSHSCENE_Report_Summary of_whole = report.summary();
+      const size_t entries = gshscene_report_count(report.report);
+      for (size_t budget : {(size_t)of_whole.frame_bytes / 9, (size_t)of_whole.frame_bytes / 3, (size_t)of_whole.frame_bytes - 1}) {
+        RasterRef part(rf_raster(format, RF_WIDTH, RF_HEIGHT));
+        GSHSCENE_Target pt = target_of(part.raster, &fx.ctx.target_map);
+        req.target = &pt;
+        uint64_t took = 0;
+        const size_t bands = drawn_within(budget, req, &took);
+        ASSERT_EQ(part.bytes(), whole.bytes()) << RF_FIXTURES[i].name << " " << gshcpu_format_string(format) << " in " << bands;
+        EXPECT_EQ(gshscene_report_count(report.report), entries) << RF_FIXTURES[i].name;
+        if (bands > 1) {
+          banded++;
+          EXPECT_LE(took, budget) << RF_FIXTURES[i].name;
+          // The caller's memory: the query asks for the banded need, and the render fits it.
+          GSHSCENE_Sink * within = nullptr;
+          ASSERT_EQ(gshcpu_sink_create_within(nullptr, nullptr, nullptr, budget, &within), GSHCPU_OK);
+          size_t need = 0;
+          ASSERT_EQ(gshscene_sink_workspace_bytes(within, &req, &need), GSHSCENE_OK);
+          std::vector<unsigned char> workspace(need + 1);
+          RasterRef mine(rf_raster(format, RF_WIDTH, RF_HEIGHT));
+          GSHSCENE_Target mt = target_of(mine.raster, &fx.ctx.target_map);
+          GSHSCENE_Render_Request caller = req;
+          caller.target = &mt;
+          caller.flags = GSHSCENE_RENDER_CALLER_MEMORY;
+          caller.workspace = workspace.data() + 1; // (not aligned)
+          caller.workspace_bytes = need;
+          ASSERT_EQ(gshscene_sink_render(within, &caller), GSHSCENE_OK) << RF_FIXTURES[i].name;
+          ASSERT_EQ(mine.bytes(), whole.bytes()) << RF_FIXTURES[i].name;
+          ASSERT_EQ(gshscene_sink_destroy(within), GSHSCENE_OK);
+        } else {
+          one++;
+        }
+        req.target = &t;
+      }
+    }
+  }
+  EXPECT_GT(banded, RF_FIXTURE_COUNT) << "the fixtures are divisible for the most part";
+  printf("banded %zu, drawn whole %zu\n", banded, one);
+}
+
 /* --- readback (S15) ------------------------------------------------------------------------------------- */
 
 TEST(RenderReadback, ACompletedRenderReadsBackItsExtentOnEveryFormat) {

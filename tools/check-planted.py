@@ -1012,8 +1012,7 @@ PLANTS += [
     ("r-root-unread", "src", RS, "    gshcpu_render_load(run->format, row, (size_t)x, &run->root[4u * p]);", "    (void)row;", RT),
     ("r-group-reads-unready", "src", RS, "size_t p = at(run, x, y);\n      double s[4];\n      gshcpu_render_convert_premultiplied(&c, inside(f->dirty, x, y) ? &f->layer[4u * p] : zero, s);", "size_t p = at(run, x, y);\n      double s[4];\n      gshcpu_render_convert_premultiplied(&c, 1 ? &f->layer[4u * p] : zero, s);", RT),
     # --- the contract's rules (shape-scene's sink.h): each violated, the conformance suite must fail -----------------
-    ("rule-S1-never-completes", "src", RS, "  finish(run, GSHSCENE_OK, memory);\n  return GSHSCENE_OK;\n}",
-     "  (void)memory;\n  return GSHSCENE_OK;\n}", CONF),
+    ("rule-S1-never-completes", "src", RS, "  gshscene_job_complete(job, result, run->stop, run->stop_count, result == GSHSCENE_OK ? NULL : reason_of(result));\n", "", CONF),
     ("rule-S2-caps-instances", "src", RS, '(UINT32_C(1) << GSHSCENE_ITEM_GROUP_POP) | (UINT32_C(1) << GSHSCENE_ITEM_INSTANCE) |\n      (UINT32_C(1) << GSHSCENE_ITEM_STROKE) |', '(UINT32_C(1) << GSHSCENE_ITEM_GROUP_POP) |\n      (UINT32_C(1) << GSHSCENE_ITEM_STROKE) |', CONF),
     # Strokes story S1: the item kinds named, so a kind shape-scene adds (the stroke, 7) is refused, never claimed: a
     # claim of the kind after instance must fail, and so must the loop up to the enum's end that the names replaced.
@@ -1025,7 +1024,8 @@ PLANTS += [
      "  out->item_kinds = (UINT32_C(1) << GSHSCENE_ITEM_FILL) | (UINT32_C(1) << GSHSCENE_ITEM_CLIP_PUSH) |",
      "  out->item_kinds = (UINT32_C(1) << GSHSCENE_ITEM_PLACEHOLDER) | (UINT32_C(1) << GSHSCENE_ITEM_FILL) |\n"
      "      (UINT32_C(1) << GSHSCENE_ITEM_CLIP_PUSH) |", RT + ["testRender_placeholder"]),
-    ("rule-S3-failure-leaks", "src", RS, "      finish(run, r, memory);\n      return GSHSCENE_OK;", "      return r;", CONF),
+    ("rule-S3-failure-leaks", "src", RS, "  if (memory) {\n    cs->alloc.free_fn(cs->alloc.ctx, memory);\n  }\n  return GSHSCENE_OK;",
+     "  if (memory && result == GSHSCENE_OK) {\n    cs->alloc.free_fn(cs->alloc.ctx, memory);\n  }\n  return GSHSCENE_OK;", CONF),
     ("rule-S4-damage-ignored", "src", RS, "    r = gshcpu_render_rect_meet(r, *target->damage);", "    (void)0;", CONF),
     ("rule-S5-entry-chain", "src", RS, "GSHSCENE_REASON_RESOURCE_LIMIT, chain, count);", "GSHSCENE_REASON_RESOURCE_LIMIT, chain, count - 1);", RT),
     # rule-S6-planned-refusal-drawn is gone (story 14a): shape-cpu's caps refuse no item, so its first clause can only
@@ -1035,8 +1035,8 @@ PLANTS += [
     ("rule-S7-done-in-group", "src", RS, "    if (run->groups_open == 0) {\n      run->done = run->processed;", "    if (1) {\n      run->done = run->processed;", RT),
     ("rule-S7-cells-uncounted", "src", RS, "      run->work += cells;", "      (void)cells;", RT),
     ("rule-S9-allocates", "src", RS, "  if (caller) {\n    raw = request->workspace;", "  if (0) {\n    raw = request->workspace;", CONF),
-    ("rule-S9-need-short", "src", RS, "      return gcu_safe_add_size(L.fixed, peak, out) ? GSHCPU_OK : GSHCPU_ERR_LIMIT;\n    }",
-     "      return gcu_safe_add_size(L.fixed, 0, out) ? GSHCPU_OK : GSHCPU_ERR_LIMIT;\n    }", CONF),
+    ("rule-S9-need-short", "src", RS, "      return gcu_safe_add_size(L.fixed, peak, out) && gcu_safe_add_size(*out, bands.record, out) ? GSHCPU_OK : GSHCPU_ERR_LIMIT;\n    }",
+     "      return gcu_safe_add_size(L.fixed, 0, out) && gcu_safe_add_size(*out, bands.record, out) ? GSHCPU_OK : GSHCPU_ERR_LIMIT;\n    }", CONF),
     ("rule-S9-arena-short", "src", RS, "raw_bytes - (size_t)(base - raw) - L.at_items);", "raw_bytes - (size_t)(base - raw) - L.at_items - 16);", CONF),
     # 2026-10-21 (story 16's two decisions): the behaviour before each fix, planted back.  S4: the cell cap met only
     # where a damage-limited render draws (the walk is the rectangle drawn), and the bound that lets it skip the count
@@ -3332,11 +3332,11 @@ PLANTS += [
     ("me-caps", "src", MSK, "out->mesh_kinds |= UINT32_C(1) << k;", "out->mesh_kinds |= UINT32_C(1) << GSHSCENE_MESH_TRIANGLES;", MT),
     ("me-nest-fill", "src", MSK, "      nest->meshes = 1;\n      *wide = 1;", "      *wide = 1;", MT),
     ("me-nest-stops", "src", MSK, "ok = ok && gcu_safe_add_size(*gradients, 1u, gradients) && gcu_safe_add_size(*stops, mesh.stop_count, stops);", "ok = ok && gcu_safe_add_size(*gradients, 1u, gradients);", MT),
-    ("me-nest-picture-mask", "srcl", MSK, "574:out->meshes = sub.meshes;", "out->meshes = 0;", MT),
-    ("me-nest-picture-tile", "srcl", MSK, "601:out->meshes = sub.meshes;", "out->meshes = 0;", MT),
-    ("me-nest-pattern-paint", "srcl", MSK, "681:nest->meshes = nest->meshes || pn.meshes;", "(void)pn;", MT),
-    ("me-nest-group-mask", "srcl", MSK, "765:nest->meshes = nest->meshes || pn.meshes;", "(void)pn;", MT),
-    ("me-nest-projective", "srcl", MSK, "834:nest->meshes = nest->meshes || pn.meshes;", "(void)pn;", MT),
+    ("me-nest-picture-mask", "srcl", MSK, "595:out->meshes = sub.meshes;", "out->meshes = 0;", MT),
+    ("me-nest-picture-tile", "srcl", MSK, "622:out->meshes = sub.meshes;", "out->meshes = 0;", MT),
+    ("me-nest-pattern-paint", "srcl", MSK, "702:nest->meshes = nest->meshes || pn.meshes;", "(void)pn;", MT),
+    ("me-nest-group-mask", "srcl", MSK, "786:nest->meshes = nest->meshes || pn.meshes;", "(void)pn;", MT),
+    ("me-nest-projective", "srcl", MSK, "855:nest->meshes = nest->meshes || pn.meshes;", "(void)pn;", MT),
     ("me-fits-refuse", "src", MSK, "!gshcpu_render_mesh_fits(item->paint.resource, &composed, whole, run->cs->max_image_work, &work)) {", "(work = 0, !gshcpu_render_mesh_fits(item->paint.resource, &composed, whole, UINT64_MAX, &work))) {", MT),
     ("me-map-mesh", "src", MSK, "run->maps[count] = m.map;\n  uint64_t work = 0;", "gshgeom_map_identity(2, &run->maps[count]);\n  uint64_t work = 0;", MT),
     ("me-space-target", "src", MSK, "const GSHSCENE_Color_Space space = gshscene_color_space_is_target(&m.space) ? *target_space : m.space;", "const GSHSCENE_Color_Space space = *target_space;", MT),

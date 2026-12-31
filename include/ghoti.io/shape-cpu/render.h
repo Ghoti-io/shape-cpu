@@ -1172,6 +1172,31 @@ typedef struct GSHCPU_Executor {
 GSHCPU_API GSHCPU_Result gshcpu_sink_create_with_executor(const GSHCPU_Allocator * alloc, const GSHSCENE_Limits * scene_limits,
     const GSHCPU_Limits * limits, const GSHCPU_Executor * executor, GSHSCENE_Sink ** out);
 
+/**
+ * @brief ::gshcpu_sink_create for a sink that draws within a budget: horizontal bands, with the pixels of a render in one piece.
+ *
+ * A sink's working block grows with the pixels it draws, 32 bytes and more of each, and a render on such a sink whose block
+ * would pass @p draw_budget bytes is made in bands from the top, each a render of its rows alone (shape-scene's S4: what a damage
+ * holds is what the whole render holds there), one block serving them all.  The first band draws every item, and notes the rows
+ * each fill and stroke can touch; a later band passes over those that miss it, so the geometry is mostly made once.  The report is
+ * that of one render.
+ *
+ * The budget bounds the block and that record.  It does not count an item's geometry, which follows the item and not the target
+ * (`GSHCPU_Limits.max_points` and its like bound it), nor the stroke cache (`max_cache_bytes`).  With `CALLER_MEMORY` the
+ * workspace gshscene_sink_workspace_bytes() asks for is the banded one.
+ *
+ * A render is made in one piece, over the budget, where bands would not be the same render: `STRICT` (it stops at a unit, and
+ * the target holds the units before it), a cancel token or a `progress` (they count the units of one render); and where a row
+ * needs as much as the budget: a group with a filter and a projective item are computed over the whole target, and a budget can
+ * be smaller than what does not grow with the rows.  gshscene_job_impl_value() of a completed job is the number of bands, 1 for
+ * one piece; the report's `frame_bytes` is what the block and the record took.
+ *
+ * @param draw_budget The budget in bytes; 0 draws every render in one piece, as ::gshcpu_sink_create.
+ * @return As ::gshcpu_sink_create.
+ */
+GSHCPU_API GSHCPU_Result gshcpu_sink_create_within(const GSHCPU_Allocator * alloc, const GSHSCENE_Limits * scene_limits,
+    const GSHCPU_Limits * limits, size_t draw_budget, GSHSCENE_Sink ** out);
+
 /** @brief Nonzero if @p sink was made by ::gshcpu_sink_create. */
 GSHCPU_API int gshcpu_sink_is(const GSHSCENE_Sink * sink);
 
