@@ -1216,6 +1216,8 @@ TEST(RenderMask, AListWithNoMaskedGroupHasTheWorkspaceAndTheWorkItHadBeforeMasks
     uint64_t frame_bytes;
   };
   // The memo of the counting walk keeps a picture's need, which includes the deepest nest of projective items in it, so each entry is that much larger.
+  // strokes-caps needs less than it did: the stroker stops its conforming pass at the first inflated piece (a round cap) instead of
+  // building the whole outline once to throw it away, so that pass no longer sets the item's high-water mark.
   // The mesh paint keeps its band of rows and where it lies, which adds 16 bytes to the fixed state of every render.
   static const Row before[] = {
     {"fill-rules", 98271, 1624, 3, 3, 3, 96911},
@@ -1241,7 +1243,7 @@ TEST(RenderMask, AListWithNoMaskedGroupHasTheWorkspaceAndTheWorkItHadBeforeMasks
     {"blend-non-separable", 224607, 1920, 80, 80, 80, 222335},
     {"blend-out-of-range", 286319, 1920, 75, 75, 75, 284047},
     {"strokes-joins", 2893551, 2894, 7, 7, 7, 2855983},
-    {"strokes-caps", 2977791, 3957, 12, 12, 12, 2855983},
+    {"strokes-caps", 2931439, 3957, 12, 12, 12, 2855983},
     {"strokes-widths", 2880063, 2192, 6, 6, 6, 2855983},
     {"strokes-align", 8469279, 12883, 9, 9, 9, 8408879},
     {"strokes-paints", 2949807, 3054, 7, 7, 7, 2922271},
