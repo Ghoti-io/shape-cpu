@@ -3307,7 +3307,7 @@ MT = ["testRender_mesh"]
 PLANTS += [
     ("me-centers-first", "src", MSH, "const double first = gmath_ceil(min - 0.5);", "const double first = gmath_ceil(min);", MT),
     ("me-centers-last", "src", MSH, "const double last = gmath_floor(max - 0.5);", "const double last = gmath_floor(max - 1.0);", MT),
-    ("me-centers-inclusive", "src", MSH, "(last >= (double)(hi - 1) ? hi : (int64_t)last + 1);", "(last >= (double)(hi - 1) ? hi : (int64_t)last);", MT),
+    ("me-centers-inclusive", "src", MSH, "(last >= gshcpu_i64_to_double(hi - 1) ? hi : gshcpu_double_to_i64(last) + 1);", "(last >= gshcpu_i64_to_double(hi - 1) ? hi : gshcpu_double_to_i64(last));", MT),
     ("me-side-bound", "src", MSH, "  if (det > bound) {\n    *sign = 1;", "  if (det > -bound) {\n    *sign = 1;", MT),
     ("me-side-exact", "src", MSH, "if (gshgeom_orient2d(pa, pb, pc, sign) != GSHGEOM_OK) {", "if (gshgeom_orient2d(pa, pb, pc, sign) == GSHGEOM_OK) {", MT),
     ("me-edge-exclusive", "src", MSH, "if ((s0 < 0 || s1 < 0 || s2 < 0) && (s0 > 0 || s1 > 0 || s2 > 0)) {", "if (!(s0 > 0 && s1 > 0 && s2 > 0) && !(s0 < 0 && s1 < 0 && s2 < 0)) {", MT),

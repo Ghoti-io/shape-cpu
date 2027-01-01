@@ -28,6 +28,7 @@
 
 #include <ghoti.io/shape-cpu/macros.h>
 
+#include "int64_double.h"
 #include "render_internal.h"
 
 #include <ghoti.io/math/basic.h>
@@ -39,8 +40,8 @@
 static void centers(double min, double max, int64_t lo, int64_t hi, int64_t * a, int64_t * b) {
   const double first = gmath_ceil(min - 0.5);
   const double last = gmath_floor(max - 0.5);
-  *a = !(first > (double)lo) ? lo : (first >= (double)hi ? hi : (int64_t)first);
-  *b = !(last >= (double)lo) ? lo : (last >= (double)(hi - 1) ? hi : (int64_t)last + 1);
+  *a = !(first > gshcpu_i64_to_double(lo)) ? lo : (first >= gshcpu_i64_to_double(hi) ? hi : gshcpu_double_to_i64(first));
+  *b = !(last >= gshcpu_i64_to_double(lo)) ? lo : (last >= gshcpu_i64_to_double(hi - 1) ? hi : gshcpu_double_to_i64(last) + 1);
   if (*b < *a) {
     *b = *a;
   }
@@ -220,9 +221,9 @@ static int fill_triangle(void * ctx, const GSHSCENE_Mesh_Vertex v[3]) {
   const size_t width = (size_t)(f->rows.x1 - f->rows.x0);
   for (int64_t y = y0; y < y1; y++) {
     double * row = f->g->band + 4u * width * (size_t)(y - f->rows.y0);
-    const double py = (double)y + 0.5;
+    const double py = gshcpu_i64_to_double(y) + 0.5;
     for (int64_t x = x0; x < x1; x++) {
-      const double px = (double)x + 0.5;
+      const double px = gshcpu_i64_to_double(x) + 0.5;
       int s0, s1, s2;
       /* The value of each edge is the weight of the corner across from it. */
       const double a0 = side(&v[1], &v[2], px, py, &s0);

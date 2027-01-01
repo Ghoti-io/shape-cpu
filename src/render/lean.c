@@ -36,6 +36,7 @@
 
 #include <ghoti.io/shape-cpu/macros.h>
 
+#include "int64_double.h"
 #include "render_internal.h"
 
 #include <math.h>
@@ -166,15 +167,13 @@ static inline __attribute__((always_inline)) int64_t lean_floor(double v) {
 
 /**
  * @p v, an integer within 2^53, as a double.  Where a pointer is 64 bits the conversion is an instruction; on a 32-bit target (i686) a
- * 64-bit integer goes through the x87 stack, which this code never uses (AD-17), so it is made of its halves, each exact.
+ * 64-bit integer goes through the x87 stack, which this code never uses (AD-17), so it is made of its halves (int64_double.h).
  */
 static inline __attribute__((always_inline)) double lean_dbl(int64_t v) {
 #if __SIZEOF_POINTER__ >= 8
   return (double)v;
 #else
-  const int32_t hi = (int32_t)(v >> 32);
-  const uint32_t lo = (uint32_t)v;
-  return (double)hi * 4294967296.0 + ((double)(int32_t)(lo ^ 0x80000000u) + 2147483648.0);
+  return gshcpu_i64_to_double(v);
 #endif
 }
 

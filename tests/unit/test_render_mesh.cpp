@@ -16,6 +16,7 @@
 #include <gtest/gtest.h>
 
 #include "../render_helpers.h"
+#include "../../src/render/int64_double.h"
 
 #include <ghoti.io/shape-cpu/shape-cpu.h>
 #include <ghoti.io/shape-geometry/shape-geometry.h>
@@ -806,4 +807,62 @@ TEST(RenderMesh, ATileThatReadsTheForegroundIsDrawnAgainForAnother) {
 int main(int argc, char ** argv) {
   ::testing::InitGoogleTest(&argc, argv);
   return RUN_ALL_TESTS();
+}
+
+/* Every int64 where the conversion could round another way than the cast: both sides of each width, and the halfway cases
+ * at and above 2^53; then a walk over every magnitude. */
+static std::vector<int64_t> conversion_values() {
+  std::vector<int64_t> values = {0, INT64_MAX, INT64_MIN, INT64_MIN + 1};
+  for (int bit = 0; bit < 63; bit++) {
+    const int64_t power = (int64_t)(UINT64_C(1) << bit);
+    const int64_t half = bit >= 53 ? (int64_t)(UINT64_C(1) << (bit - 53)) : 0;
+    for (int64_t step : {INT64_C(0), INT64_C(1), INT64_C(2), INT64_C(3), half, half + 1, 3 * half, 3 * half + 1}) {
+      for (int64_t v : {power - step, power + (step < power ? step : 0)}) {
+        values.push_back(v);
+        values.push_back(-v);
+      }
+    }
+  }
+  for (int64_t step : {INT64_C(511), INT64_C(512), INT64_C(513), INT64_C(1535), INT64_C(1536)}) {
+    values.push_back(INT64_MAX - step);
+    values.push_back(INT64_MIN + step);
+  }
+  uint64_t state = UINT64_C(0x9e3779b97f4a7c15);
+  for (int i = 0; i < 20000; i++) {
+    state ^= state << 13;
+    state ^= state >> 7;
+    state ^= state << 17;
+    values.push_back((int64_t)state >> (i % 64));
+  }
+  return values;
+}
+
+TEST(MeshConversion, Int64ToDoubleHasTheBitsOfTheCast) {
+  for (int64_t v : conversion_values()) {
+    volatile int64_t in = v;
+    const double cast = (double)in;
+    ASSERT_EQ(gshgeom_f64_bits(gshcpu_i64_to_double(v)), gshgeom_f64_bits(cast)) << v;
+  }
+}
+
+TEST(MeshConversion, DoubleToInt64TruncatesAsTheCastDoes) {
+  std::vector<double> values = {0.0, 4.9e-324, 0.5, 0.9999999999999999, 1.0, 1.5, 2147483647.5, 2147483648.0, 4294967295.5,
+      4294967296.0, 4503599627370495.5, 4503599627370496.0, 9007199254740992.0, 9223372036854774784.0};
+  for (int64_t v : conversion_values()) {
+    const double d = (double)v;
+    if (d < 9223372036854775808.0) {
+      values.push_back(d);
+      values.push_back(d / 1024.0);
+    }
+  }
+  values.push_back(-9223372036854775808.0); /* the one magnitude the positive side has not */
+  for (double v : values) {
+    for (double signed_value : {v, -v}) {
+      if (signed_value >= 9223372036854775808.0) {
+        continue;
+      }
+      volatile double in = signed_value;
+      ASSERT_EQ(gshcpu_double_to_i64(signed_value), (int64_t)in) << signed_value;
+    }
+  }
 }
