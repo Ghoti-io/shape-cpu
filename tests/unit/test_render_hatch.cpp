@@ -445,8 +445,9 @@ size_t bucket_of_hatch(uint64_t path_id, uint64_t style_id, uint64_t hatch_id, u
   h = (h ^ 0) * UINT64_C(0x100000001B3);
   h = (h ^ hatch_id) * UINT64_C(0x100000001B3);
   h = (h ^ rule) * UINT64_C(0x100000001B3);
-  h ^= h >> 29;
-  return (size_t)(h & 255u);
+  h ^= h >> 32;
+  h *= UINT64_C(0x9E3779B97F4A7C15);
+  return (size_t)(h >> 56);
 }
 
 Out fresh(const GSHSCENE_List * list) {
@@ -456,9 +457,8 @@ Out fresh(const GSHSCENE_List * list) {
 
 }  // namespace
 
-// HX13: two hatch keys in one bucket are told apart by the hatch, not by the bucket.  (The rule is told apart by the key too, but the
-// two rules of one hatch and region never share a bucket - their hashes differ by the multiplier - so no test can put them together.)
-TEST(RenderHatch, TwoKeysInOneBucketAreToldApartByTheHatch) {
+// HX13: two hatch keys in one bucket are told apart by the hatch and by the rule, not by the bucket.
+TEST(RenderHatch, TwoKeysInOneBucketAreToldApartByTheHatchAndTheRule) {
   RF_Ctx c;
   rf_begin(&c);
   const GSHSCENE_Resource * pen = rf_pen(&c, 0.6, GSHSCENE_STROKE_JOIN_MITER, GSHSCENE_STROKE_CAP_BUTT);
@@ -506,6 +506,25 @@ TEST(RenderHatch, TwoKeysInOneBucketAreToldApartByTheHatch) {
   EXPECT_NE(a.bytes, b.bytes);
   EXPECT_EQ(a.bytes, fresh(la).bytes);
   EXPECT_EQ(b.bytes, fresh(lb).bytes) << "the second hatch is not the first's cached expansion";
+  // (b) one hatch under the two rules, one bucket: 2000 hatches in 256 buckets leave one
+  size_t ir = hatches.size();
+  for (size_t i = 0; i < hatches.size(); i++) {
+    if (bucket0[i] == bucket_of_hatch(path_id, style_id, gshscene_resource_id(hatches[i]), GSHGEOM_FILL_EVEN_ODD)) {
+      ir = i;
+      break;
+    }
+  }
+  ASSERT_LT(ir, hatches.size());
+  GSHSCENE_List * nonzero = rf_open(&c);
+  rf_fill(&c, nonzero, region, nullptr, GSHGEOM_FILL_NONZERO, rf_hatch_paint(hatches[ir], 1.0), 0, 0.0);
+  rf_close(&c, nonzero);
+  GSHSCENE_List * even_odd = rf_open(&c);
+  rf_fill(&c, even_odd, region, nullptr, GSHGEOM_FILL_EVEN_ODD, rf_hatch_paint(hatches[ir], 1.0), 0, 0.0);
+  rf_close(&c, even_odd);
+  TSink t;
+  Out n = draw(t.sink, nonzero), e = draw(t.sink, even_odd);
+  EXPECT_NE(n.bytes, e.bytes);
+  EXPECT_EQ(e.bytes, fresh(even_odd).bytes) << "the even-odd fill is not the nonzero fill's cached expansion";
   for (const GSHSCENE_Resource * h : hatches) {
     gshscene_resource_release(h);
   }

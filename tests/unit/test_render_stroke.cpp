@@ -891,6 +891,163 @@ TEST(RenderStrokeCache, ARenderDoesNotEvictItsOwnEntriesAndAStoreThatCannotBeKep
   EXPECT_FALSE(t.failed);
 }
 
+namespace {
+
+// The cache driven below the sink, with entries that carry no outline and period rasters of one pixel.
+struct Below {
+  tracker::Tracker t;
+  GSHGEOM_Allocator alloc = tracker::allocator_for(&t);
+  GSHCPU_Render_Counters counters;
+  GSHCPU_Stroke_Cache * c = nullptr;
+  GSHCPU_Stroke_Meta meta;
+
+  explicit Below(uint64_t bound) {
+    std::memset(&counters, 0, sizeof counters);
+    std::memset(&meta, 0, sizeof meta);
+    meta.bytes = 1000;
+    EXPECT_EQ(gshcpu_stroke_cache_create(&alloc, bound, &counters, &c), GSHCPU_OK);
+  }
+  ~Below() {
+    gshcpu_stroke_cache_destroy(c);
+    EXPECT_TRUE(t.live.empty());
+  }
+  int store(uint64_t path) {
+    GSHCPU_Stroke_Key k;
+    std::memset(&k, 0, sizeof k);
+    k.path_id = path;
+    void * entry = nullptr;
+    GSHGEOM_Stroke_Outline * held = nullptr;
+    const int kept = gshcpu_stroke_cache_store(c, &k, nullptr, &meta, &entry, &held);
+    if (kept == 1 || kept == 2) {
+      gshcpu_stroke_cache_release(c, entry);
+    }
+    return kept;
+  }
+  int store_raster(uint64_t id, size_t pixels = 1) {
+    GSHCPU_Period_Key k;
+    std::memset(&k, 0, sizeof k);
+    k.pattern_id = id;
+    double * raster = gshcpu_period_cache_make(c, pixels);
+    void * entry = nullptr;
+    const int kept = gshcpu_period_cache_store(c, &k, raster, pixels, &entry);
+    if (kept == 1 || kept == 2) {
+      gshcpu_stroke_cache_release(c, entry);
+    }
+    if (kept != 1) {
+      gshcpu_period_cache_free(c, raster);
+    }
+    return kept;
+  }
+  bool hit_raster(uint64_t id) {
+    GSHCPU_Period_Key k;
+    std::memset(&k, 0, sizeof k);
+    k.pattern_id = id;
+    void * entry = nullptr;
+    const double * raster = nullptr;
+    if (!gshcpu_period_cache_acquire(c, &k, &entry, &raster)) {
+      return false;
+    }
+    gshcpu_stroke_cache_release(c, entry);
+    return true;
+  }
+};
+
+// What one stroke entry and one raster of one pixel account for.
+uint64_t stroke_entry_bytes() {
+  Below probe(1u << 20);
+  EXPECT_EQ(probe.store(1), 1);
+  return gshcpu_stroke_cache_bytes(probe.c);
+}
+uint64_t raster_entry_bytes() {
+  Below probe(1u << 20);
+  EXPECT_EQ(probe.store_raster(1), 1);
+  return gshcpu_stroke_cache_bytes(probe.c);
+}
+
+}  // namespace
+
+// SC7: a render that has filled the cache is refused room without a look at every entry.  The count of entries looked at is
+// the work of the walk: one for each stroke refused, where a walk over the whole list took as many as the list holds.
+TEST(RenderStrokeCache, AStrokeRefusedRoomLooksAtOneEntryHoweverManyTheRenderHolds) {
+  const uint64_t need = stroke_entry_bytes();
+  const uint64_t n = 2000;
+  Below b(n * need);
+  gshcpu_stroke_cache_begin_render(b.c);
+  for (uint64_t i = 1; i <= n; i++) {
+    ASSERT_EQ(b.store(i), 1);
+  }
+  EXPECT_EQ(b.counters.cache_scanned, 0u) << "nothing is looked for while there is room";
+  for (uint64_t i = n + 1; i <= 2 * n; i++) {
+    ASSERT_EQ(b.store(i), 0);
+  }
+  EXPECT_LE(b.counters.cache_scanned, n);
+  EXPECT_EQ(b.counters.cache_evictions, 0u);
+}
+
+// SC7: the walk stops at the current render's entries because the list is in order of epoch, and an entry offered twice (two
+// renders that missed it) is stamped and moved with the rest.
+TEST(RenderStrokeCache, AStrokeOfferedAgainMovesSoThatTheOlderEntriesAreStillFound) {
+  const uint64_t need = stroke_entry_bytes();
+  Below b(2 * need);
+  EXPECT_EQ(b.store(1), 1);
+  EXPECT_EQ(b.store(2), 1);
+  gshcpu_stroke_cache_begin_render(b.c);
+  EXPECT_EQ(b.store(1), 2) << "there already";
+  EXPECT_EQ(b.store(3), 1) << "2 is an earlier render's and is found past 1, which is this one's";
+  EXPECT_EQ(b.counters.cache_evictions, 1u);
+}
+
+// PC10: the same for period rasters.  A raster is refused at once where this render's rasters alone leave no room, though the
+// strokes of the render, which a raster may push out, are many; and what those rasters take is counted as they are kept,
+// found again, dropped by id and left to a later render.
+TEST(RenderStrokeCache, ARasterRefusedForTheRendersOwnRastersLooksAtNoEntry) {
+  const uint64_t stroke = stroke_entry_bytes();
+  const uint64_t raster = raster_entry_bytes();
+  const uint64_t n = 500;
+  Below b(2 * raster + n * stroke);
+  gshcpu_stroke_cache_begin_render(b.c);
+  ASSERT_EQ(b.store_raster(1), 1);
+  ASSERT_EQ(b.store_raster(2), 1);
+  for (uint64_t i = 1; i <= n; i++) {
+    ASSERT_EQ(b.store(i), 1);
+  }
+  const size_t too_large = (size_t)(n * stroke / 32) + 1; // more than every stroke gives back
+  for (uint64_t i = 0; i < 100; i++) {
+    ASSERT_EQ(b.store_raster(3 + i, too_large), 0);
+  }
+  EXPECT_EQ(b.counters.cache_scanned, 0u);
+  EXPECT_EQ(b.counters.cache_evictions, 0u);
+
+  // A later render may push both rasters out; one it finds again it may not, and one dropped by id takes nothing.
+  const size_t whole = (size_t)((2 * raster + n * stroke - raster) / 32) + 1; // room for it needs both rasters gone
+  gshcpu_stroke_cache_begin_render(b.c);
+  EXPECT_TRUE(b.hit_raster(1));
+  EXPECT_EQ(b.store_raster(1000, whole), 0) << "1 is this render's";
+  EXPECT_EQ(b.counters.cache_scanned, 0u);
+  gshcpu_stroke_cache_evict(b.c, 1);
+  EXPECT_EQ(b.store_raster(1001, whole), 1) << "what 1 took is given back, and 2 is an earlier render's";
+  gshcpu_stroke_cache_begin_render(b.c);
+  EXPECT_EQ(b.store_raster(1002, whole), 1) << "an earlier render's raster is pushed out";
+}
+
+// SC7: keys that differ only in the high bits of one word (a translation's fraction as a double) are spread over the
+// buckets.  Spread, n entries are compared about n * n / 512 times as they are stored; in one bucket, n * n / 2.
+TEST(RenderStrokeCache, KeysThatDifferOnlyInAFractionDoNotShareABucket) {
+  const uint64_t n = 2000;
+  Below b(n * stroke_entry_bytes());
+  for (uint64_t i = 0; i < n; i++) {
+    GSHCPU_Stroke_Key k;
+    std::memset(&k, 0, sizeof k);
+    k.path_id = 1;
+    k.fraction[0] = gshgeom_f64_bits((double)i / 4096.0);
+    void * entry = nullptr;
+    GSHGEOM_Stroke_Outline * held = nullptr;
+    ASSERT_EQ(gshcpu_stroke_cache_store(b.c, &k, nullptr, &b.meta, &entry, &held), 1);
+    gshcpu_stroke_cache_release(b.c, entry);
+  }
+  EXPECT_LE(b.counters.cache_probed, n * n / 128);
+}
+
 // SC7 at the sink: a frame of more distinct strokes than the bound holds, drawn again, hits for the entries that fit.  Least
 // recently used alone hit nothing here: each entry kept pushed out the oldest, which was the next the frame asked for.  The
 // pixels are the uncached render's.

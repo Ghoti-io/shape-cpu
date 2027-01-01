@@ -47,6 +47,10 @@
  * such a frame hits for what fits.  A pattern's period raster may still push out the strokes its render used (it is drawn
  * from its tile's strokes, and serves every copy without them).  Which entries are kept is all it changes: a hit is the
  * miss bit for bit.
+ *
+ * The list is in order of epoch: an entry that is stamped goes to the head at the same time, and the epoch only moves on.
+ * So a walk from the tail that wants nothing of the current render's can stop at the first such entry, and a render that
+ * has filled the cache is told so at once, however many entries it holds.
  */
 
 #include <ghoti.io/shape-cpu/macros.h>
@@ -57,8 +61,9 @@
 
 #include <string.h>
 
-/** Buckets of the table: a power of two. */
-#define BUCKETS 256u
+/** Buckets of the table. */
+#define BUCKET_BITS 8
+#define BUCKETS (1u << BUCKET_BITS)
 
 typedef struct Entry {
   struct Entry * chain;         /* the bucket's next */
@@ -85,9 +90,22 @@ struct GSHCPU_Stroke_Cache {
   Entry * head;                 /* most recently used */
   Entry * tail;                 /* least recently used */
   uint64_t epoch;               /* moved on as each render begins */
+  uint64_t used_rasters;        /* bytes of the listed period rasters of the current epoch: what no raster can push out */
   Entry * buckets[BUCKETS];
   GSHCPU_Render_Counters * counters;
 };
+
+/**
+ * The bucket of a key's hash.  A key's words are often doubles, whose low bits are zero for the translations a page
+ * repeats, and a multiplication carries a difference only upward: so the high half is folded down before the last one
+ * and the bucket is taken from the top.  Keys that differ only in a fraction otherwise share a few buckets, and every
+ * look up walks their chain.
+ */
+static size_t bucket_from(uint64_t h) {
+  h ^= h >> 32;
+  h *= UINT64_C(0x9E3779B97F4A7C15);
+  return (size_t)(h >> (64 - BUCKET_BITS));
+}
 
 static size_t bucket_of(const GSHCPU_Stroke_Key * k) {
   uint64_t h = k->path_id * UINT64_C(0x9E3779B97F4A7C15);
@@ -99,8 +117,7 @@ static size_t bucket_of(const GSHCPU_Stroke_Key * k) {
   h = (h ^ k->fraction[1]) * UINT64_C(0x100000001B3);
   h = (h ^ k->hatch_id) * UINT64_C(0x100000001B3);
   h = (h ^ k->rule) * UINT64_C(0x100000001B3);
-  h ^= h >> 29;
-  return (size_t)(h & (BUCKETS - 1u));
+  return bucket_from(h);
 }
 
 static size_t bucket_of_period(const GSHCPU_Period_Key * k) {
@@ -111,8 +128,7 @@ static size_t bucket_of_period(const GSHCPU_Period_Key * k) {
   }
   h = (h ^ k->fraction[0]) * UINT64_C(0x100000001B3);
   h = (h ^ k->fraction[1]) * UINT64_C(0x100000001B3);
-  h ^= h >> 29;
-  return (size_t)(h & (BUCKETS - 1u));
+  return bucket_from(h);
 }
 
 static size_t bucket_of_entry(const Entry * e) {
@@ -166,6 +182,9 @@ static void unlink_entry(GSHCPU_Stroke_Cache * c, Entry * e) {
   e->chain = e->newer = e->older = NULL;
   e->listed = 0;
   c->held -= e->meta.bytes;
+  if (e->kind && e->epoch == c->epoch) {
+    c->used_rasters -= e->meta.bytes;
+  }
 }
 
 static void free_entry(GSHCPU_Stroke_Cache * c, Entry * e) {
@@ -197,11 +216,20 @@ static int evictable(const GSHCPU_Stroke_Cache * c, const Entry * e, int for_ras
  */
 static int make_room(GSHCPU_Stroke_Cache * c, uint64_t need, int for_raster, Entry ** doomed) {
   const uint64_t room = c->bound - need;
+  /* The current render's rasters stay whatever the walk finds: where they alone are too much, there is nothing to look for. */
+  if (for_raster && c->used_rasters > room) {
+    return 0;
+  }
   uint64_t held = c->held;
   Entry * e = c->tail;
   while (held > room && e) {
+    if (c->counters) {
+      c->counters->cache_scanned++;
+    }
     if (evictable(c, e, for_raster)) {
       held -= e->meta.bytes;
+    } else if (!for_raster && e->epoch == c->epoch) {
+      break; /* every entry nearer the head is the current render's too */
     }
     e = e->newer;
   }
@@ -211,6 +239,9 @@ static int make_room(GSHCPU_Stroke_Cache * c, uint64_t need, int for_raster, Ent
   e = c->tail;
   while (c->held > room && e) {
     Entry * newer = e->newer;
+    if (c->counters) {
+      c->counters->cache_scanned++;
+    }
     if (evictable(c, e, for_raster)) {
       unlink_entry(c, e);
       if (c->counters) {
@@ -227,6 +258,7 @@ static int make_room(GSHCPU_Stroke_Cache * c, uint64_t need, int for_raster, Ent
 void gshcpu_stroke_cache_begin_render(GSHCPU_Stroke_Cache * c) {
   GCU_MUTEX_LOCK(c->lock);
   c->epoch++;
+  c->used_rasters = 0;
   GCU_MUTEX_UNLOCK(c->lock);
 }
 
@@ -284,30 +316,47 @@ void gshcpu_stroke_cache_evict(GSHCPU_Stroke_Cache * c, uint64_t id) {
   }
 }
 
+/** To the head of the recency list (the lock held). */
+static void touch(GSHCPU_Stroke_Cache * c, Entry * e) {
+  if (c->head == e) {
+    return;
+  }
+  if (e->newer) {
+    e->newer->older = e->older;
+  }
+  if (e->older) {
+    e->older->newer = e->newer;
+  }
+  if (c->tail == e) {
+    c->tail = e->newer;
+  }
+  e->newer = NULL;
+  e->older = c->head;
+  c->head->newer = e;
+  c->head = e;
+}
+
+/** Stamp @p e as the current render's and move it to the head, which keeps the list in order of epoch (the lock held). */
+static void use_entry(GSHCPU_Stroke_Cache * c, Entry * e) {
+  if (e->kind && e->epoch != c->epoch) {
+    c->used_rasters += e->meta.bytes;
+  }
+  e->epoch = c->epoch;
+  touch(c, e);
+}
+
 int gshcpu_stroke_cache_acquire(GSHCPU_Stroke_Cache * c, const GSHCPU_Stroke_Key * key, void ** entry,
     GSHGEOM_Stroke_Outline ** outline, GSHCPU_Stroke_Meta * meta) {
   int found = 0;
   GCU_MUTEX_LOCK(c->lock);
   for (Entry * e = c->buckets[bucket_of(key)]; e; e = e->chain) {
+    if (c->counters) {
+      c->counters->cache_probed++;
+    }
     if (!e->kind && key_equal(&e->key, key)) {
       e->refs++;
       /* To the head of the recency list. */
-      if (c->head != e) {
-        if (e->newer) {
-          e->newer->older = e->older;
-        }
-        if (e->older) {
-          e->older->newer = e->newer;
-        }
-        if (c->tail == e) {
-          c->tail = e->newer;
-        }
-        e->newer = NULL;
-        e->older = c->head;
-        c->head->newer = e;
-        c->head = e;
-      }
-      e->epoch = c->epoch;
+      use_entry(c, e);
       *entry = e;
       *outline = e->outline;
       *meta = e->meta;
@@ -348,9 +397,12 @@ int gshcpu_stroke_cache_store(GSHCPU_Stroke_Cache * c, const GSHCPU_Stroke_Key *
     c->counters->cache_misses++;
   }
   for (Entry * e = c->buckets[bucket_of(key)]; e; e = e->chain) {
+    if (c->counters) {
+      c->counters->cache_probed++;
+    }
     if (!e->kind && key_equal(&e->key, key)) {
       e->refs++;
-      e->epoch = c->epoch;
+      use_entry(c, e);
       *entry = e;
       *held = e->outline;
       result = 2;
@@ -405,26 +457,6 @@ int gshcpu_stroke_cache_store(GSHCPU_Stroke_Cache * c, const GSHCPU_Stroke_Key *
   return result;
 }
 
-/** To the head of the recency list (the lock held). */
-static void touch(GSHCPU_Stroke_Cache * c, Entry * e) {
-  if (c->head == e) {
-    return;
-  }
-  if (e->newer) {
-    e->newer->older = e->older;
-  }
-  if (e->older) {
-    e->older->newer = e->newer;
-  }
-  if (c->tail == e) {
-    c->tail = e->newer;
-  }
-  e->newer = NULL;
-  e->older = c->head;
-  c->head->newer = e;
-  c->head = e;
-}
-
 int gshcpu_period_cache_acquire(GSHCPU_Stroke_Cache * c, const GSHCPU_Period_Key * key, void ** entry, const double ** raster) {
   uint64_t weight;
   return gshcpu_period_cache_acquire_weighted(c, key, entry, raster, &weight);
@@ -437,8 +469,7 @@ int gshcpu_period_cache_acquire_weighted(GSHCPU_Stroke_Cache * c, const GSHCPU_P
   for (Entry * e = c->buckets[bucket_of_period(key)]; e; e = e->chain) {
     if (e->kind && period_key_equal(&e->pkey, key)) {
       e->refs++;
-      e->epoch = c->epoch;
-      touch(c, e);
+      use_entry(c, e);
       *entry = e;
       *raster = e->raster;
       *weight = e->weight;
@@ -490,7 +521,7 @@ int gshcpu_period_cache_store_weighted(GSHCPU_Stroke_Cache * c, const GSHCPU_Per
   for (Entry * e = c->buckets[bucket_of_period(key)]; e; e = e->chain) {
     if (e->kind && period_key_equal(&e->pkey, key)) {
       e->refs++;
-      e->epoch = c->epoch;
+      use_entry(c, e);
       *entry = e;
       result = 2;
       break;
@@ -517,6 +548,7 @@ int gshcpu_period_cache_store_weighted(GSHCPU_Stroke_Cache * c, const GSHCPU_Per
         c->tail = fresh;
       }
       c->head = fresh;
+      c->used_rasters += need;
       c->held += need;
       if (c->counters) {
         c->counters->period_kept++;

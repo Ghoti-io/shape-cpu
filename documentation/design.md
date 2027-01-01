@@ -915,7 +915,11 @@ entry that is not kept evicts nothing. The second rule is for a frame that uses 
 order each time, which least recently used alone serves with no hits at all, since each entry kept pushes out the oldest
 and the oldest is the next the frame asks for: a 1080p frame of twelve dashed hatches over a bound of 16 MiB (the default then) redid every
 expansion, at four times the time of a frame that hits. With it the entries the frame used first stay, and the frame hits
-for what fits. A pattern's period raster (PC10) may still push out the stroke outlines its own render used: it is drawn
+for what fits. Finding that there is no room must cost next to nothing, because such a frame asks at every miss: the list is
+in order of epoch (an entry is stamped and moved to the head together), so a stroke's walk from the tail stops at the first
+entry of the current render, and a raster, which may push past those, is refused without a walk where the render's own
+rasters alone leave no room. A walk over the whole list made each miss cost the number of entries held, and a page of many
+distinct strokes twenty times as long as with no cache. A pattern's period raster (PC10) may still push out the stroke outlines its own render used: it is drawn
 from its tile's strokes and serves every copy of the pattern without them, and keeping them in its place would draw the
 raster again every frame. A pinned entry that is evicted is unlinked and freed by the
 last render to release it. The lock is held for the lookup, the insert and the eviction, never across an expansion, so

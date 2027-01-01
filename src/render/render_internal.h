@@ -1241,6 +1241,8 @@ typedef struct GSHCPU_Render_Counters {
   uint64_t cache_misses;     /* an expansion made because the cache had none */
   uint64_t cache_kept;       /* ... and kept */
   uint64_t cache_evictions;  /* entries dropped to make room, by an eviction or by the sink's destruction */
+  uint64_t cache_scanned;    /* entries looked at by the walks that make room: the work of eviction */
+  uint64_t cache_probed;     /* entries compared with a stroke's key by a look up or a store: the work of the table */
   uint64_t sparse_hairline;  /* FT-2 for a solid hairline (device width 1) */
   uint64_t sparse_plain;     /* FT-2 for any other solid stroke */
   uint64_t exact_cells;      /* cells the exact step made exact (UC3), whichever part or parts */

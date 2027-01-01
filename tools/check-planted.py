@@ -1187,6 +1187,13 @@ PLANTS += [
     ("sc7-held-not-added", "src", RSC, "      c->held += need;", "      (void)need;", RST),
     ("sc7-oom-swallowed", "src", RSC, "  if (need <= c->bound && !fresh) {\n    return -1;\n  }", "  if (0) {\n    return -1;\n  }", ["testRender_limits"]),
     ("sc7-lru-tail-first-reversed", "src", RSC, "    Entry * e = c->tail;\n    while (c->held > room && e) {\n      Entry * newer = e->newer;", "    Entry * e = c->head;\n    while (c->held > room && e) {\n      Entry * newer = e->older;", RST),
+    ("sc7-bucket-from-the-low-bits", "src", RSC, "  return (size_t)(h >> (64 - BUCKET_BITS));", "  return (size_t)(h & (BUCKETS - 1u));", RST),
+    ("sc7-walk-not-stopped", "src", RSC, "      break; /* every entry nearer the head", "      ; /* every entry nearer the head", RST),
+    ("sc7-duplicate-not-touched", "src", RSC, "      use_entry(c, e);\n      *entry = e;\n      *held = e->outline;", "      e->epoch = c->epoch;\n      *entry = e;\n      *held = e->outline;", RST),
+    ("sc7-raster-walk-not-refused", "src", RSC, "  if (for_raster && c->used_rasters > room) {", "  if (0) {", RST),
+    ("sc7-raster-count-not-reset", "src", RSC, "  c->used_rasters = 0;\n", "", RST),
+    ("sc7-raster-count-not-returned", "src", RSC, "    c->used_rasters -= e->meta.bytes;", "    (void)c;", RST),
+    ("sc7-raster-count-not-raised", "src", RSC, "    c->used_rasters += e->meta.bytes;", "    (void)c;", RST),
     # SC8: the sparse tier
     ("sc8-sparse-aligned", "src", RSK, "  if (!s->drawn || s->meta.present[GSHCPU_STROKE_ALIGNED]) {\n    return 0;", "  if (!s->drawn) {\n    return 0;", RST),
     ("sc8-hairline-width", "src", RSK, "params.width_space == (uint32_t)GSHGEOM_STROKE_WIDTH_DEVICE && params.width == 1.0;", "params.width_space == (uint32_t)GSHGEOM_STROKE_WIDTH_DEVICE;", RST),
@@ -2218,7 +2225,7 @@ PLANTS += [
     ('rp-table-evict-pattern-id-missed', "src", RSC, '(e->pkey.pattern_id == id || e->pkey.tile_id == id)', '(e->pkey.tile_id == id)', RP_TESTS),
     ('rp-table-evict-tile-id-missed', "src", RSC, '(e->pkey.pattern_id == id || e->pkey.tile_id == id)', '(e->pkey.pattern_id == id)', RP_TESTS),
     ('rp-table-evict-ignores-the-period', "src", RSC, '      if (e->kind ? (e->pkey.pattern_id == id || e->pkey.tile_id == id) : (e->key.path_id == id || e->key.style_id == id || (e->key.hatch_id != 0 && e->key.hatch_id == id))) {', '      if (e->kind ? 0 : (e->key.path_id == id || e->key.style_id == id || (e->key.hatch_id != 0 && e->key.hatch_id == id))) {', RP_TESTS),
-    ('rp-table-bucket-ignores-the-fraction', "src", RSC, '  h = (h ^ k->fraction[1]) * UINT64_C(0x100000001B3);\n  h ^= h >> 29;\n  return (size_t)(h & (BUCKETS - 1u));\n}\n\nstatic size_t bucket_of_entry', '  h ^= h >> 29;\n  return (size_t)(h & (BUCKETS - 1u));\n}\n\nstatic size_t bucket_of_entry', RP_TESTS),
+    ('rp-table-bucket-ignores-the-fraction', "src", RSC, '  h = (h ^ k->fraction[1]) * UINT64_C(0x100000001B3);\n  return bucket_from(h);\n}\n\nstatic size_t bucket_of_entry', '  return bucket_from(h);\n}\n\nstatic size_t bucket_of_entry', RP_TESTS),
     ('rp-table-make-too-small', "src", RSC, '  return c->alloc.malloc_fn(c->alloc.ctx, pixels * 4u * sizeof(double));', '  return c->alloc.malloc_fn(c->alloc.ctx, pixels * 3u * sizeof(double));', RP_TESTS),
     ('rp-memory-quad-buffer-still-sized', "src", RS, '      place(&at, pixels, &o->at_tmp) &&', '      place(&at, pixels / 2u, &o->at_tmp) &&', RP_TESTS),
     ('rp-memory-pass-levels-short', "src", RS, '  M->pat_levels = nest.pdepth_max;', '  M->pat_levels = nest.pdepth_max > 1u ? nest.pdepth_max - 1u : nest.pdepth_max;', RP_TESTS),
@@ -3168,7 +3175,6 @@ SURVIVORS = {
     'hx-hatch-item-stroke': 'equivalent: the synthetic item reaches stroke(), pat_stroke() and gshcpu_render_stroke_open_lines(), none of which reads the item\'s kind (the dispatch that does reads the original item)',
     'hx-cache-hash-hatch': 'equivalent: the bucket is a function of the key and equality decides, so a hash that leaves a field out is only a worse spread',
     'hx-cache-hash-rule': 'equivalent: the same, for the rule',
-    'hx-cache-eq-rule': 'equivalent in practice: the two keys of one region, pen and hatch under the two rules differ in the hash by the multiplier (an odd constant), which moves the bucket by 0xB3 in its low byte, so they never share a bucket; 25311 triples of ids were checked and none did, and equality is only ever asked of keys in one bucket',
 
     # masks-images-patterns story R2 (rp-): the hand plants no test sees.  The ones marked equivalent have the argument beside them; the others are not shown to be.
     "rp-cache-fit-unchecked": 'equivalent: the table refuses an entry past its bound itself; the check only spares the copy out of the window',

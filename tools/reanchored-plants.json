@@ -1446,8 +1446,8 @@
 "rp-table-period-hit-on-a-stroke",
 "src",
 "src/render/stroke_cache.c",
-"if (e->kind && period_key_equal(&e->pkey, key)) {\n      e->refs++;\n      e->epoch = c->epoch;\n      touch(c, e);",
-"if (period_key_equal(&e->pkey, key)) {\n      e->refs++;\n      e->epoch = c->epoch;\n      touch(c, e);",
+"if (e->kind && period_key_equal(&e->pkey, key)) {\n      e->refs++;\n      use_entry(c, e);\n      *entry = e;\n      *raster",
+"if (period_key_equal(&e->pkey, key)) {\n      e->refs++;\n      use_entry(c, e);\n      *entry = e;\n      *raster",
 [
 "testRender_pattern",
 "testRender_pattern_period",
@@ -1463,7 +1463,7 @@
 "rp-table-hit-not-touched",
 "src",
 "src/render/stroke_cache.c",
-"      e->epoch = c->epoch;\n      touch(c, e);\n      *entry = e;\n      *raster = e->raster;\n      *weight",
+"      use_entry(c, e);\n      *entry = e;\n      *raster = e->raster;\n      *weight",
 "      e->epoch = c->epoch;\n      *entry = e;\n      *raster = e->raster;\n      *weight",
 [
 "testRender_pattern",
@@ -1480,8 +1480,8 @@
 "rp-table-hit-not-pinned",
 "src",
 "src/render/stroke_cache.c",
-"if (e->kind && period_key_equal(&e->pkey, key)) {\n      e->refs++;\n      e->epoch = c->epoch;\n      touch(c, e);",
-"if (e->kind && period_key_equal(&e->pkey, key)) {\n      e->epoch = c->epoch;\n      touch(c, e);",
+"if (e->kind && period_key_equal(&e->pkey, key)) {\n      e->refs++;\n      use_entry(c, e);\n      *entry = e;\n      *raster",
+"if (e->kind && period_key_equal(&e->pkey, key)) {\n      use_entry(c, e);\n      *entry = e;\n      *raster",
 [
 "testRender_pattern",
 "testRender_pattern_period",
@@ -1497,8 +1497,8 @@
 "rp-table-store-duplicate-not-found",
 "src",
 "src/render/stroke_cache.c",
-"if (e->kind && period_key_equal(&e->pkey, key)) {\n      e->refs++;\n      e->epoch = c->epoch;\n      *entry = e;\n      result = 2;",
-"if (0) {\n      e->refs++;\n      e->epoch = c->epoch;\n      *entry = e;\n      result = 2;",
+"if (e->kind && period_key_equal(&e->pkey, key)) {\n      e->refs++;\n      use_entry(c, e);\n      *entry = e;\n      result = 2;",
+"if (0) {\n      e->refs++;\n      use_entry(c, e);\n      *entry = e;\n      result = 2;",
 [
 "testRender_pattern",
 "testRender_pattern_period",
